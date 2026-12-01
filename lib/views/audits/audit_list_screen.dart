@@ -1,0 +1,194 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_text_styles.dart';
+import '../../controllers/audit_controller.dart';
+import '../../models/audit_model.dart';
+import '../../utils/app_constants.dart';
+import '../../utils/date_time_utils.dart';
+import '../../widgets/common_app_bar.dart';
+import '../../widgets/common_button.dart';
+import '../../widgets/common_text_field.dart';
+import '../../widgets/confirmation_dialog.dart';
+import '../../widgets/empty_state_widget.dart';
+import '../dashboard/widgets/recent_audit_card.dart';
+import '../forms/widgets/form_dropdown.dart';
+
+class AuditListScreen extends StatelessWidget {
+  const AuditListScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final ctrl = Get.find<AuditController>();
+    return Scaffold(
+      appBar: CommonAppBar(
+        title: 'Audits',
+        actions: [
+          Obx(() => IconButton(
+                tooltip: 'Filters',
+                onPressed: () => _showFilters(context, ctrl),
+                icon: Icon(ctrl.hasActiveFilters ? Icons.filter_alt : Icons.filter_alt_outlined),
+              )),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        onPressed: ctrl.createNewAudit,
+        icon: const Icon(Icons.add),
+        label: const Text('New Audit'),
+      ),
+      body: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: CommonTextField(hint: 'Search by Site ID or Project Name', onChanged: (v) => ctrl.query.value = v),
+        ),
+        SizedBox(
+          height: 44,
+          child: Obx(() => ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  for (final s in ['', ...AppConstants.statuses])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(s.isEmpty ? 'All' : s),
+                        selected: ctrl.filterStatus.value == s,
+                        selectedColor: AppColors.lightGreen,
+                        onSelected: (_) => ctrl.filterStatus.value = s,
+                      ),
+                    ),
+                ],
+              )),
+        ),
+        Expanded(
+          child: Obx(() {
+            ctrl.version.value;
+            final list = ctrl.filtered;
+            if (list.isEmpty) {
+              return EmptyStateWidget(
+                title: 'No audits found',
+                message: 'Try changing the search or filters, or create a new audit.',
+                icon: Icons.search_off,
+                action: CommonButton(label: 'Clear filters', secondary: true, onPressed: () {
+                  ctrl.clearFilters();
+                  ctrl.query.value = '';
+                }),
+              );
+            }
+            return ListView.builder(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
+              itemCount: list.length,
+              itemBuilder: (_, i) {
+                final a = list[i];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: RecentAuditCard(
+                    audit: a,
+                    progress: ctrl.progressOf(a),
+                    onTap: () => ctrl.openDetails(a),
+                    trailing: _menu(ctrl, a),
+                  ),
+                );
+              },
+            );
+          }),
+        ),
+      ]),
+    );
+  }
+
+  Widget _menu(AuditController ctrl, AuditModel a) {
+    final editLabel = a.status == AppConstants.stDraft
+        ? 'Edit Draft'
+        : a.status == AppConstants.stInProgress
+            ? 'Continue Audit'
+            : 'Edit Audit';
+    return PopupMenuButton<String>(
+      padding: EdgeInsets.zero,
+      onSelected: (v) async {
+        if (v == 'view') ctrl.openDetails(a);
+        if (v == 'edit') ctrl.openForEdit(a);
+        if (v == 'delete') {
+          final ok = await ConfirmationDialog.show(
+            title: 'Delete draft?',
+            message: 'This draft will be removed from the in-memory list.',
+            confirmLabel: 'Delete',
+            destructive: true,
+          );
+          if (ok) ctrl.deleteDraft(a);
+        }
+      },
+      itemBuilder: (_) => [
+        const PopupMenuItem(value: 'view', child: Text('View Details')),
+        PopupMenuItem(value: 'edit', child: Text(editLabel)),
+        if (a.status == AppConstants.stDraft) const PopupMenuItem(value: 'delete', child: Text('Delete Draft')),
+      ],
+    );
+  }
+
+  void _showFilters(BuildContext context, AuditController ctrl) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
+        child: Obx(() => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Filter audits', style: AppTextStyles.h2),
+              const SizedBox(height: 14),
+              FormDropdown(
+                label: 'Ward / Zone',
+                items: AppConstants.wards,
+                value: ctrl.filterWard.value,
+                onChanged: (v) => ctrl.filterWard.value = v,
+              ),
+              const SizedBox(height: 12),
+              FormDropdown(
+                label: 'Audit type',
+                items: AppConstants.auditTypes,
+                value: ctrl.filterType.value,
+                onChanged: (v) => ctrl.filterType.value = v,
+              ),
+              const SizedBox(height: 12),
+              FormDropdown(
+                label: 'Status',
+                items: AppConstants.statuses,
+                value: ctrl.filterStatus.value,
+                onChanged: (v) => ctrl.filterStatus.value = v,
+              ),
+              const SizedBox(height: 12),
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () async {
+                  final d = await showDatePicker(
+                    context: ctx,
+                    initialDate: ctrl.filterDate.value ?? DateTime.now(),
+                    firstDate: DateTime(2020),
+                    lastDate: DateTime(2035),
+                  );
+                  if (d != null) ctrl.filterDate.value = d;
+                },
+                child: InputDecorator(
+                  decoration: const InputDecoration(
+                    labelText: 'Monitoring date',
+                    floatingLabelBehavior: FloatingLabelBehavior.always,
+                    suffixIcon: Icon(Icons.calendar_today_outlined, size: 18),
+                  ),
+                  child: Text(ctrl.filterDate.value == null ? 'Any date' : DateTimeUtils.formatDate(ctrl.filterDate.value)),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(children: [
+                Expanded(child: CommonButton(label: 'Clear', secondary: true, onPressed: ctrl.clearFilters)),
+                const SizedBox(width: 10),
+                Expanded(child: CommonButton(label: 'Apply', onPressed: () => Navigator.of(ctx).pop())),
+              ]),
+            ])),
+      ),
+    );
+  }
+}

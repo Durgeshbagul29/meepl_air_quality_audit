@@ -1,0 +1,203 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../app/routes/route_names.dart';
+import '../../app/theme/app_colors.dart';
+import '../../controllers/audit_controller.dart';
+import '../../controllers/daily_datasheet_controller.dart';
+import '../../utils/app_constants.dart';
+import '../../widgets/confirmation_dialog.dart';
+import 'sections/section_a_site_details.dart';
+import 'sections/section_b_reference_instruments.dart';
+import 'sections/section_c_compliance_checks.dart';
+import 'sections/section_d_hourly_comparison.dart';
+import 'sections/section_e_gravimetric_comparison.dart';
+import 'sections/section_f_statistical_summary.dart';
+import 'sections/section_g_meteorological_summary.dart';
+import 'sections/section_h_site_observations.dart';
+import 'sections/section_i_conclusion.dart';
+import 'sections/section_j_signoff.dart';
+import 'widgets/form_navigation_bar.dart';
+
+/// Step-based Format D-01 form hosting sections A–J.
+class DailyDatasheetScreen extends StatefulWidget {
+  const DailyDatasheetScreen({super.key});
+
+  @override
+  State<DailyDatasheetScreen> createState() => _DailyDatasheetScreenState();
+}
+
+class _DailyDatasheetScreenState extends State<DailyDatasheetScreen> {
+  final DailyDatasheetController c = Get.find<DailyDatasheetController>();
+
+  static const List<Widget> _sections = [
+    SectionASiteDetails(),
+    SectionBReferenceInstruments(),
+    SectionCComplianceChecks(),
+    SectionDHourlyComparison(),
+    SectionEGravimetricComparison(),
+    SectionFStatisticalSummary(),
+    SectionGMeteorologicalSummary(),
+    SectionHSiteObservations(),
+    SectionIConclusion(),
+    SectionJSignoff(),
+  ];
+
+  @override
+  void dispose() {
+    // Edits are kept as an in-memory draft; deferred so no state changes during teardown.
+    Future.microtask(c.persistOnExit);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!c.hasAudit) return const Scaffold(body: SizedBox.shrink());
+    return Scaffold(
+      appBar: AppBar(
+        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Daily Site Monitoring Datasheet', style: TextStyle(fontSize: 16)),
+          Text('${AppConstants.formId} • ${c.audit.site.siteId.isEmpty ? 'New audit' : c.audit.site.siteId}',
+              style: const TextStyle(fontSize: 11, color: Colors.white70)),
+        ]),
+        actions: [
+          IconButton(tooltip: 'Save Draft', icon: const Icon(Icons.save_outlined), onPressed: c.saveDraft),
+          PopupMenuButton<String>(
+            onSelected: _onMenu,
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'review', child: Text('Review audit')),
+              PopupMenuItem(value: 'reset', child: Text('Reset form')),
+              PopupMenuItem(value: 'discard', child: Text('Discard draft')),
+            ],
+          ),
+        ],
+      ),
+      body: Column(children: [
+        GetBuilder<DailyDatasheetController>(id: 'progress', builder: (_) => _ProgressHeader(c: c)),
+        Expanded(
+          child: Obx(() {
+            final i = c.currentSection.value;
+            return SingleChildScrollView(
+              controller: c.scroll,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                child: KeyedSubtree(key: ValueKey('sec_$i'), child: _sections[i]),
+              ),
+            );
+          }),
+        ),
+      ]),
+      bottomNavigationBar: Obx(() => FormNavigationBar(
+            index: c.currentSection.value,
+            count: c.sectionCount,
+            onPrevious: c.previous,
+            onSaveDraft: c.saveDraft,
+            onNext: () {
+              if (c.currentSection.value == c.sectionCount - 1) {
+                Get.toNamed(RouteNames.review);
+              } else {
+                c.next();
+              }
+            },
+          )),
+    );
+  }
+
+  Future<void> _onMenu(String v) async {
+    switch (v) {
+      case 'review':
+        Get.toNamed(RouteNames.review);
+        break;
+      case 'reset':
+        if (await ConfirmationDialog.show(
+          title: 'Reset form?',
+          message: 'All entered values (and saved signature images) in this audit will be cleared.',
+          confirmLabel: 'Reset',
+          destructive: true,
+        )) {
+          c.resetForm();
+        }
+        break;
+      case 'discard':
+        if (await ConfirmationDialog.show(
+          title: 'Discard draft?',
+          message: 'This audit will be removed from the in-memory list.',
+          confirmLabel: 'Discard',
+          destructive: true,
+        )) {
+          c.discard();
+          Get.find<AuditController>().reload();
+          Get.back();
+        }
+        break;
+    }
+  }
+}
+
+class _ProgressHeader extends StatelessWidget {
+  const _ProgressHeader({required this.c});
+  final DailyDatasheetController c;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!c.hasAudit) return const SizedBox.shrink();
+    final cur = c.currentSection.value;
+    final info = AppConstants.sections[cur];
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+      child: Column(children: [
+        Row(children: [
+          Expanded(
+            child: Text('${info.label} of ${AppConstants.sections.last.letter}  •  ${c.completedCount}/${c.sectionCount} sections complete',
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+          ),
+          Text('${c.percent}%', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+        ]),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: LinearProgressIndicator(
+            value: c.percent / 100,
+            minHeight: 6,
+            backgroundColor: AppColors.lightGreen,
+            color: AppColors.primary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 40,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: c.sectionCount,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (_, i) {
+              final sel = i == cur;
+              final done = c.isComplete(i);
+              return InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () => c.goTo(i),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: sel ? AppColors.primary : (done ? AppColors.lightGreen : Colors.white),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: sel || done ? AppColors.primary : AppColors.border),
+                  ),
+                  child: Row(children: [
+                    if (done && !sel) const Padding(padding: EdgeInsets.only(right: 4), child: Icon(Icons.check, size: 14, color: AppColors.primary)),
+                    Text(AppConstants.sections[i].letter,
+                        style: TextStyle(fontWeight: FontWeight.w700, color: sel ? Colors.white : AppColors.darkGreen)),
+                  ]),
+                ),
+              );
+            },
+          ),
+        ),
+      ]),
+    );
+  }
+}

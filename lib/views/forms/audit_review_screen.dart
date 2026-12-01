@@ -1,0 +1,148 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../app/routes/route_names.dart';
+import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_text_styles.dart';
+import '../../controllers/audit_controller.dart';
+import '../../controllers/daily_datasheet_controller.dart';
+import '../../utils/app_constants.dart';
+import '../../utils/app_helpers.dart';
+import '../../widgets/common_button.dart';
+import '../../widgets/common_card.dart';
+import '../../widgets/confirmation_dialog.dart';
+
+/// Final review of sections A–J before mock submission.
+class AuditReviewScreen extends StatelessWidget {
+  const AuditReviewScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Get.find<DailyDatasheetController>();
+    final audits = Get.find<AuditController>();
+    if (!c.hasAudit) return const Scaffold(body: SizedBox.shrink());
+    return GetBuilder<DailyDatasheetController>(
+      id: 'progress',
+      builder: (_) {
+        final a = c.audit;
+        final allDone = c.completedCount == c.sectionCount;
+        return Scaffold(
+          appBar: AppBar(title: const Text('Final Review')),
+          body: ListView(padding: const EdgeInsets.all(16), children: [
+            CommonCard(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(a.site.projectName.isEmpty ? 'Untitled audit' : a.site.projectName, style: AppTextStyles.h2),
+                const SizedBox(height: 4),
+                Text('${a.site.siteId.isEmpty ? 'Site ID pending' : a.site.siteId} • ${a.site.auditType.isEmpty ? 'Audit type pending' : a.site.auditType}',
+                    style: AppTextStyles.caption),
+                const SizedBox(height: 12),
+                LinearProgressIndicator(value: c.percent / 100, minHeight: 8, backgroundColor: AppColors.lightGreen, color: AppColors.primary),
+                const SizedBox(height: 6),
+                Text('${c.completedCount} of ${c.sectionCount} sections complete (${c.percent}%) • Deficiencies in Section C: ${a.deficiencyCount}',
+                    style: AppTextStyles.caption),
+              ]),
+            ),
+            const SizedBox(height: 12),
+            for (var i = 0; i < c.sectionCount; i++) _row(c, i),
+            const SizedBox(height: 8),
+            Text('This phase uses in-memory sample storage and mock submission only; no data is sent anywhere.',
+                style: AppTextStyles.caption),
+          ]),
+          bottomNavigationBar: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(children: [
+                Expanded(
+                  child: CommonButton(
+                    label: 'Save Draft',
+                    icon: Icons.save_outlined,
+                    secondary: true,
+                    onPressed: c.saveDraft,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: CommonButton(
+                    label: 'Preview',
+                    icon: Icons.description_outlined,
+                    secondary: true,
+                    onPressed: () {
+                      c.saveDraft(silent: true);
+                      audits.openReport(c.audit);
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: CommonButton(
+                    label: 'Mock Submit',
+                    icon: Icons.send_outlined,
+                    onPressed: () async {
+                      if (!allDone) {
+                        AppHelpers.warning('Complete all sections before submitting.');
+                        return;
+                      }
+                      final ok = await ConfirmationDialog.show(
+                        title: 'Mock submit?',
+                        message: 'The audit will be marked Submitted in this demo. Nothing is sent to any server.',
+                        confirmLabel: 'Submit',
+                      );
+                      if (!ok) return;
+                      c.saveDraft(silent: true);
+                      if (audits.mockSubmit(c.audit)) {
+                        c.dirty = false;
+                        Get.offAllNamed(RouteNames.main);
+                      }
+                    },
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _row(DailyDatasheetController c, int i) {
+    final info = AppConstants.sections[i];
+    final done = c.isComplete(i);
+    final missing = c.missing(i);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: CommonCard(
+        padding: const EdgeInsets.all(12),
+        onTap: () {
+          c.goTo(i);
+          Get.back();
+        },
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          CircleAvatar(
+            radius: 16,
+            backgroundColor: done ? AppColors.success : AppColors.warning,
+            child: done
+                ? const Icon(Icons.check, size: 18, color: Colors.white)
+                : Text(info.letter, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(info.full, style: AppTextStyles.bodyBold),
+              const SizedBox(height: 2),
+              Text(done ? 'Complete' : '${missing.length} item(s) pending', style: AppTextStyles.caption),
+              if (!done)
+                for (final m in missing.take(3))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text('• $m', style: const TextStyle(fontSize: 12, color: AppColors.error)),
+                  ),
+              if (!done && missing.length > 3)
+                Text('• +${missing.length - 3} more', style: const TextStyle(fontSize: 12, color: AppColors.error)),
+            ]),
+          ),
+          const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+        ]),
+      ),
+    );
+  }
+}

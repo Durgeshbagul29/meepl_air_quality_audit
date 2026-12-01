@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+
+import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_text_styles.dart';
+
+/// Radio selection built from tappable tiles (no deprecated Radio API).
+class FormRadioGroup extends StatelessWidget {
+  const FormRadioGroup({
+    super.key,
+    required this.label,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+    this.required = false,
+    this.labels,
+    this.vertical = false,
+  });
+  final String label;
+  final List<String> options;
+  final String value;
+  final ValueChanged<String> onChanged;
+  final bool required;
+  final Map<String, String>? labels;
+  final bool vertical;
+
+  @override
+  Widget build(BuildContext context) {
+    final tiles = [
+      for (final o in options)
+        _RadioTile(
+          text: labels?[o] ?? o,
+          selected: o == value,
+          onTap: () => onChanged(o),
+          expand: vertical,
+        ),
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(required ? '$label *' : label, style: AppTextStyles.captionBold),
+      const SizedBox(height: 6),
+      if (vertical)
+        Column(children: tiles)
+      else
+        Wrap(spacing: 8, runSpacing: 8, children: tiles),
+    ]);
+  }
+}
+
+class _RadioTile extends StatelessWidget {
+  const _RadioTile({required this.text, required this.selected, required this.onTap, required this.expand});
+  final String text;
+  final bool selected;
+  final VoidCallback onTap;
+  final bool expand;
+
+  @override
+  Widget build(BuildContext context) {
+    final tile = InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        margin: expand ? const EdgeInsets.only(bottom: 8) : null,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.lightGreen : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.6 : 1),
+        ),
+        child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, children: [
+          Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+              size: 20, color: selected ? AppColors.primary : AppColors.textSecondary),
+          const SizedBox(width: 8),
+          Flexible(child: Text(text, style: const TextStyle(fontSize: 13.5))),
+        ]),
+      ),
+    );
+    return tile;
+  }
+}

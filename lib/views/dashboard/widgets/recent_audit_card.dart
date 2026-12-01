@@ -1,0 +1,61 @@
+import 'package:flutter/material.dart';
+
+import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_text_styles.dart';
+import '../../../models/audit_model.dart';
+import '../../../utils/date_time_utils.dart';
+import '../../../widgets/common_card.dart';
+import '../../../widgets/status_badge.dart';
+
+/// Audit summary card used on the dashboard and in the audit list.
+class RecentAuditCard extends StatelessWidget {
+  const RecentAuditCard({super.key, required this.audit, required this.progress, this.onTap, this.trailing});
+  final AuditModel audit;
+  final int progress;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = audit.site;
+    return CommonCard(
+      onTap: onTap,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(
+            child: Text(s.siteId.isEmpty ? 'Site ID pending' : s.siteId, style: AppTextStyles.h3, overflow: TextOverflow.ellipsis),
+          ),
+          StatusBadge(audit.status),
+          if (trailing != null) trailing!,
+        ]),
+        const SizedBox(height: 4),
+        Text(s.projectName.isEmpty ? 'Project name pending' : s.projectName, style: AppTextStyles.body, overflow: TextOverflow.ellipsis),
+        const SizedBox(height: 8),
+        Wrap(spacing: 14, runSpacing: 4, children: [
+          _meta(Icons.event, DateTimeUtils.formatDate(s.monitoringDate)),
+          _meta(Icons.location_on_outlined, s.ward.isEmpty ? 'Ward —' : 'Ward ${s.ward}'),
+          _meta(Icons.science_outlined, s.auditType.isEmpty ? 'Type —' : s.auditType),
+        ]),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(value: progress / 100, minHeight: 6, backgroundColor: AppColors.lightGreen, color: AppColors.primary),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Text('$progress%', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+        ]),
+        if (audit.isSample)
+          const Padding(padding: EdgeInsets.only(top: 6), child: Text('Sample data', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary))),
+      ]),
+    );
+  }
+
+  Widget _meta(IconData i, String t) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(i, size: 14, color: AppColors.textSecondary),
+        const SizedBox(width: 4),
+        Text(t, style: AppTextStyles.caption),
+      ]);
+}

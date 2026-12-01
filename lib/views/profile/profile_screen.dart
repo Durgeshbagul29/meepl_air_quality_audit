@@ -1,0 +1,63 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../app/routes/route_names.dart';
+import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_text_styles.dart';
+import '../../controllers/dashboard_controller.dart';
+import '../../utils/app_constants.dart';
+import '../../widgets/common_app_bar.dart';
+import '../../widgets/common_card.dart';
+
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final u = Get.find<DashboardController>().user;
+    return Scaffold(
+      appBar: const CommonAppBar(title: 'Profile'),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        CommonCard(
+          child: Column(children: [
+            CircleAvatar(
+              radius: 36,
+              backgroundColor: AppColors.lightGreen,
+              child: Text(u.initials, style: const TextStyle(fontSize: 26, color: AppColors.darkGreen, fontWeight: FontWeight.w700)),
+            ),
+            const SizedBox(height: 12),
+            Text(u.name, style: AppTextStyles.h2),
+            Text(u.role, style: AppTextStyles.caption),
+            const Divider(height: 28),
+            _row(Icons.badge_outlined, 'Employee ID', u.employeeId),
+            _row(Icons.email_outlined, 'Email', u.email),
+            _row(Icons.business_outlined, 'Organisation', 'MEEPL (demo profile)'),
+          ]),
+        ),
+        const SizedBox(height: 12),
+        CommonCard(
+          onTap: () => Get.toNamed(RouteNames.settings),
+          child: Row(children: [
+            const Icon(Icons.settings_outlined, color: AppColors.primary),
+            const SizedBox(width: 12),
+            Expanded(child: Text('Settings & About', style: AppTextStyles.bodyBold)),
+            const Icon(Icons.chevron_right),
+          ]),
+        ),
+        const SizedBox(height: 12),
+        Text(AppConstants.mockNotice, style: AppTextStyles.caption),
+      ]),
+    );
+  }
+
+  Widget _row(IconData i, String l, String v) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(children: [
+          Icon(i, size: 18, color: AppColors.textSecondary),
+          const SizedBox(width: 10),
+          Text(l, style: AppTextStyles.caption),
+          const Spacer(),
+          Flexible(child: Text(v, style: AppTextStyles.body, overflow: TextOverflow.ellipsis)),
+        ]),
+      );
+}

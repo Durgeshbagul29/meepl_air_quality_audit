@@ -1,0 +1,29 @@
+name: meepl_air_quality_audit
+description: MEEPL Air Quality Audit - Flutter UI for Format D-01 Daily Site Monitoring Datasheet (UI-only phase, mock data).
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  get: ^4.6.6
+  google_fonts: ^6.2.1
+  intl: ">=0.19.0 <1.0.0"
+  image: ^4.2.0
+  signature: ^5.5.0
+  path_provider: ^2.1.4
+  shimmer: ^3.0.0
+  flutter_svg: ^2.0.10+1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/

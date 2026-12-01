@@ -1,0 +1,150 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_text_styles.dart';
+import '../../controllers/audit_controller.dart';
+import '../../models/audit_model.dart';
+import '../../services/validation_service.dart';
+import '../../utils/app_constants.dart';
+import '../../utils/date_time_utils.dart';
+import '../../widgets/common_button.dart';
+import '../../widgets/common_card.dart';
+import '../../widgets/empty_state_widget.dart';
+import '../../widgets/status_badge.dart';
+
+class AuditDetailsScreen extends StatelessWidget {
+  const AuditDetailsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final ctrl = Get.find<AuditController>();
+    final v = Get.find<ValidationService>();
+    final id = Get.arguments as String?;
+    return Obx(() {
+      ctrl.version.value;
+      final a = id == null ? null : ctrl.byId(id);
+      if (a == null) {
+        return Scaffold(
+          appBar: AppBar(title: const Text('Audit Details')),
+          body: const EmptyStateWidget(title: 'Audit not found', message: 'It may have been deleted.'),
+        );
+      }
+      final s = a.site;
+      String f(double? d) => v.fmt(d);
+      return Scaffold(
+        appBar: AppBar(title: const Text('Audit Details')),
+        body: ListView(padding: const EdgeInsets.all(16), children: [
+          CommonCard(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(child: Text(s.projectName.isEmpty ? 'Untitled audit' : s.projectName, style: AppTextStyles.h2)),
+                StatusBadge(a.status),
+              ]),
+              const SizedBox(height: 6),
+              _kv('Site ID', s.siteId),
+              _kv('Report No.', s.reportNoSuffix.isEmpty ? '—' : s.reportNo),
+              _kv('Monitoring date', DateTimeUtils.formatDate(s.monitoringDate)),
+              _kv('Ward / Zone', s.ward),
+              _kv('Developer / Contractor', s.developer),
+              _kv('Audit type', s.auditType),
+              _kv('Monitoring window', '${DateTimeUtils.displayTime(s.windowFrom)} – ${DateTimeUtils.displayTime(s.windowTo)}'),
+              _kv('Audit Engineer', s.auditEngineer),
+              if (a.isSample) const Padding(padding: EdgeInsets.only(top: 6), child: Text('Sample data', style: TextStyle(fontSize: 11, color: AppColors.textSecondary))),
+            ]),
+          ),
+          const SizedBox(height: 12),
+          _card('Section completion (${ctrl.progressOf(a)}%)', Wrap(spacing: 8, runSpacing: 8, children: [
+            for (var i = 0; i < AppConstants.sections.length; i++)
+              Tooltip(
+                message: AppConstants.sections[i].full,
+                child: Chip(
+                  avatar: Icon(v.isComplete(a, i) ? Icons.check_circle : Icons.pending_outlined, size: 16,
+                      color: v.isComplete(a, i) ? AppColors.success : AppColors.warning),
+                  label: Text(AppConstants.sections[i].label.replaceFirst('SECTION ', 'Sec ')),
+                  backgroundColor: Colors.white,
+                ),
+              ),
+          ])),
+          _card('Section C – Compliance', Column(children: [
+            _kv('Deficiencies', '${a.deficiencyCount}'),
+            _kv('Unanswered checks', '${a.unansweredChecks}'),
+          ])),
+          _card('Section D – Hourly comparison', Column(children: [
+            _kv('Hourly rows', '${s.hourCount}'),
+            _kv('Valid pairs PM10 / PM2.5', '${v.validPairs(a, pm10: true)} / ${v.validPairs(a, pm10: false)}'),
+            _kv('Avg. deviation PM10 (%)', f(v.averageDeviation(a, pm10: true))),
+            _kv('Avg. deviation PM2.5 (%)', f(v.averageDeviation(a, pm10: false))),
+          ])),
+          _card('Section F – Statistical summary', Column(children: [
+            _kv('Valid paired hours PM10 / PM2.5', '${_d(a.statistical.nPm10)} / ${_d(a.statistical.nPm25)}'),
+            _kv('R² PM10 / PM2.5', '${_d(a.statistical.r2Pm10)} / ${_d(a.statistical.r2Pm25)}'),
+            _kv('Mean bias PM10 / PM2.5', '${_d(a.statistical.biasPm10)} / ${_d(a.statistical.biasPm25)}'),
+            _kv('RMSE PM10 / PM2.5', '${_d(a.statistical.rmsePm10)} / ${_d(a.statistical.rmsePm25)}'),
+          ])),
+          _card('Section G – Meteorological summary', Column(children: [
+            for (final r in a.meteorological.rows)
+              _kv(r.parameter, 'min ${_d(r.min)} • max ${_d(r.max)} • avg ${_d(r.avg)}'),
+          ])),
+          _card('Section H – Site observations', Column(children: [
+            _kv('Activities', _d(a.observation.activities)),
+            _kv('Dust control', a.observation.dustControls.isEmpty ? '—' : a.observation.dustControls.join(', ')),
+            _kv('Photographs', _d(a.observation.photoNumbers)),
+          ])),
+          _card('Section I – Conclusion', Column(children: [
+            _kv('Classification', a.conclusion.selected == AppConstants.cProvisional
+                ? AppConstants.provisionalText
+                : (a.conclusion.selected ?? 'Not selected')),
+            _kv('Recheck recommended', _d(a.conclusion.recheck)),
+          ])),
+          _card('Section J – Sign-off status', Column(children: [
+            for (final so in a.signoffs)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(children: [
+                  Expanded(child: Text(so.role, style: AppTextStyles.body)),
+                  StatusBadge(so.isSigned ? 'Signed' : 'Pending'),
+                ]),
+              ),
+          ])),
+          const SizedBox(height: 8),
+          Wrap(spacing: 10, runSpacing: 10, children: [
+            CommonButton(label: a.isDraftLike ? 'Continue Draft' : 'Edit Audit', icon: Icons.edit_outlined, onPressed: () => ctrl.openForEdit(a)),
+            CommonButton(label: 'Preview Report', icon: Icons.description_outlined, secondary: true, onPressed: () => ctrl.openReport(a)),
+            CommonButton(label: 'Mock Submit', icon: Icons.send_outlined, secondary: true, onPressed: () => _submit(ctrl, a)),
+          ]),
+          const SizedBox(height: 24),
+        ]),
+      );
+    });
+  }
+
+  void _submit(AuditController ctrl, AuditModel a) {
+    if (a.status == AppConstants.stSubmitted) {
+      Get.snackbar('Already submitted', 'This audit is already marked Submitted (mock).');
+      return;
+    }
+    ctrl.mockSubmit(a);
+  }
+
+  static String _d(String s) => s.trim().isEmpty ? '—' : s;
+
+  Widget _card(String title, Widget child) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: CommonCard(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: AppTextStyles.h3),
+            const SizedBox(height: 8),
+            child,
+          ]),
+        ),
+      );
+
+  Widget _kv(String k, String v) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(flex: 4, child: Text(k, style: AppTextStyles.caption)),
+          Expanded(flex: 5, child: Text(v.isEmpty ? '—' : v, style: AppTextStyles.body)),
+        ]),
+      );
+}

@@ -1,0 +1,57 @@
+import 'package:flutter/material.dart';
+
+import '../../../app/theme/app_colors.dart';
+
+class FormNavigationBar extends StatelessWidget {
+  const FormNavigationBar({
+    super.key,
+    required this.index,
+    required this.count,
+    required this.onPrevious,
+    required this.onNext,
+    required this.onSaveDraft,
+  });
+  final int index;
+  final int count;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+  final VoidCallback onSaveDraft;
+
+  @override
+  Widget build(BuildContext context) {
+    final last = index == count - 1;
+    return Material(
+      color: Colors.white,
+      elevation: 8,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: Row(children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: index == 0 ? null : onPrevious,
+                icon: const Icon(Icons.chevron_left),
+                label: const Text('Previous'),
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton.outlined(
+              tooltip: 'Save Draft',
+              onPressed: onSaveDraft,
+              icon: const Icon(Icons.save_outlined, color: AppColors.primary),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: onNext,
+                icon: Icon(last ? Icons.fact_check_outlined : Icons.chevron_right),
+                label: Text(last ? 'Review' : 'Next'),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}

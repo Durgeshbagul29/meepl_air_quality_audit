@@ -1,0 +1,35 @@
+import 'package:flutter/material.dart';
+
+import '../../../utils/date_time_utils.dart';
+
+/// Stores times as 'HH:mm' strings.
+class FormTimePicker extends StatelessWidget {
+  const FormTimePicker({super.key, required this.label, required this.value, required this.onChanged, this.required = false});
+  final String label;
+  final String value;
+  final ValueChanged<String> onChanged;
+  final bool required;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () async {
+        final picked = await showTimePicker(
+          context: context,
+          initialTime: DateTimeUtils.parseTime(value) ?? TimeOfDay.now(),
+        );
+        if (picked != null) onChanged(DateTimeUtils.formatTimeOfDay(picked));
+      },
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: required ? '$label *' : label,
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+          suffixIcon: const Icon(Icons.access_time, size: 18),
+        ),
+        child: Text(value.isEmpty ? 'Select time' : DateTimeUtils.displayTime(value),
+            style: TextStyle(color: value.isEmpty ? Colors.grey : null)),
+      ),
+    );
+  }
+}

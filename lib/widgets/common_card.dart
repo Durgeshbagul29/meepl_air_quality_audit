@@ -1,0 +1,35 @@
+import 'package:flutter/material.dart';
+
+import '../app/theme/app_colors.dart';
+
+class CommonCard extends StatelessWidget {
+  const CommonCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.onTap, this.margin, this.color});
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry? margin;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(16);
+    return Container(
+      margin: margin,
+      decoration: BoxDecoration(
+        color: color ?? AppColors.card,
+        borderRadius: radius,
+        border: Border.all(color: AppColors.border),
+        boxShadow: [BoxShadow(color: AppColors.tint(AppColors.darkGreen, 0.06), blurRadius: 12, offset: const Offset(0, 4))],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: Padding(padding: padding, child: child),
+        ),
+      ),
+    );
+  }
+}

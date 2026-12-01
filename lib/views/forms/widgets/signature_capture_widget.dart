@@ -1,0 +1,195 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:signature/signature.dart' as sig;
+
+import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_text_styles.dart';
+import '../../../controllers/daily_datasheet_controller.dart';
+import '../../../controllers/signature_controller.dart';
+import '../../../models/signoff_model.dart';
+import '../../../widgets/common_button.dart';
+import '../../../widgets/common_card.dart';
+import '../../../widgets/confirmation_dialog.dart';
+import '../../../widgets/status_badge.dart';
+import 'form_date_picker.dart';
+import 'form_text_field.dart';
+import 'form_time_picker.dart';
+import 'image_preview_widget.dart';
+
+/// One independent sign-off block (name, signature PNG, date, time, status).
+class SignatureCaptureWidget extends StatelessWidget {
+  const SignatureCaptureWidget({super.key, required this.index, required this.signoff});
+  final int index;
+  final SignoffModel signoff;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Get.find<DailyDatasheetController>();
+    final signed = signoff.isSigned;
+    return CommonCard(
+      margin: const EdgeInsets.only(bottom: 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          CircleAvatar(
+            radius: 14,
+            backgroundColor: AppColors.lightGreen,
+            child: Text('${index + 1}', style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
+          ),
+          const SizedBox(width: 10),
+          Expanded(child: Text(signoff.role, style: AppTextStyles.h3)),
+          StatusBadge(signed ? 'Signed' : 'Pending'),
+        ]),
+        const SizedBox(height: 12),
+        FormTextField(
+          label: 'Name',
+          initialValue: signoff.name,
+          onChanged: (v) {
+            signoff.name = v;
+            c.touch();
+          },
+        ),
+        const SizedBox(height: 12),
+        ImagePreviewWidget(
+          path: signoff.signatureImagePath,
+          height: 100,
+          placeholderText: signed ? 'Sample record – no signature file' : 'Signature pending',
+        ),
+        const SizedBox(height: 10),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          CommonButton(
+            label: signed ? 'Replace Signature' : 'Capture Signature',
+            icon: Icons.draw_outlined,
+            onPressed: () async {
+              final path = await Get.dialog<String>(
+                SignatureDialog(roleKey: 'role${index + 1}', roleTitle: signoff.role),
+                barrierDismissible: false,
+              );
+              if (path != null) await c.setSignature(index, path);
+            },
+          ),
+          if (signed)
+            CommonButton(
+              label: 'Clear',
+              icon: Icons.delete_outline,
+              secondary: true,
+              onPressed: () async {
+                final ok = await ConfirmationDialog.show(
+                  title: 'Clear signature?',
+                  message: 'The saved signature image for this role will be removed.',
+                  confirmLabel: 'Clear',
+                  destructive: true,
+                );
+                if (ok) await c.clearSignature(index);
+              },
+            ),
+        ]),
+        const SizedBox(height: 12),
+        FieldGrid2(children: [
+          FormDatePicker(
+            label: 'Date',
+            value: signoff.signedDate,
+            onChanged: (d) {
+              signoff.signedDate = d;
+              c.changed();
+            },
+          ),
+          FormTimePicker(
+            label: 'Time',
+            value: signoff.signedTime,
+            onChanged: (t) {
+              signoff.signedTime = t;
+              c.changed();
+            },
+          ),
+        ]),
+      ]),
+    );
+  }
+}
+
+/// Always two equal columns (date + time fit side by side even on phones).
+class FieldGrid2 extends StatelessWidget {
+  const FieldGrid2({super.key, required this.children});
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const SizedBox(width: 10),
+            Expanded(child: children[i]),
+          ],
+        ],
+      );
+}
+
+/// Drawing dialog. Pops with the saved PNG file path, or null when cancelled.
+class SignatureDialog extends StatefulWidget {
+  const SignatureDialog({super.key, required this.roleKey, required this.roleTitle});
+  final String roleKey;
+  final String roleTitle;
+
+  @override
+  State<SignatureDialog> createState() => _SignatureDialogState();
+}
+
+class _SignatureDialogState extends State<SignatureDialog> {
+  late final String _tag = 'sig_${widget.roleKey}_${DateTime.now().microsecondsSinceEpoch}';
+  late final SignatureCaptureController _ctrl = Get.put(SignatureCaptureController(), tag: _tag);
+
+  @override
+  void dispose() {
+    Get.delete<SignatureCaptureController>(tag: _tag);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.white,
+      insetPadding: const EdgeInsets.all(16),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Sign here', style: AppTextStyles.h2),
+          Text(widget.roleTitle, style: AppTextStyles.caption),
+          const SizedBox(height: 12),
+          Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: AppColors.border, width: 1.5),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: sig.Signature(controller: _ctrl.pad, height: 200, backgroundColor: Colors.white),
+          ),
+          Obx(() => _ctrl.error.value == null
+              ? const SizedBox(height: 8)
+              : Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(_ctrl.error.value!, style: const TextStyle(color: AppColors.error, fontSize: 12.5)),
+                )),
+          const SizedBox(height: 4),
+          Row(children: [
+            TextButton.icon(onPressed: _ctrl.clearPad, icon: const Icon(Icons.refresh), label: const Text('Clear')),
+            const Spacer(),
+            TextButton(onPressed: () => Get.back<String>(), child: const Text('Cancel')),
+            const SizedBox(width: 6),
+            Obx(() => ElevatedButton(
+                  style: ElevatedButton.styleFrom(minimumSize: const Size(110, 44)),
+                  onPressed: _ctrl.isSaving.value
+                      ? null
+                      : () async {
+                          final path = await _ctrl.saveSignature(widget.roleKey);
+                          if (path != null) Get.back<String>(result: path);
+                        },
+                  child: _ctrl.isSaving.value
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Text('Save Signature'),
+                )),
+          ]),
+        ]),
+      ),
+    );
+  }
+}

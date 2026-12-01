@@ -1,0 +1,102 @@
+import 'package:flutter/material.dart';
+
+import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_text_styles.dart';
+import '../../../utils/app_constants.dart';
+
+/// Visible section identification: letter, full title, description, status.
+class FormSectionHeader extends StatelessWidget {
+  const FormSectionHeader({super.key, required this.index, required this.complete, this.trailingNote});
+  final int index;
+  final bool complete;
+  final String? trailingNote;
+
+  @override
+  Widget build(BuildContext context) {
+    final info = AppConstants.sections[index];
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [AppColors.primary, AppColors.darkGreen]),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+            child: Text(info.label,
+                style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 12)),
+          ),
+          const Spacer(),
+          Icon(complete ? Icons.check_circle : Icons.pending_outlined, color: Colors.white, size: 18),
+          const SizedBox(width: 4),
+          Text(complete ? 'Complete' : 'Incomplete', style: const TextStyle(color: Colors.white, fontSize: 12)),
+        ]),
+        const SizedBox(height: 10),
+        Text(info.title, style: AppTextStyles.h2.copyWith(color: Colors.white)),
+        const SizedBox(height: 4),
+        Text(info.description, style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+        if (trailingNote != null) ...[
+          const SizedBox(height: 6),
+          Text(trailingNote!, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Lays children out in 1 column on phones and 2 columns on wide screens.
+class FieldGrid extends StatelessWidget {
+  const FieldGrid({super.key, required this.children, this.columns});
+  final List<Widget> children;
+  final int? columns;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, c) {
+      final cols = columns ?? (c.maxWidth >= 640 ? 2 : 1);
+      const gap = 12.0;
+      final w = (c.maxWidth - gap * (cols - 1)) / cols;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [for (final ch in children) SizedBox(width: w, child: ch)],
+      );
+    });
+  }
+}
+
+class SubHeading extends StatelessWidget {
+  const SubHeading(this.text, {super.key});
+  final String text;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 18, bottom: 8),
+        child: Text(text, style: AppTextStyles.h3),
+      );
+}
+
+class InfoBanner extends StatelessWidget {
+  const InfoBanner(this.text, {super.key, this.color = AppColors.primary, this.icon = Icons.info_outline});
+  final String text;
+  final Color color;
+  final IconData icon;
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.tint(color, 0.08),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.tint(color, 0.3)),
+        ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 12.5, height: 1.4))),
+        ]),
+      );
+}

@@ -1,0 +1,53 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../../app/theme/app_colors.dart';
+import '../../../services/local_file_service.dart';
+
+/// Shows a local image file via Image.file, or a safe placeholder when the
+/// path is missing / the file is unavailable or corrupt.
+class ImagePreviewWidget extends StatelessWidget {
+  const ImagePreviewWidget({
+    super.key,
+    required this.path,
+    this.height = 90,
+    this.placeholderText = 'No image',
+    this.whiteBackground = true,
+  });
+  final String? path;
+  final double height;
+  final String placeholderText;
+  final bool whiteBackground;
+
+  @override
+  Widget build(BuildContext context) {
+    final exists = Get.find<LocalFileService>().existsSync(path);
+    return Container(
+      height: height,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: whiteBackground ? Colors.white : AppColors.background,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: exists
+          ? Image.file(
+              File(path!),
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => _placeholder('File unreadable'),
+            )
+          : _placeholder(path != null && path!.isNotEmpty ? 'File unavailable' : placeholderText),
+    );
+  }
+
+  Widget _placeholder(String text) => Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.image_outlined, color: AppColors.textSecondary),
+          const SizedBox(height: 4),
+          Text(text, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        ]),
+      );
+}
