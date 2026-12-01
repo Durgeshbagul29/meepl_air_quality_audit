@@ -26,14 +26,15 @@ class SignatureCaptureWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Get.find<DailyDatasheetController>();
     final signed = signoff.isSigned;
+    final palette = AppColors.of(context);
     return CommonCard(
       margin: const EdgeInsets.only(bottom: 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           CircleAvatar(
             radius: 14,
-            backgroundColor: AppColors.lightGreen,
-            child: Text('${index + 1}', style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
+            backgroundColor: palette.primaryLight,
+            child: Text('${index + 1}', style: TextStyle(color: palette.primary, fontWeight: FontWeight.w700)),
           ),
           const SizedBox(width: 10),
           Expanded(child: Text(signoff.role, style: AppTextStyles.h3)),

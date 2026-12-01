@@ -21,6 +21,7 @@ class DashboardScreen extends StatelessWidget {
     final dash = Get.find<DashboardController>();
     final audits = Get.find<AuditController>();
     final nav = Get.find<NavigationController>();
+    final palette = AppColors.of(context);
     return AppSystemUiOverlay(
       statusBarIconBrightness: Brightness.light,
       child: Obx(() {
@@ -43,7 +44,7 @@ class DashboardScreen extends StatelessWidget {
                   final w = (c.maxWidth - gap * (cols - 1)) / cols;
                   Widget box(Widget child) => SizedBox(width: w, child: child);
                   return Wrap(spacing: gap, runSpacing: gap, children: [
-                    box(StatisticsCard(label: 'Total Audits', value: st.total, icon: Icons.assignment_outlined, color: AppColors.primary)),
+                    box(StatisticsCard(label: 'Total Audits', value: st.total, icon: Icons.assignment_outlined, color: palette.primary)),
                     box(StatisticsCard(label: 'Completed Audits', value: st.completed, icon: Icons.task_alt, color: AppColors.success)),
                     box(StatisticsCard(label: 'Draft Audits', value: st.draft, icon: Icons.edit_note, color: AppColors.textSecondary)),
                     box(StatisticsCard(label: 'Pending Audits', value: st.pending, icon: Icons.pending_actions, color: AppColors.warning)),

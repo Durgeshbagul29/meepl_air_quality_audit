@@ -12,32 +12,37 @@ class AppTextFieldTheme {
         borderSide: BorderSide(color: color, width: width),
       );
 
-  static final lightInputDecorationTheme = InputDecorationTheme(
-    filled: true,
-    fillColor: AppColors.white,
-    isDense: true,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-    errorMaxLines: 3,
-    prefixIconColor: AppColors.textSecondary,
-    suffixIconColor: AppColors.textSecondary,
-    labelStyle: const TextStyle(
-      fontFamily: 'Nunito',
-      fontSize: 13,
-      color: AppColors.textSecondary,
-    ),
-    hintStyle: const TextStyle(
-      fontFamily: 'Nunito',
-      fontSize: AppSizes.fontSizeSm,
-      color: AppColors.textSecondary,
-    ),
-    floatingLabelStyle: TextStyle(
-      fontFamily: 'Nunito',
-      color: AppColors.tint(AppColors.textPrimary, 0.85),
-    ),
-    border: _border(AppColors.border),
-    enabledBorder: _border(AppColors.border),
-    focusedBorder: _border(AppColors.primary, 1.6),
-    errorBorder: _border(AppColors.error),
-    focusedErrorBorder: _border(AppColors.error, 1.6),
-  );
+  static InputDecorationTheme build(
+    AppThemePalette palette,
+    String fontFamily,
+  ) =>
+      InputDecorationTheme(
+        filled: true,
+        fillColor: AppColors.white,
+        isDense: true,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        errorMaxLines: 3,
+        prefixIconColor: AppColors.textSecondary,
+        suffixIconColor: AppColors.textSecondary,
+        labelStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 13,
+          color: AppColors.textSecondary,
+        ),
+        hintStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontSize: AppSizes.fontSizeSm,
+          color: AppColors.textSecondary,
+        ),
+        floatingLabelStyle: TextStyle(
+          fontFamily: fontFamily,
+          color: AppColors.tint(palette.textPrimary, 0.85),
+        ),
+        border: _border(AppColors.border),
+        enabledBorder: _border(AppColors.border),
+        focusedBorder: _border(palette.primary, 1.6),
+        errorBorder: _border(AppColors.error),
+        focusedErrorBorder: _border(AppColors.error, 1.6),
+      );
 }

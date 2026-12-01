@@ -13,11 +13,12 @@ class DashboardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = Get.find<DashboardController>().user;
+    final palette = AppColors.of(context);
     return Container(
       padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 14, 16, 22),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(colors: [AppColors.primary, AppColors.darkGreen], begin: Alignment.topLeft, end: Alignment.bottomRight),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
+      decoration: BoxDecoration(
+        gradient: palette.linearGradient,
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -41,8 +42,8 @@ class DashboardHeader extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             child: CircleAvatar(
               radius: 18,
-              backgroundColor: AppColors.lightGreen,
-              child: Text(user.initials, style: const TextStyle(color: AppColors.darkGreen, fontWeight: FontWeight.w700)),
+              backgroundColor: palette.primaryLight,
+              child: Text(user.initials, style: TextStyle(color: palette.primaryDark, fontWeight: FontWeight.w700)),
             ),
           ),
         ]),

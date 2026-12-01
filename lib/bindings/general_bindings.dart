@@ -5,6 +5,7 @@ import 'package:meepl_air_quality_audit/controllers/dashboard_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/navigation_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/site_controller.dart';
+import 'package:meepl_air_quality_audit/controllers/theme_controller.dart';
 import 'package:meepl_air_quality_audit/data/services/local_file_service.dart';
 import 'package:meepl_air_quality_audit/data/services/mock_data_service.dart';
 import 'package:meepl_air_quality_audit/data/services/signature_image_service.dart';
@@ -19,6 +20,9 @@ class GeneralBindings extends Bindings {
     Get.put<ValidationService>(ValidationService(), permanent: true);
     final files = Get.put<LocalFileService>(LocalFileService(), permanent: true);
     Get.put<SignatureImageService>(SignatureImageService(files), permanent: true);
+    if (!Get.isRegistered<ThemeController>()) {
+      Get.put<ThemeController>(ThemeController(), permanent: true);
+    }
     Get.put<NavigationController>(NavigationController(), permanent: true);
     Get.put<AuditController>(AuditController(), permanent: true);
     Get.put<DashboardController>(DashboardController(), permanent: true);

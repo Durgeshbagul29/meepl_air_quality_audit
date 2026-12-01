@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:meepl_air_quality_audit/meepl_app.dart';
+import 'package:meepl_air_quality_audit/controllers/theme_controller.dart';
 import 'package:meepl_air_quality_audit/routes/route_names.dart';
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/enums.dart';
 import 'package:meepl_air_quality_audit/common/widgets/screens/no_internet_screen.dart';
 
 void main() {
@@ -45,5 +48,34 @@ void main() {
 
     await tester.tap(find.text('Try Again'));
     expect(retried, isTrue);
+  });
+
+  testWidgets('SettingsScreen switches between Blue/Green themes and Roboto/Nunito fonts',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MeeplApp(initialRoute: RouteNames.settings),
+    );
+    await tester.pumpAndSettle();
+
+    final ctrl = ThemeController.instance;
+    expect(ctrl.colorTheme.value, AppColorTheme.blue);
+    expect(ctrl.fontOption.value, AppFontOption.roboto);
+    expect(AppColors.primary, AppColors.bluePalette.primary);
+
+    await tester.tap(find.text('MEEPL Green'));
+    await tester.pumpAndSettle();
+
+    expect(ctrl.colorTheme.value, AppColorTheme.green);
+    expect(AppColors.primary, AppColors.greenPalette.primary);
+
+    await tester.tap(find.text('Nunito'));
+    await tester.pumpAndSettle();
+
+    expect(ctrl.fontOption.value, AppFontOption.nunito);
+    final scaffoldCtx = tester.element(find.byType(Scaffold));
+    expect(
+      Theme.of(scaffoldCtx).textTheme.bodyMedium?.fontFamily,
+      'Nunito',
+    );
   });
 }

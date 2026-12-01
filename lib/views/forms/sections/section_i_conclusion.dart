@@ -115,19 +115,20 @@ class _OptionCard extends StatelessWidget {
     final selected = con.selected == option;
     final tpl = AppConstants.conclusionTemplates[option];
     final isProv = option == AppConstants.cProvisional;
+    final palette = AppColors.of(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1),
+        border: Border.all(color: selected ? palette.primary : AppColors.border, width: selected ? 2 : 1),
       ),
       child: CommonCard(
-        color: selected ? AppColors.lightGreen : Colors.white,
+        color: selected ? palette.primaryLight : Colors.white,
         onTap: () => c.selectConclusion(option),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                color: selected ? AppColors.primary : AppColors.textSecondary),
+                color: selected ? palette.primary : AppColors.textSecondary),
             const SizedBox(width: 10),
             Expanded(
               child: Text(isProv ? AppConstants.provisionalText : option, style: AppTextStyles.h3),

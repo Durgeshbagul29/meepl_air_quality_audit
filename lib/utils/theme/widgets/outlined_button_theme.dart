@@ -6,25 +6,29 @@ import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 class AppOutlinedButtonTheme {
   AppOutlinedButtonTheme._();
 
-  static final lightOutlinedButtonTheme = OutlinedButtonThemeData(
-    style: OutlinedButton.styleFrom(
-      elevation: 0,
-      foregroundColor: AppColors.primary,
-      minimumSize: const Size(64, 48),
-      side: const BorderSide(color: AppColors.primary),
-      textStyle: const TextStyle(
-        fontFamily: 'Nunito',
-        fontSize: 15,
-        color: AppColors.primary,
-        fontWeight: FontWeight.w600,
-      ),
-      padding: const EdgeInsets.symmetric(
-        vertical: AppSizes.buttonHeight,
-        horizontal: 20,
-      ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
-      ),
-    ),
-  );
+  static OutlinedButtonThemeData build(
+    AppThemePalette palette,
+    String fontFamily,
+  ) =>
+      OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          elevation: 0,
+          foregroundColor: palette.primary,
+          minimumSize: const Size(64, 48),
+          side: BorderSide(color: palette.primary),
+          textStyle: TextStyle(
+            fontFamily: fontFamily,
+            fontSize: 15,
+            color: palette.primary,
+            fontWeight: FontWeight.w600,
+          ),
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSizes.buttonHeight,
+            horizontal: 20,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
+          ),
+        ),
+      );
 }

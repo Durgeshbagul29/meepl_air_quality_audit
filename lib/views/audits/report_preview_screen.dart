@@ -51,8 +51,9 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
       () => _page4(a),
       () => _page5(a),
     ];
+    final palette = AppColors.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFE9EFE9),
+      backgroundColor: palette.background,
       appBar: AppBar(title: Text('Report Preview – Page ${_page + 1} of $_pages')),
       body: SafeArea(
         top: false,
@@ -60,10 +61,10 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
         child: Column(children: [
         Container(
           width: double.infinity,
-          color: AppColors.lightGreen,
+          color: palette.primaryLight,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: const Text('On-screen preview only – a PDF has not been generated. Page breaks are approximate.',
-              style: TextStyle(fontSize: 11.5, color: AppColors.darkGreen)),
+          child: Text('On-screen preview only – a PDF has not been generated. Page breaks are approximate.',
+              style: TextStyle(fontSize: 11.5, color: palette.primaryDark)),
         ),
         Expanded(
           child: PageView.builder(
@@ -122,9 +123,9 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
         width: double.infinity,
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.only(bottom: 8),
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.primary, width: 2))),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.primary, width: 2))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text(AppConstants.company, style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.darkGreen, fontSize: 13)),
+          Text(AppConstants.company, style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primaryDark, fontSize: 13)),
           const SizedBox(height: 2),
           const Text(AppConstants.projectTitle, style: TextStyle(fontSize: 9.5, color: AppColors.textSecondary)),
           const SizedBox(height: 6),

@@ -18,6 +18,7 @@ class RecentAuditCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = audit.site;
+    final palette = AppColors.of(context);
     return CommonCard(
       onTap: onTap,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -41,11 +42,11 @@ class RecentAuditCard extends StatelessWidget {
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(value: progress / 100, minHeight: 6, backgroundColor: AppColors.lightGreen, color: AppColors.primary),
+              child: LinearProgressIndicator(value: progress / 100, minHeight: 6, backgroundColor: palette.primaryLight, color: palette.primary),
             ),
           ),
           const SizedBox(width: 10),
-          Text('$progress%', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+          Text('$progress%', style: TextStyle(fontWeight: FontWeight.w700, color: palette.primary)),
         ]),
         if (audit.isSample)
           const Padding(padding: EdgeInsets.only(top: 6), child: Text('Sample data', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary))),

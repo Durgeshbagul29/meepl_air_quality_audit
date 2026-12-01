@@ -19,7 +19,7 @@ class CommonCard extends StatelessWidget {
         color: color ?? AppColors.card,
         borderRadius: radius,
         border: Border.all(color: AppColors.border),
-        boxShadow: [BoxShadow(color: AppColors.tint(AppColors.darkGreen, 0.06), blurRadius: 12, offset: const Offset(0, 4))],
+        boxShadow: [BoxShadow(color: AppColors.tint(AppColors.of(context).primaryDark, 0.06), blurRadius: 12, offset: const Offset(0, 4))],
       ),
       child: Material(
         color: Colors.transparent,

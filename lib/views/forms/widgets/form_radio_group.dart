@@ -54,6 +54,7 @@ class _RadioTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     final tile = InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: onTap,
@@ -62,13 +63,13 @@ class _RadioTile extends StatelessWidget {
         margin: expand ? const EdgeInsets.only(bottom: 8) : null,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? AppColors.lightGreen : Colors.white,
+          color: selected ? palette.primaryLight : Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.6 : 1),
+          border: Border.all(color: selected ? palette.primary : AppColors.border, width: selected ? 1.6 : 1),
         ),
         child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, children: [
           Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-              size: 20, color: selected ? AppColors.primary : AppColors.textSecondary),
+              size: 20, color: selected ? palette.primary : AppColors.textSecondary),
           const SizedBox(width: 8),
           Flexible(child: Text(text, style: const TextStyle(fontSize: 13.5))),
         ]),

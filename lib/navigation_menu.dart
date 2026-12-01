@@ -21,9 +21,10 @@ class NavigationMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = NavigationController.instance;
+    final palette = AppColors.of(context);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: palette.background,
       body: Obx(() {
         final safeIndex =
             controller.index.value.clamp(0, _screens.length - 1);

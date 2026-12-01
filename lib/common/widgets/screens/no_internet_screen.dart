@@ -14,6 +14,7 @@ class NoInternetScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     return PopScope(
       canPop: false,
       child: AppSystemUiOverlay(
@@ -30,17 +31,17 @@ class NoInternetScreen extends StatelessWidget {
                       width: 140,
                       height: 140,
                       decoration: BoxDecoration(
-                        color: AppColors.lightGreen,
+                        color: palette.primaryLight,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: AppColors.tint(AppColors.primary, 0.2),
+                          color: AppColors.tint(palette.primary, 0.2),
                           width: 2,
                         ),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.wifi_off_rounded,
                         size: 64,
-                        color: AppColors.primary,
+                        color: palette.primary,
                       ),
                     ),
                     const SizedBox(height: AppSizes.lg),

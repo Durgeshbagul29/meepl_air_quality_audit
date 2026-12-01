@@ -8,9 +8,10 @@ class LoadingWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     return Center(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const CircularProgressIndicator(color: AppColors.primary),
+        CircularProgressIndicator(color: palette.primary),
         if (message != null) ...[const SizedBox(height: 12), Text(message!)],
       ]),
     );

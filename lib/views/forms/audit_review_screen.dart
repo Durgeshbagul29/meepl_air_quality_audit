@@ -39,7 +39,7 @@ class AuditReviewScreen extends StatelessWidget {
                 Text('${a.site.siteId.isEmpty ? 'Site ID pending' : a.site.siteId} • ${a.site.auditType.isEmpty ? 'Audit type pending' : a.site.auditType}',
                     style: AppTextStyles.caption),
                 const SizedBox(height: 12),
-                LinearProgressIndicator(value: c.percent / 100, minHeight: 8, backgroundColor: AppColors.lightGreen, color: AppColors.primary),
+                LinearProgressIndicator(value: c.percent / 100, minHeight: 8, backgroundColor: AppColors.of(context).primaryLight, color: AppColors.of(context).primary),
                 const SizedBox(height: 6),
                 Text('${c.completedCount} of ${c.sectionCount} sections complete (${c.percent}%) • Deficiencies in Section C: ${a.deficiencyCount}',
                     style: AppTextStyles.caption),

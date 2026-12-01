@@ -149,6 +149,7 @@ class _ProgressHeader extends StatelessWidget {
     if (!c.hasAudit) return const SizedBox.shrink();
     final cur = c.currentSection.value;
     final info = AppConstants.sections[cur];
+    final palette = AppColors.of(context);
     return Container(
       color: Colors.white,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
@@ -158,7 +159,7 @@ class _ProgressHeader extends StatelessWidget {
             child: Text('${info.label} of ${AppConstants.sections.last.letter}  •  ${c.completedCount}/${c.sectionCount} sections complete',
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
           ),
-          Text('${c.percent}%', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+          Text('${c.percent}%', style: TextStyle(fontWeight: FontWeight.w700, color: palette.primary)),
         ]),
         const SizedBox(height: 6),
         ClipRRect(
@@ -166,8 +167,8 @@ class _ProgressHeader extends StatelessWidget {
           child: LinearProgressIndicator(
             value: c.percent / 100,
             minHeight: 6,
-            backgroundColor: AppColors.lightGreen,
-            color: AppColors.primary,
+            backgroundColor: palette.primaryLight,
+            color: palette.primary,
           ),
         ),
         const SizedBox(height: 8),
@@ -187,14 +188,14 @@ class _ProgressHeader extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: sel ? AppColors.primary : (done ? AppColors.lightGreen : Colors.white),
+                    color: sel ? palette.primary : (done ? palette.primaryLight : Colors.white),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: sel || done ? AppColors.primary : AppColors.border),
+                    border: Border.all(color: sel || done ? palette.primary : AppColors.border),
                   ),
                   child: Row(children: [
-                    if (done && !sel) const Padding(padding: EdgeInsets.only(right: 4), child: Icon(Icons.check, size: 14, color: AppColors.primary)),
+                    if (done && !sel) Padding(padding: const EdgeInsets.only(right: 4), child: Icon(Icons.check, size: 14, color: palette.primary)),
                     Text(AppConstants.sections[i].letter,
-                        style: TextStyle(fontWeight: FontWeight.w700, color: sel ? Colors.white : AppColors.darkGreen)),
+                        style: TextStyle(fontWeight: FontWeight.w700, color: sel ? Colors.white : palette.primaryDark)),
                   ]),
                 ),
               );

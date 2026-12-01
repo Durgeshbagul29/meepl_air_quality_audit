@@ -21,6 +21,7 @@ class AuditListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ctrl = Get.find<AuditController>();
+    final palette = AppColors.of(context);
     return Scaffold(
       appBar: CommonAppBar(
         title: 'Audits',
@@ -33,7 +34,7 @@ class AuditListScreen extends StatelessWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.primary,
+        backgroundColor: palette.primary,
         foregroundColor: Colors.white,
         onPressed: ctrl.createNewAudit,
         icon: const Icon(Icons.add),
@@ -59,7 +60,7 @@ class AuditListScreen extends StatelessWidget {
                       child: ChoiceChip(
                         label: Text(s.isEmpty ? 'All' : s),
                         selected: ctrl.filterStatus.value == s,
-                        selectedColor: AppColors.lightGreen,
+                        selectedColor: palette.primaryLight,
                         onSelected: (_) => ctrl.filterStatus.value = s,
                       ),
                     ),

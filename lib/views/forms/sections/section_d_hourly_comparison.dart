@@ -146,8 +146,8 @@ class _HourCard extends StatelessWidget {
           Row(children: [
             CircleAvatar(
               radius: 14,
-              backgroundColor: AppColors.lightGreen,
-              child: Text('${row.hour}', style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
+              backgroundColor: AppColors.of(context).primaryLight,
+              child: Text('${row.hour}', style: TextStyle(color: AppColors.of(context).primary, fontWeight: FontWeight.w700)),
             ),
             const SizedBox(width: 10),
             Text('Hour ${row.hour}', style: AppTextStyles.h3),
@@ -209,11 +209,19 @@ class _HourCard extends StatelessWidget {
     );
   }
 
-  Widget _dev(String label, String value) => Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: Row(children: [
-          Text('$label: ', style: AppTextStyles.caption),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.darkGreen)),
-        ]),
+  Widget _dev(String label, String value) => Builder(
+        builder: (context) => Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Row(children: [
+            Text('$label: ', style: AppTextStyles.caption),
+            Text(
+              value,
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: AppColors.of(context).primaryDark,
+              ),
+            ),
+          ]),
+        ),
       );
 }

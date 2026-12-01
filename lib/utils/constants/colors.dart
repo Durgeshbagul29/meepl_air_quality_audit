@@ -1,32 +1,133 @@
 import 'package:flutter/material.dart';
 
+import 'package:meepl_air_quality_audit/utils/constants/enums.dart';
+
+/// Immutable brand palette attached to [ThemeData] via [ThemeExtension].
+@immutable
+class AppThemePalette extends ThemeExtension<AppThemePalette> {
+  const AppThemePalette({
+    required this.primary,
+    required this.primaryDark,
+    required this.primaryLight,
+    required this.secondary,
+    required this.accent,
+    required this.background,
+    required this.textPrimary,
+  });
+
+  final Color primary;
+  final Color primaryDark;
+  final Color primaryLight;
+  final Color secondary;
+  final Color accent;
+  final Color background;
+  final Color textPrimary;
+
+  Gradient get linearGradient => LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [primary, primaryDark],
+      );
+
+  @override
+  AppThemePalette copyWith({
+    Color? primary,
+    Color? primaryDark,
+    Color? primaryLight,
+    Color? secondary,
+    Color? accent,
+    Color? background,
+    Color? textPrimary,
+  }) {
+    return AppThemePalette(
+      primary: primary ?? this.primary,
+      primaryDark: primaryDark ?? this.primaryDark,
+      primaryLight: primaryLight ?? this.primaryLight,
+      secondary: secondary ?? this.secondary,
+      accent: accent ?? this.accent,
+      background: background ?? this.background,
+      textPrimary: textPrimary ?? this.textPrimary,
+    );
+  }
+
+  @override
+  AppThemePalette lerp(covariant ThemeExtension<AppThemePalette>? other, double t) {
+    if (other is! AppThemePalette) return this;
+    return AppThemePalette(
+      primary: Color.lerp(primary, other.primary, t) ?? primary,
+      primaryDark: Color.lerp(primaryDark, other.primaryDark, t) ?? primaryDark,
+      primaryLight: Color.lerp(primaryLight, other.primaryLight, t) ?? primaryLight,
+      secondary: Color.lerp(secondary, other.secondary, t) ?? secondary,
+      accent: Color.lerp(accent, other.accent, t) ?? accent,
+      background: Color.lerp(background, other.background, t) ?? background,
+      textPrimary: Color.lerp(textPrimary, other.textPrimary, t) ?? textPrimary,
+    );
+  }
+}
+
 /// Central colour palette for the MEEPL Air Quality Audit app (light only).
+/// Supports switching between the E-Com Blue and MEEPL Green themes.
 class AppColors {
   AppColors._();
 
-  // Primary Brand Colors
-  static const Color primary = Color(0xFF15803D);
-  static const Color darkGreen = Color(0xFF166534);
-  static const Color secondary = Color(0xFF22C55E);
-  static const Color lightGreen = Color(0xFFDCFCE7);
-  static const Color primaryLight = Color(0xFFDCFCE7);
-  static const Color accent = Color(0xFF86EFAC);
+  /// E-Com Blue theme palette (imported CodingWithT e-commerce primary).
+  static const AppThemePalette bluePalette = AppThemePalette(
+    primary: Color(0xFF4B68FF),
+    primaryDark: Color(0xFF3651D4),
+    primaryLight: Color(0xFFEEF1FF),
+    secondary: Color(0xFF6E85FF),
+    accent: Color(0xFFA5B4FC),
+    background: Color(0xFFF6F7FB),
+    textPrimary: Color(0xFF1E293B),
+  );
 
-  // Surface & Background Colors
-  static const Color background = Color(0xFFF7FAF7);
-  static const Color primaryBackground = Color(0xFFF7FAF7);
+  /// MEEPL Green theme palette.
+  static const AppThemePalette greenPalette = AppThemePalette(
+    primary: Color(0xFF15803D),
+    primaryDark: Color(0xFF166534),
+    primaryLight: Color(0xFFDCFCE7),
+    secondary: Color(0xFF22C55E),
+    accent: Color(0xFF86EFAC),
+    background: Color(0xFFF7FAF7),
+    textPrimary: Color(0xFF172B1F),
+  );
+
+  /// Active palette updated by `ThemeController`. Defaults to E-Com Blue.
+  static AppThemePalette activePalette = bluePalette;
+
+  static AppThemePalette paletteFor(AppColorTheme theme) =>
+      theme == AppColorTheme.green ? greenPalette : bluePalette;
+
+  /// Reads the active [AppThemePalette] from [BuildContext], registering a
+  /// dependency on [Theme] so widgets rebuild automatically on theme switch.
+  static AppThemePalette of(BuildContext context) =>
+      Theme.of(context).extension<AppThemePalette>() ?? activePalette;
+
+  // Dynamic Brand & Surface Colors (backed by activePalette)
+  static Color get primary => activePalette.primary;
+  static Color get primaryDark => activePalette.primaryDark;
+  static Color get darkGreen => activePalette.primaryDark;
+  static Color get secondary => activePalette.secondary;
+  static Color get lightGreen => activePalette.primaryLight;
+  static Color get primaryLight => activePalette.primaryLight;
+  static Color get accent => activePalette.accent;
+
+  static Color get background => activePalette.background;
+  static Color get primaryBackground => activePalette.background;
+  static Color get textPrimary => activePalette.textPrimary;
+  static Color get buttonPrimary => activePalette.primary;
+
+  // Static Surface & Container Colors
   static const Color light = Color(0xFFF6F6F6);
   static const Color dark = Color(0xFF272727);
   static const Color card = Color(0xFFFFFFFF);
   static const Color lightContainer = Color(0xFFF6F6F6);
 
   // Text Colors
-  static const Color textPrimary = Color(0xFF172B1F);
   static const Color textSecondary = Color(0xFF64748B);
   static const Color textWhite = Colors.white;
 
   // Button Colors
-  static const Color buttonPrimary = primary;
   static const Color buttonSecondary = Color(0xFF64748B);
   static const Color buttonDisabled = Color(0xFFC4C4C4);
 
@@ -51,14 +152,7 @@ class AppColors {
   static const Color white = Color(0xFFFFFFFF);
 
   // Gradient Colors
-  static const Gradient linearGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [
-      primary,
-      darkGreen,
-    ],
-  );
+  static Gradient get linearGradient => activePalette.linearGradient;
 
   /// Returns [c] with the given opacity (0..1) without deprecated APIs.
   static Color tint(Color c, double opacity) =>

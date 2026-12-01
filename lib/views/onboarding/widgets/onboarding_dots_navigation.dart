@@ -10,15 +10,16 @@ class OnboardingDotsNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = OnboardingController.instance;
+    final palette = AppColors.of(context);
     return SmoothPageIndicator(
       controller: controller.pageController,
       onDotClicked: controller.dotNavigationClick,
       count: OnboardingController.pageCount,
-      effect: const ExpandingDotsEffect(
+      effect: ExpandingDotsEffect(
         dotHeight: 6,
         dotWidth: 8,
-        activeDotColor: AppColors.primary,
-        dotColor: AppColors.lightGreen,
+        activeDotColor: palette.primary,
+        dotColor: palette.primaryLight,
       ),
     );
   }

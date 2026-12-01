@@ -15,6 +15,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final u = Get.find<DashboardController>().user;
+    final palette = AppColors.of(context);
     return Scaffold(
       appBar: const CommonAppBar(title: 'Profile'),
       body: SafeArea(
@@ -25,8 +26,8 @@ class ProfileScreen extends StatelessWidget {
           child: Column(children: [
             CircleAvatar(
               radius: 36,
-              backgroundColor: AppColors.lightGreen,
-              child: Text(u.initials, style: const TextStyle(fontSize: 26, color: AppColors.darkGreen, fontWeight: FontWeight.w700)),
+              backgroundColor: palette.primaryLight,
+              child: Text(u.initials, style: TextStyle(fontSize: 26, color: palette.primaryDark, fontWeight: FontWeight.w700)),
             ),
             const SizedBox(height: 12),
             Text(u.name, style: AppTextStyles.h2),
@@ -41,7 +42,7 @@ class ProfileScreen extends StatelessWidget {
         CommonCard(
           onTap: () => Get.toNamed(RouteNames.settings),
           child: Row(children: [
-            const Icon(Icons.settings_outlined, color: AppColors.primary),
+            Icon(Icons.settings_outlined, color: palette.primary),
             const SizedBox(width: 12),
             Expanded(child: Text('Settings & About', style: AppTextStyles.bodyBold)),
             const Icon(Icons.chevron_right),

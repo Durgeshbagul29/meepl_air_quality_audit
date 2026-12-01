@@ -39,7 +39,7 @@ class FormNavigationBar extends StatelessWidget {
             IconButton.outlined(
               tooltip: 'Save Draft',
               onPressed: onSaveDraft,
-              icon: const Icon(Icons.save_outlined, color: AppColors.primary),
+              icon: Icon(Icons.save_outlined, color: AppColors.of(context).primary),
             ),
             const SizedBox(width: 8),
             Expanded(

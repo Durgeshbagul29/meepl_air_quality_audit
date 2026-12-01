@@ -91,7 +91,7 @@ class _CheckCard extends StatelessWidget {
                 color: AppColors.tint(border, 0.12),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Text(check.code, style: TextStyle(fontWeight: FontWeight.w700, color: bad ? AppColors.error : AppColors.darkGreen)),
+              child: Text(check.code, style: TextStyle(fontWeight: FontWeight.w700, color: bad ? AppColors.error : AppColors.of(context).primaryDark)),
             ),
             const SizedBox(width: 10),
             Expanded(

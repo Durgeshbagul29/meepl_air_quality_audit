@@ -12,14 +12,15 @@ class EmptyStateWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
             padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(color: AppColors.lightGreen, shape: BoxShape.circle),
-            child: Icon(icon, size: 40, color: AppColors.primary),
+            decoration: BoxDecoration(color: palette.primaryLight, shape: BoxShape.circle),
+            child: Icon(icon, size: 40, color: palette.primary),
           ),
           const SizedBox(height: 16),
           Text(title, style: AppTextStyles.h3, textAlign: TextAlign.center),

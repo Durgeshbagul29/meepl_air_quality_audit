@@ -13,6 +13,7 @@ class FormTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     assert(headers.length == widths.length);
+    final palette = AppColors.of(context);
     final cols = {for (var i = 0; i < widths.length; i++) i: FixedColumnWidth(widths[i])};
     return Container(
       decoration: BoxDecoration(
@@ -32,20 +33,20 @@ class FormTable extends StatelessWidget {
           ),
           children: [
             TableRow(
-              decoration: const BoxDecoration(color: AppColors.lightGreen),
+              decoration: BoxDecoration(color: palette.primaryLight),
               children: [
                 for (final h in headers)
                   Padding(
                     padding: const EdgeInsets.all(10),
                     child: Text(h,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppColors.darkGreen)),
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: palette.primaryDark)),
                   ),
               ],
             ),
             for (var r = 0; r < rows.length; r++)
               TableRow(
                 decoration: BoxDecoration(
-                    color: (highlightLast && r == rows.length - 1) ? AppColors.background : Colors.white),
+                    color: (highlightLast && r == rows.length - 1) ? palette.background : Colors.white),
                 children: [
                   for (final c in rows[r])
                     Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8), child: c),

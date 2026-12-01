@@ -34,7 +34,7 @@ class SectionJSignoff extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Padding(padding: EdgeInsets.only(top: 6, right: 8), child: Icon(Icons.circle, size: 6, color: AppColors.primary)),
+                Padding(padding: const EdgeInsets.only(top: 6, right: 8), child: Icon(Icons.circle, size: 6, color: AppColors.of(context).primary)),
                 Expanded(child: Text(r, style: AppTextStyles.body)),
               ]),
             ),

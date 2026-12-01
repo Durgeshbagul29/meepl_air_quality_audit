@@ -8,9 +8,10 @@ class OnboardingNextButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     return CircleAvatar(
       radius: 28,
-      backgroundColor: AppColors.primary,
+      backgroundColor: palette.primary,
       child: IconButton(
         tooltip: 'Next',
         onPressed: () => OnboardingController.instance.nextPage(),

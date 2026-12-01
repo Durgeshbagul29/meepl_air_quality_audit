@@ -26,6 +26,7 @@ class OnboardingPageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         final graphicSize = (constraints.maxWidth * 0.56).clamp(150.0, 230.0);
@@ -40,10 +41,10 @@ class OnboardingPageView extends StatelessWidget {
                   width: graphicSize,
                   height: graphicSize,
                   decoration: BoxDecoration(
-                    color: AppColors.lightGreen,
+                    color: palette.primaryLight,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: AppColors.tint(AppColors.primary, 0.22),
+                      color: AppColors.tint(palette.primary, 0.22),
                       width: 2,
                     ),
                   ),
@@ -59,7 +60,7 @@ class OnboardingPageView extends StatelessWidget {
                         Icon(
                           icon ?? Icons.air_rounded,
                           size: graphicSize * 0.44,
-                          color: AppColors.primary,
+                          color: palette.primary,
                         ),
                       if (secondaryIcon != null)
                         Positioned(
@@ -81,7 +82,7 @@ class OnboardingPageView extends StatelessWidget {
                             child: Icon(
                               secondaryIcon,
                               size: AppSizes.iconMd,
-                              color: AppColors.darkGreen,
+                              color: palette.primaryDark,
                             ),
                           ),
                         ),
@@ -95,15 +96,15 @@ class OnboardingPageView extends StatelessWidget {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.lightGreen,
+                    color: palette.primaryLight,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     badgeLabel,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.darkGreen,
+                      color: palette.primaryDark,
                       letterSpacing: 0.4,
                     ),
                   ),

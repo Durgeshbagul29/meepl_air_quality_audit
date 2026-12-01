@@ -19,7 +19,7 @@ class FormCheckbox extends StatelessWidget {
         child: Row(children: [
           Checkbox(
             value: value,
-            activeColor: AppColors.primary,
+            activeColor: AppColors.of(context).primary,
             onChanged: enabled ? (v) => onChanged(v ?? false) : null,
           ),
           Expanded(child: Text(label, style: const TextStyle(fontSize: 14))),

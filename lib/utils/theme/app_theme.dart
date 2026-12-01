@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/enums.dart';
 import 'package:meepl_air_quality_audit/utils/theme/widgets/appbar_theme.dart';
 import 'package:meepl_air_quality_audit/utils/theme/widgets/bottom_sheet_theme.dart';
 import 'package:meepl_air_quality_audit/utils/theme/widgets/checkbox_theme.dart';
@@ -8,49 +10,71 @@ import 'package:meepl_air_quality_audit/utils/theme/widgets/elevated_button_them
 import 'package:meepl_air_quality_audit/utils/theme/widgets/outlined_button_theme.dart';
 import 'package:meepl_air_quality_audit/utils/theme/widgets/text_field_theme.dart';
 import 'package:meepl_air_quality_audit/utils/theme/widgets/text_theme.dart';
-import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 
-/// Light-only Material 3 theme using bundled Nunito font and modular theme parts.
+/// Light-only Material 3 theme supporting E-Com Blue & MEEPL Green palettes
+/// and bundled Roboto & Nunito fonts.
 class AppTheme {
   AppTheme._();
 
-  static ThemeData get light {
+  static ThemeData build({
+    AppColorTheme colorTheme = AppColorTheme.blue,
+    AppFontOption fontOption = AppFontOption.roboto,
+  }) {
+    final palette = AppColors.paletteFor(colorTheme);
+    final fontFamily = fontOption.fontFamily;
+
     final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
+      seedColor: palette.primary,
       brightness: Brightness.light,
     ).copyWith(
-      primary: AppColors.primary,
+      primary: palette.primary,
       onPrimary: AppColors.white,
-      secondary: AppColors.secondary,
+      secondary: palette.secondary,
       error: AppColors.error,
       surface: AppColors.card,
-      onSurface: AppColors.textPrimary,
+      onSurface: palette.textPrimary,
     );
 
     return ThemeData(
       useMaterial3: true,
-      fontFamily: 'Nunito',
+      fontFamily: fontFamily,
       brightness: Brightness.light,
       colorScheme: scheme,
-      primaryColor: AppColors.primary,
+      primaryColor: palette.primary,
       disabledColor: AppColors.grey,
-      scaffoldBackgroundColor: AppColors.background,
-      textTheme: AppTextTheme.lightTextTheme,
-      appBarTheme: AppAppBarTheme.lightAppBarTheme,
-      chipTheme: AppChipTheme.lightChipTheme,
-      checkboxTheme: AppCheckBoxTheme.lightCheckboxTheme,
+      scaffoldBackgroundColor: palette.background,
+      textTheme: AppTextTheme.build(palette, fontFamily),
+      appBarTheme: AppAppBarTheme.build(palette, fontFamily),
+      chipTheme: AppChipTheme.build(palette, fontFamily),
+      checkboxTheme: AppCheckBoxTheme.build(palette),
       bottomSheetTheme: AppBottomSheetTheme.lightBottomSheetTheme,
-      inputDecorationTheme: AppTextFieldTheme.lightInputDecorationTheme,
-      elevatedButtonTheme: AppElevatedButtonTheme.lightElevatedButtonTheme,
-      outlinedButtonTheme: AppOutlinedButtonTheme.lightOutlinedButtonTheme,
-      navigationBarTheme: const NavigationBarThemeData(
+      inputDecorationTheme: AppTextFieldTheme.build(palette, fontFamily),
+      elevatedButtonTheme: AppElevatedButtonTheme.build(palette, fontFamily),
+      outlinedButtonTheme: AppOutlinedButtonTheme.build(palette, fontFamily),
+      navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.white,
-        indicatorColor: AppColors.lightGreen,
+        indicatorColor: palette.primaryLight,
       ),
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
       ),
       dividerColor: AppColors.border,
+      extensions: <ThemeExtension<dynamic>>[palette],
     );
   }
+
+  /// Default Blue + Roboto light theme.
+  static ThemeData get blueLight => build(
+        colorTheme: AppColorTheme.blue,
+        fontOption: AppFontOption.roboto,
+      );
+
+  /// MEEPL Green + Roboto light theme.
+  static ThemeData get greenLight => build(
+        colorTheme: AppColorTheme.green,
+        fontOption: AppFontOption.roboto,
+      );
+
+  /// Active default theme.
+  static ThemeData get light => blueLight;
 }
