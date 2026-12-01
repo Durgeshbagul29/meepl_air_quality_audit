@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../app/theme/app_colors.dart';
-import '../../app/theme/app_text_styles.dart';
-import '../../controllers/audit_controller.dart';
-import '../../models/audit_model.dart';
-import '../../utils/app_constants.dart';
-import '../../utils/date_time_utils.dart';
-import '../../widgets/common_app_bar.dart';
-import '../../widgets/common_button.dart';
-import '../../widgets/common_text_field.dart';
-import '../../widgets/confirmation_dialog.dart';
-import '../../widgets/empty_state_widget.dart';
-import '../dashboard/widgets/recent_audit_card.dart';
-import '../forms/widgets/form_dropdown.dart';
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
+import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
+import 'package:meepl_air_quality_audit/models/audit_model.dart';
+import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
+import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
+import 'package:meepl_air_quality_audit/common/widgets/appbar/common_app_bar.dart';
+import 'package:meepl_air_quality_audit/common/widgets/buttons/common_button.dart';
+import 'package:meepl_air_quality_audit/common/widgets/inputs/common_text_field.dart';
+import 'package:meepl_air_quality_audit/common/widgets/dialogs/confirmation_dialog.dart';
+import 'package:meepl_air_quality_audit/common/widgets/states/empty_state_widget.dart';
+import 'package:meepl_air_quality_audit/views/dashboard/widgets/recent_audit_card.dart';
+import 'package:meepl_air_quality_audit/views/forms/widgets/form_dropdown.dart';
 
 class AuditListScreen extends StatelessWidget {
   const AuditListScreen({super.key});
@@ -39,7 +39,10 @@ class AuditListScreen extends StatelessWidget {
         icon: const Icon(Icons.add),
         label: const Text('New Audit'),
       ),
-      body: Column(children: [
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: CommonTextField(hint: 'Search by Site ID or Project Name', onChanged: (v) => ctrl.query.value = v),
@@ -97,6 +100,7 @@ class AuditListScreen extends StatelessWidget {
           }),
         ),
       ]),
+      ),
     );
   }
 

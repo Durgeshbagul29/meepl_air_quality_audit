@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
-import '../../app/theme/app_text_styles.dart';
-import '../../utils/app_constants.dart';
-import '../../widgets/common_card.dart';
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
+import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
+import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -12,7 +12,9 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Settings & About')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: SafeArea(
+        top: false,
+        child: ListView(padding: const EdgeInsets.all(16), children: [
         CommonCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(AppConstants.appName, style: AppTextStyles.h2),
@@ -37,6 +39,7 @@ class SettingsScreen extends StatelessWidget {
           ]),
         ),
       ]),
+      ),
     );
   }
 }

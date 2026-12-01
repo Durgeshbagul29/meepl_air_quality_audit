@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../app/theme/app_colors.dart';
-import '../../app/theme/app_text_styles.dart';
-import '../../controllers/audit_controller.dart';
-import '../../models/audit_model.dart';
-import '../../services/validation_service.dart';
-import '../../utils/app_constants.dart';
-import '../../utils/date_time_utils.dart';
-import '../../widgets/common_button.dart';
-import '../../widgets/common_card.dart';
-import '../../widgets/empty_state_widget.dart';
-import '../../widgets/status_badge.dart';
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
+import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
+import 'package:meepl_air_quality_audit/models/audit_model.dart';
+import 'package:meepl_air_quality_audit/data/services/validation_service.dart';
+import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
+import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
+import 'package:meepl_air_quality_audit/common/widgets/buttons/common_button.dart';
+import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
+import 'package:meepl_air_quality_audit/common/widgets/states/empty_state_widget.dart';
+import 'package:meepl_air_quality_audit/common/widgets/states/status_badge.dart';
 
 class AuditDetailsScreen extends StatelessWidget {
   const AuditDetailsScreen({super.key});
@@ -27,14 +27,19 @@ class AuditDetailsScreen extends StatelessWidget {
       if (a == null) {
         return Scaffold(
           appBar: AppBar(title: const Text('Audit Details')),
-          body: const EmptyStateWidget(title: 'Audit not found', message: 'It may have been deleted.'),
+          body: const SafeArea(
+            top: false,
+            child: EmptyStateWidget(title: 'Audit not found', message: 'It may have been deleted.'),
+          ),
         );
       }
       final s = a.site;
       String f(double? d) => v.fmt(d);
       return Scaffold(
         appBar: AppBar(title: const Text('Audit Details')),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
+        body: SafeArea(
+          top: false,
+          child: ListView(padding: const EdgeInsets.all(16), children: [
           CommonCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
@@ -115,6 +120,7 @@ class AuditDetailsScreen extends StatelessWidget {
           ]),
           const SizedBox(height: 24),
         ]),
+        ),
       );
     });
   }

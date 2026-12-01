@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../app/theme/app_colors.dart';
-import '../../controllers/audit_controller.dart';
-import '../../models/audit_model.dart';
-import '../../services/validation_service.dart';
-import '../../utils/app_constants.dart';
-import '../../utils/date_time_utils.dart';
-import '../../widgets/empty_state_widget.dart';
-import '../forms/sections/section_i_conclusion.dart';
-import '../forms/widgets/form_table.dart';
-import '../forms/widgets/image_preview_widget.dart';
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
+import 'package:meepl_air_quality_audit/models/audit_model.dart';
+import 'package:meepl_air_quality_audit/data/services/validation_service.dart';
+import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
+import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
+import 'package:meepl_air_quality_audit/common/widgets/states/empty_state_widget.dart';
+import 'package:meepl_air_quality_audit/views/forms/sections/section_i_conclusion.dart';
+import 'package:meepl_air_quality_audit/views/forms/widgets/form_table.dart';
+import 'package:meepl_air_quality_audit/views/forms/widgets/image_preview_widget.dart';
 
 /// On-screen, five-page-style preview of Format D-01. No PDF is generated.
 class ReportPreviewScreen extends StatefulWidget {
@@ -38,7 +38,10 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
     final id = Get.arguments as String?;
     final AuditModel? a = id == null ? null : Get.find<AuditController>().byId(id);
     if (a == null) {
-      return Scaffold(appBar: AppBar(title: const Text('Report Preview')), body: const EmptyStateWidget(title: 'Audit not found'));
+      return Scaffold(
+        appBar: AppBar(title: const Text('Report Preview')),
+        body: const SafeArea(top: false, child: EmptyStateWidget(title: 'Audit not found')),
+      );
     }
     final v = Get.find<ValidationService>();
     final builders = <Widget Function()>[
@@ -51,7 +54,10 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFE9EFE9),
       appBar: AppBar(title: Text('Report Preview – Page ${_page + 1} of $_pages')),
-      body: Column(children: [
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: Column(children: [
         Container(
           width: double.infinity,
           color: AppColors.lightGreen,
@@ -106,6 +112,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
           ),
         ),
       ]),
+      ),
     );
   }
 

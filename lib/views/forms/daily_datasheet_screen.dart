@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../app/routes/route_names.dart';
-import '../../app/theme/app_colors.dart';
-import '../../controllers/audit_controller.dart';
-import '../../controllers/daily_datasheet_controller.dart';
-import '../../utils/app_constants.dart';
-import '../../widgets/confirmation_dialog.dart';
-import 'sections/section_a_site_details.dart';
-import 'sections/section_b_reference_instruments.dart';
-import 'sections/section_c_compliance_checks.dart';
-import 'sections/section_d_hourly_comparison.dart';
-import 'sections/section_e_gravimetric_comparison.dart';
-import 'sections/section_f_statistical_summary.dart';
-import 'sections/section_g_meteorological_summary.dart';
-import 'sections/section_h_site_observations.dart';
-import 'sections/section_i_conclusion.dart';
-import 'sections/section_j_signoff.dart';
-import 'widgets/form_navigation_bar.dart';
+import 'package:meepl_air_quality_audit/routes/route_names.dart';
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
+import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
+import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
+import 'package:meepl_air_quality_audit/common/widgets/dialogs/confirmation_dialog.dart';
+import 'package:meepl_air_quality_audit/views/forms/sections/section_a_site_details.dart';
+import 'package:meepl_air_quality_audit/views/forms/sections/section_b_reference_instruments.dart';
+import 'package:meepl_air_quality_audit/views/forms/sections/section_c_compliance_checks.dart';
+import 'package:meepl_air_quality_audit/views/forms/sections/section_d_hourly_comparison.dart';
+import 'package:meepl_air_quality_audit/views/forms/sections/section_e_gravimetric_comparison.dart';
+import 'package:meepl_air_quality_audit/views/forms/sections/section_f_statistical_summary.dart';
+import 'package:meepl_air_quality_audit/views/forms/sections/section_g_meteorological_summary.dart';
+import 'package:meepl_air_quality_audit/views/forms/sections/section_h_site_observations.dart';
+import 'package:meepl_air_quality_audit/views/forms/sections/section_i_conclusion.dart';
+import 'package:meepl_air_quality_audit/views/forms/sections/section_j_signoff.dart';
+import 'package:meepl_air_quality_audit/views/forms/widgets/form_navigation_bar.dart';
 
 /// Step-based Format D-01 form hosting sections A–J.
 class DailyDatasheetScreen extends StatefulWidget {
@@ -72,7 +72,10 @@ class _DailyDatasheetScreenState extends State<DailyDatasheetScreen> {
           ),
         ],
       ),
-      body: Column(children: [
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: Column(children: [
         GetBuilder<DailyDatasheetController>(id: 'progress', builder: (_) => _ProgressHeader(c: c)),
         Expanded(
           child: Obx(() {
@@ -89,6 +92,7 @@ class _DailyDatasheetScreenState extends State<DailyDatasheetScreen> {
           }),
         ),
       ]),
+      ),
       bottomNavigationBar: Obx(() => FormNavigationBar(
             index: c.currentSection.value,
             count: c.sectionCount,

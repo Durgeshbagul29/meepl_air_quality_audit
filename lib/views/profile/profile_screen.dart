@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../app/routes/route_names.dart';
-import '../../app/theme/app_colors.dart';
-import '../../app/theme/app_text_styles.dart';
-import '../../controllers/dashboard_controller.dart';
-import '../../utils/app_constants.dart';
-import '../../widgets/common_app_bar.dart';
-import '../../widgets/common_card.dart';
+import 'package:meepl_air_quality_audit/routes/route_names.dart';
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
+import 'package:meepl_air_quality_audit/controllers/dashboard_controller.dart';
+import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
+import 'package:meepl_air_quality_audit/common/widgets/appbar/common_app_bar.dart';
+import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -17,7 +17,10 @@ class ProfileScreen extends StatelessWidget {
     final u = Get.find<DashboardController>().user;
     return Scaffold(
       appBar: const CommonAppBar(title: 'Profile'),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: ListView(padding: const EdgeInsets.all(16), children: [
         CommonCard(
           child: Column(children: [
             CircleAvatar(
@@ -47,6 +50,7 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: 12),
         Text(AppConstants.mockNotice, style: AppTextStyles.caption),
       ]),
+      ),
     );
   }
 
