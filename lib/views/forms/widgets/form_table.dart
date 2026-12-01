@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 
 /// Horizontally scrollable table with a green header row. Cells are widgets.
 class FormTable extends StatelessWidget {

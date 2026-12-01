@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
-import '../../../utils/app_constants.dart';
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
+import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 
 /// Visible section identification: letter, full title, description, status.
 class FormSectionHeader extends StatelessWidget {

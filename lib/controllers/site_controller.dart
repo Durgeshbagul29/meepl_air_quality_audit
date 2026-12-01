@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 
-import '../utils/app_constants.dart';
+import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 
 /// Option lists and Section A helpers (master data would come from an API later).
 class SiteController extends GetxController {

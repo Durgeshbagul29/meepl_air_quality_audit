@@ -1,7 +1,7 @@
-import '../models/audit_model.dart';
-import '../models/observation_model.dart';
-import '../models/user_model.dart';
-import '../utils/app_constants.dart';
+import 'package:meepl_air_quality_audit/models/audit_model.dart';
+import 'package:meepl_air_quality_audit/models/observation_model.dart';
+import 'package:meepl_air_quality_audit/models/user_model.dart';
+import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 
 /// SAMPLE / DEMO DATA ONLY – not real MEEPL or BMC records.
 class MockData {

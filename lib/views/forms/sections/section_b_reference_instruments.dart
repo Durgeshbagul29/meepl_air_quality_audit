@@ -5,12 +5,12 @@ library;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../controllers/daily_datasheet_controller.dart';
-import '../../../utils/date_time_utils.dart';
-import '../widgets/form_section_header.dart';
-import '../widgets/form_table.dart';
-import '../widgets/form_text_field.dart';
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
+import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
+import 'package:meepl_air_quality_audit/views/forms/widgets/form_section_header.dart';
+import 'package:meepl_air_quality_audit/views/forms/widgets/form_table.dart';
+import 'package:meepl_air_quality_audit/views/forms/widgets/form_text_field.dart';
 
 class SectionBReferenceInstruments extends StatelessWidget {
   const SectionBReferenceInstruments({super.key});

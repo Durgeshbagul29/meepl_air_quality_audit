@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../widgets/common_card.dart';
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
 
 class QuickActionCard extends StatelessWidget {
   const QuickActionCard({super.key, required this.label, required this.icon, required this.onTap});

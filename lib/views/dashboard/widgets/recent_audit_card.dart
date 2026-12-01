@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
-import '../../../models/audit_model.dart';
-import '../../../utils/date_time_utils.dart';
-import '../../../widgets/common_card.dart';
-import '../../../widgets/status_badge.dart';
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
+import 'package:meepl_air_quality_audit/models/audit_model.dart';
+import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
+import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
+import 'package:meepl_air_quality_audit/common/widgets/states/status_badge.dart';
 
 /// Audit summary card used on the dashboard and in the audit list.
 class RecentAuditCard extends StatelessWidget {

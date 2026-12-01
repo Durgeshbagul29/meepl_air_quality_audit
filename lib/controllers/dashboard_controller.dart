@@ -1,11 +1,11 @@
 import 'package:get/get.dart';
 
-import '../data/mock_data.dart';
-import '../models/audit_model.dart';
-import '../models/dashboard_model.dart';
-import '../models/user_model.dart';
-import '../utils/app_constants.dart';
-import 'audit_controller.dart';
+import 'package:meepl_air_quality_audit/data/mock_data.dart';
+import 'package:meepl_air_quality_audit/models/audit_model.dart';
+import 'package:meepl_air_quality_audit/models/dashboard_model.dart';
+import 'package:meepl_air_quality_audit/models/user_model.dart';
+import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
+import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
 
 class DashboardController extends GetxController {
   final AuditController _audits = Get.find<AuditController>();

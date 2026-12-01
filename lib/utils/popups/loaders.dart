@@ -1,0 +1,335 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
+
+class AppLoaders {
+  AppLoaders._();
+
+  static OverlayEntry? _currentEntry;
+
+  static void hideSnackBar() {
+    if (_currentEntry != null) {
+      _currentEntry?.remove();
+      _currentEntry = null;
+    }
+
+    final context = Get.context;
+    if (context != null) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    }
+  }
+
+  static void _showToast({
+    required Widget icon,
+    required String title,
+    String message = '',
+    required Color backgroundColor,
+    Duration duration = const Duration(seconds: 3),
+  }) {
+    hideSnackBar();
+
+    final overlay = Get.key.currentState?.overlay ??
+        (Get.context != null ? Navigator.maybeOf(Get.context!)?.overlay : null);
+
+    if (overlay == null) {
+      final context = Get.context;
+      if (context == null) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          elevation: AppSizes.cardElevation * 3,
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.all(AppSizes.spaceBtwItems),
+          backgroundColor: backgroundColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
+          ),
+          duration: duration,
+          content: Row(
+            children: [
+              icon,
+              const SizedBox(width: AppSizes.sm),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: AppColors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: AppSizes.fontSizeSm,
+                      ),
+                    ),
+                    if (message.isNotEmpty) ...[
+                      const SizedBox(height: AppSizes.xs),
+                      Text(
+                        message,
+                        style: const TextStyle(
+                          color: AppColors.white,
+                          fontSize: AppSizes.fontSizeXs,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      return;
+    }
+
+    late OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (context) => _SlideToastWidget(
+        icon: icon,
+        title: title,
+        message: message,
+        backgroundColor: backgroundColor,
+        duration: duration,
+        onDismissed: () {
+          if (_currentEntry == entry) {
+            _currentEntry?.remove();
+            _currentEntry = null;
+          }
+        },
+      ),
+    );
+
+    _currentEntry = entry;
+    overlay.insert(entry);
+  }
+
+  static void customSnackBar({required Object message}) {
+    _showToast(
+      icon: const SizedBox.shrink(),
+      title: message.toString(),
+      backgroundColor: AppColors.darkGreen,
+    );
+  }
+
+  static void infoSnackBar({required String title, String message = ''}) {
+    _showToast(
+      icon: const Icon(Icons.info_outline_rounded, color: AppColors.white),
+      title: title,
+      message: message,
+      backgroundColor: AppColors.darkGreen,
+    );
+  }
+
+  static void successSnackBar({
+    required String title,
+    String message = '',
+    int duration = 3,
+  }) {
+    _showToast(
+      icon: const Icon(Icons.check_circle_outline_rounded, color: AppColors.white),
+      title: title,
+      message: message,
+      backgroundColor: AppColors.success,
+      duration: Duration(seconds: duration),
+    );
+  }
+
+  static void warningSnackBar({required String title, String message = ''}) {
+    _showToast(
+      icon: const Icon(Icons.warning_amber_rounded, color: AppColors.white),
+      title: title,
+      message: message,
+      backgroundColor: AppColors.warning,
+    );
+  }
+
+  static void errorSnackBar({required String title, String message = ''}) {
+    _showToast(
+      icon: const Icon(Icons.error_outline_rounded, color: AppColors.white),
+      title: title,
+      message: message,
+      backgroundColor: AppColors.error,
+    );
+  }
+}
+
+class _SlideToastWidget extends StatefulWidget {
+  const _SlideToastWidget({
+    required this.icon,
+    required this.title,
+    required this.message,
+    required this.backgroundColor,
+    required this.duration,
+    required this.onDismissed,
+  });
+
+  final Widget icon;
+  final String title;
+  final String message;
+  final Color backgroundColor;
+  final Duration duration;
+  final VoidCallback onDismissed;
+
+  @override
+  State<_SlideToastWidget> createState() => _SlideToastWidgetState();
+}
+
+class _SlideToastWidgetState extends State<_SlideToastWidget>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<Offset> _slideAnimation;
+  late Animation<double> _scaleAnimation;
+  late Animation<double> _fadeAnimation;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 450),
+      reverseDuration: const Duration(milliseconds: 350),
+    );
+
+    const smoothCurve = Cubic(0.16, 1.0, 0.3, 1.0);
+    const reverseCurve = Cubic(0.4, 0.0, 1.0, 1.0);
+
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0.0, 1.2),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: smoothCurve,
+        reverseCurve: reverseCurve,
+      ),
+    );
+
+    _scaleAnimation = Tween<double>(begin: 0.92, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: smoothCurve,
+        reverseCurve: reverseCurve,
+      ),
+    );
+
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.7, curve: Curves.easeOut),
+        reverseCurve: const Interval(0.3, 1.0, curve: Curves.easeIn),
+      ),
+    );
+
+    _controller.forward();
+    _timer = Timer(widget.duration, _dismiss);
+  }
+
+  void _dismiss() {
+    if (!mounted) return;
+    _timer?.cancel();
+    _controller.reverse().then((_) {
+      if (mounted) widget.onDismissed();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final bottomPadding = MediaQuery.of(context).padding.bottom;
+
+    return AnimatedPositioned(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
+      bottom: bottomInset > 0
+          ? bottomInset + AppSizes.md
+          : bottomPadding + AppSizes.defaultSpace,
+      left: AppSizes.md,
+      right: AppSizes.md,
+      child: SlideTransition(
+        position: _slideAnimation,
+        child: ScaleTransition(
+          scale: _scaleAnimation,
+          child: FadeTransition(
+            opacity: _fadeAnimation,
+            child: GestureDetector(
+              onVerticalDragEnd: (details) {
+                if (details.primaryVelocity != null &&
+                    details.primaryVelocity! > 100) {
+                  _dismiss();
+                }
+              },
+              onTap: _dismiss,
+              child: Material(
+                color: Colors.transparent,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSizes.md,
+                    vertical: AppSizes.buttonRadius,
+                  ),
+                  decoration: BoxDecoration(
+                    color: widget.backgroundColor,
+                    borderRadius:
+                        BorderRadius.circular(AppSizes.borderRadiusXl),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.tint(AppColors.black, 0.22),
+                        blurRadius: AppSizes.md,
+                        spreadRadius: 1,
+                        offset: const Offset(0, AppSizes.cardElevation * 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      if (widget.icon is! SizedBox) ...[
+                        widget.icon,
+                        const SizedBox(width: AppSizes.buttonRadius),
+                      ],
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.title,
+                              style: const TextStyle(
+                                color: AppColors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: AppSizes.fontSizeSm,
+                              ),
+                            ),
+                            if (widget.message.isNotEmpty) ...[
+                              const SizedBox(height: AppSizes.xs),
+                              Text(
+                                widget.message,
+                                style: const TextStyle(
+                                  color: AppColors.white,
+                                  fontSize: AppSizes.fontSizeXs,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../services/local_file_service.dart';
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/data/services/local_file_service.dart';
 
 /// Shows a local image file via Image.file, or a safe placeholder when the
 /// path is missing / the file is unavailable or corrupt.

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 
 /// Radio selection built from tappable tiles (no deprecated Radio API).
 class FormRadioGroup extends StatelessWidget {

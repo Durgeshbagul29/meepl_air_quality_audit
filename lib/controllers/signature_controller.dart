@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:signature/signature.dart' as sig;
 
-import '../services/signature_image_service.dart';
+import 'package:meepl_air_quality_audit/data/services/signature_image_service.dart';
 
 /// Drives one signature-capture dialog:
 /// Signature Pad -> raw image bytes -> SignatureImageService -> PNG file -> path.

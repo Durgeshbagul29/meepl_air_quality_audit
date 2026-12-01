@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../controllers/dashboard_controller.dart';
-import '../../../controllers/navigation_controller.dart';
-import '../../../utils/app_helpers.dart';
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/controllers/dashboard_controller.dart';
+import 'package:meepl_air_quality_audit/controllers/navigation_controller.dart';
+import 'package:meepl_air_quality_audit/utils/helpers/app_helpers.dart';
 
 class DashboardHeader extends StatelessWidget {
   const DashboardHeader({super.key});

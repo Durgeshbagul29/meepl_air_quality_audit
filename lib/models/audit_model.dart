@@ -1,14 +1,14 @@
-import '../utils/app_constants.dart';
-import 'compliance_model.dart';
-import 'conclusion_model.dart';
-import 'gravimetric_model.dart';
-import 'hourly_reading_model.dart';
-import 'instrument_model.dart';
-import 'meteorological_model.dart';
-import 'observation_model.dart';
-import 'signoff_model.dart';
-import 'site_model.dart';
-import 'statistical_model.dart';
+import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
+import 'package:meepl_air_quality_audit/models/compliance_model.dart';
+import 'package:meepl_air_quality_audit/models/conclusion_model.dart';
+import 'package:meepl_air_quality_audit/models/gravimetric_model.dart';
+import 'package:meepl_air_quality_audit/models/hourly_reading_model.dart';
+import 'package:meepl_air_quality_audit/models/instrument_model.dart';
+import 'package:meepl_air_quality_audit/models/meteorological_model.dart';
+import 'package:meepl_air_quality_audit/models/observation_model.dart';
+import 'package:meepl_air_quality_audit/models/signoff_model.dart';
+import 'package:meepl_air_quality_audit/models/site_model.dart';
+import 'package:meepl_air_quality_audit/models/statistical_model.dart';
 
 /// One complete Format D-01 audit record (in-memory in this phase).
 class AuditModel {

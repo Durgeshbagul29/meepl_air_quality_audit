@@ -2,19 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:signature/signature.dart' as sig;
 
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
-import '../../../controllers/daily_datasheet_controller.dart';
-import '../../../controllers/signature_controller.dart';
-import '../../../models/signoff_model.dart';
-import '../../../widgets/common_button.dart';
-import '../../../widgets/common_card.dart';
-import '../../../widgets/confirmation_dialog.dart';
-import '../../../widgets/status_badge.dart';
-import 'form_date_picker.dart';
-import 'form_text_field.dart';
-import 'form_time_picker.dart';
-import 'image_preview_widget.dart';
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
+import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
+import 'package:meepl_air_quality_audit/controllers/signature_controller.dart';
+import 'package:meepl_air_quality_audit/models/signoff_model.dart';
+import 'package:meepl_air_quality_audit/common/widgets/buttons/common_button.dart';
+import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
+import 'package:meepl_air_quality_audit/common/widgets/dialogs/confirmation_dialog.dart';
+import 'package:meepl_air_quality_audit/common/widgets/states/status_badge.dart';
+import 'package:meepl_air_quality_audit/views/forms/widgets/form_date_picker.dart';
+import 'package:meepl_air_quality_audit/views/forms/widgets/form_text_field.dart';
+import 'package:meepl_air_quality_audit/views/forms/widgets/form_time_picker.dart';
+import 'package:meepl_air_quality_audit/views/forms/widgets/image_preview_widget.dart';
 
 /// One independent sign-off block (name, signature PNG, date, time, status).
 class SignatureCaptureWidget extends StatelessWidget {

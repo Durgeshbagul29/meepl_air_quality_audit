@@ -1,4 +1,4 @@
-import '../utils/app_constants.dart';
+import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 
 /// SECTION A data – Site and Monitoring Details.
 class SiteModel {

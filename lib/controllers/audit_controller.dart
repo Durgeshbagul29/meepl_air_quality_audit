@@ -1,13 +1,13 @@
 import 'package:get/get.dart';
 
-import '../app/routes/route_names.dart';
-import '../models/audit_model.dart';
-import '../services/mock_data_service.dart';
-import '../services/validation_service.dart';
-import '../utils/app_constants.dart';
-import '../utils/app_helpers.dart';
-import 'daily_datasheet_controller.dart';
-import 'navigation_controller.dart';
+import 'package:meepl_air_quality_audit/routes/route_names.dart';
+import 'package:meepl_air_quality_audit/models/audit_model.dart';
+import 'package:meepl_air_quality_audit/data/services/mock_data_service.dart';
+import 'package:meepl_air_quality_audit/data/services/validation_service.dart';
+import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
+import 'package:meepl_air_quality_audit/utils/helpers/app_helpers.dart';
+import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
+import 'package:meepl_air_quality_audit/controllers/navigation_controller.dart';
 
 /// Audit list state: in-memory records, search, filters and CRUD actions.
 class AuditController extends GetxController {

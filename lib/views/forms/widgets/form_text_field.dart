@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../utils/validators.dart';
+import 'package:meepl_air_quality_audit/utils/validators/validators.dart';
 
 /// Text field that owns (and disposes) its controller and writes through
 /// [onChanged]. External changes to [initialValue] are synced in.

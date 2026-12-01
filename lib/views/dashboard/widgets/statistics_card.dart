@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../widgets/common_card.dart';
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
 
 class StatisticsCard extends StatelessWidget {
   const StatisticsCard({super.key, required this.label, required this.value, required this.icon, required this.color});
