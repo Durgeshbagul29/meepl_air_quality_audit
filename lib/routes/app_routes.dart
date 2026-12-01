@@ -1,0 +1,58 @@
+import 'package:get/get.dart';
+
+import 'package:meepl_air_quality_audit/bindings/navigation_binding.dart';
+import 'package:meepl_air_quality_audit/navigation_menu.dart';
+import 'package:meepl_air_quality_audit/routes/route_names.dart';
+import 'package:meepl_air_quality_audit/views/audits/audit_details_screen.dart';
+import 'package:meepl_air_quality_audit/views/audits/report_preview_screen.dart';
+import 'package:meepl_air_quality_audit/views/forms/audit_review_screen.dart';
+import 'package:meepl_air_quality_audit/views/forms/daily_datasheet_screen.dart';
+import 'package:meepl_air_quality_audit/views/onboarding/onboarding_screen.dart';
+import 'package:meepl_air_quality_audit/views/settings/settings_screen.dart';
+
+class AppRoutes {
+  AppRoutes._();
+
+  static final List<GetPage<dynamic>> pages = [
+    GetPage(
+      name: RouteNames.onboarding,
+      page: () => const OnboardingScreen(),
+      opaque: true,
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 200),
+    ),
+    GetPage(
+      name: RouteNames.navigationMenu,
+      page: () => const NavigationMenu(),
+      binding: NavigationBinding(),
+      opaque: true,
+      transition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 200),
+    ),
+    GetPage(
+      name: RouteNames.auditDetails,
+      page: () => const AuditDetailsScreen(),
+      opaque: true,
+    ),
+    GetPage(
+      name: RouteNames.datasheet,
+      page: () => const DailyDatasheetScreen(),
+      opaque: true,
+    ),
+    GetPage(
+      name: RouteNames.review,
+      page: () => const AuditReviewScreen(),
+      opaque: true,
+    ),
+    GetPage(
+      name: RouteNames.reportPreview,
+      page: () => const ReportPreviewScreen(),
+      opaque: true,
+    ),
+    GetPage(
+      name: RouteNames.settings,
+      page: () => const SettingsScreen(),
+      opaque: true,
+    ),
+  ];
+}

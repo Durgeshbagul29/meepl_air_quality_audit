@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../app/routes/route_names.dart';
-import '../../app/theme/app_colors.dart';
-import '../../app/theme/app_text_styles.dart';
-import '../../controllers/audit_controller.dart';
-import '../../controllers/daily_datasheet_controller.dart';
-import '../../utils/app_constants.dart';
-import '../../utils/app_helpers.dart';
-import '../../widgets/common_button.dart';
-import '../../widgets/common_card.dart';
-import '../../widgets/confirmation_dialog.dart';
+import 'package:meepl_air_quality_audit/routes/route_names.dart';
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
+import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
+import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
+import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
+import 'package:meepl_air_quality_audit/utils/helpers/app_helpers.dart';
+import 'package:meepl_air_quality_audit/common/widgets/buttons/common_button.dart';
+import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
+import 'package:meepl_air_quality_audit/common/widgets/dialogs/confirmation_dialog.dart';
 
 /// Final review of sections A–J before mock submission.
 class AuditReviewScreen extends StatelessWidget {
@@ -28,7 +28,10 @@ class AuditReviewScreen extends StatelessWidget {
         final allDone = c.completedCount == c.sectionCount;
         return Scaffold(
           appBar: AppBar(title: const Text('Final Review')),
-          body: ListView(padding: const EdgeInsets.all(16), children: [
+          body: SafeArea(
+            top: false,
+            bottom: false,
+            child: ListView(padding: const EdgeInsets.all(16), children: [
             CommonCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(a.site.projectName.isEmpty ? 'Untitled audit' : a.site.projectName, style: AppTextStyles.h2),
@@ -48,6 +51,7 @@ class AuditReviewScreen extends StatelessWidget {
             Text('This phase uses in-memory sample storage and mock submission only; no data is sent anywhere.',
                 style: AppTextStyles.caption),
           ]),
+          ),
           bottomNavigationBar: SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(12),
@@ -91,7 +95,7 @@ class AuditReviewScreen extends StatelessWidget {
                       c.saveDraft(silent: true);
                       if (audits.mockSubmit(c.audit)) {
                         c.dirty = false;
-                        Get.offAllNamed(RouteNames.main);
+                        Get.offAllNamed(RouteNames.navigationMenu);
                       }
                     },
                   ),
