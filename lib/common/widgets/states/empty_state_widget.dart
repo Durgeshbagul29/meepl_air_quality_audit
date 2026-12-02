@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 
 class EmptyStateWidget extends StatelessWidget {
-  const EmptyStateWidget({super.key, required this.title, this.message, this.icon = Icons.inbox_outlined, this.action});
+  const EmptyStateWidget({super.key, required this.title, this.message, this.icon = Iconsax.directbox_default, this.action});
   final String title;
   final String? message;
   final IconData icon;

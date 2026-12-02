@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
@@ -87,14 +88,14 @@ class SectionFStatisticalSummary extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Row(children: const [
-            Icon(Icons.check_circle, size: 16, color: AppColors.success), Text(' meets   '),
-            Icon(Icons.cancel, size: 16, color: AppColors.error), Text(' does not meet   '),
-            Icon(Icons.remove_circle_outline, size: 16, color: AppColors.textSecondary), Text(' not entered'),
+            Icon(Iconsax.tick_circle5, size: 16, color: AppColors.success), Text(' meets   '),
+            Icon(Iconsax.close_circle5, size: 16, color: AppColors.error), Text(' does not meet   '),
+            Icon(Iconsax.minus_cirlce, size: 16, color: AppColors.textSecondary), Text(' not entered'),
           ]),
           const InfoBanner(AppConstants.rmseNote),
           InfoBanner(
             'All values above are entered manually; nothing is calculated for you. For reference, Section D currently has $calc10 valid PM10 pair(s) and $calc25 valid PM2.5 pair(s) of $total hours (entered data, not INV).',
-            icon: Icons.edit_note,
+            icon: Iconsax.note_2,
           ),
           const SizedBox(height: 24),
         ]);
@@ -103,7 +104,7 @@ class SectionFStatisticalSummary extends StatelessWidget {
   }
 
   static Widget _icon(bool? m) {
-    if (m == null) return const Icon(Icons.remove_circle_outline, size: 20, color: AppColors.textSecondary);
-    return Icon(m ? Icons.check_circle : Icons.cancel, size: 20, color: m ? AppColors.success : AppColors.error);
+    if (m == null) return const Icon(Iconsax.minus_cirlce, size: 20, color: AppColors.textSecondary);
+    return Icon(m ? Iconsax.tick_circle5 : Iconsax.close_circle5, size: 20, color: m ? AppColors.success : AppColors.error);
   }
 }

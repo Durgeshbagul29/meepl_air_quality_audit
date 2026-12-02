@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
@@ -116,7 +117,7 @@ class AppLoaders {
 
   static void infoSnackBar({required String title, String message = ''}) {
     _showToast(
-      icon: const Icon(Icons.info_outline_rounded, color: AppColors.white),
+      icon: const Icon(Iconsax.info_circle, color: AppColors.white),
       title: title,
       message: message,
       backgroundColor: AppColors.darkGreen,
@@ -129,7 +130,7 @@ class AppLoaders {
     int duration = 3,
   }) {
     _showToast(
-      icon: const Icon(Icons.check_circle_outline_rounded, color: AppColors.white),
+      icon: const Icon(Iconsax.tick_circle, color: AppColors.white),
       title: title,
       message: message,
       backgroundColor: AppColors.success,
@@ -139,7 +140,7 @@ class AppLoaders {
 
   static void warningSnackBar({required String title, String message = ''}) {
     _showToast(
-      icon: const Icon(Icons.warning_amber_rounded, color: AppColors.white),
+      icon: const Icon(Iconsax.warning_2, color: AppColors.white),
       title: title,
       message: message,
       backgroundColor: AppColors.warning,
@@ -148,7 +149,7 @@ class AppLoaders {
 
   static void errorSnackBar({required String title, String message = ''}) {
     _showToast(
-      icon: const Icon(Icons.error_outline_rounded, color: AppColors.white),
+      icon: const Icon(Iconsax.close_circle, color: AppColors.white),
       title: title,
       message: message,
       backgroundColor: AppColors.error,

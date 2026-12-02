@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/controllers/dashboard_controller.dart';
@@ -35,7 +36,7 @@ class DashboardHeader extends StatelessWidget {
           IconButton(
             tooltip: 'Notifications',
             onPressed: () => AppHelpers.info('No new notifications (demo).'),
-            icon: const Icon(Icons.notifications_none, color: Colors.white),
+            icon: const Icon(Iconsax.notification, color: Colors.white),
           ),
           InkWell(
             onTap: () => Get.find<NavigationController>().select(3),

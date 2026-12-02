@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
@@ -68,7 +69,7 @@ class _RadioTile extends StatelessWidget {
           border: Border.all(color: selected ? palette.primary : AppColors.border, width: selected ? 1.6 : 1),
         ),
         child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, children: [
-          Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+          Icon(selected ? Iconsax.record_circle5 : Iconsax.record,
               size: 20, color: selected ? palette.primary : AppColors.textSecondary),
           const SizedBox(width: 8),
           Flexible(child: Text(text, style: const TextStyle(fontSize: 13.5))),

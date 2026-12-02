@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
@@ -50,7 +51,7 @@ class SectionIConclusion extends StatelessWidget {
                 ? 'Incomplete data: Section C and the R² values in Section F are needed before an indicative classification can be shown. Choose the conclusion that applies.'
                 : 'Indicative check from entered data (per classification rules): $adv. The final selection is yours.',
             color: adv == null ? AppColors.warning : AppColors.primary,
-            icon: adv == null ? Icons.warning_amber : Icons.lightbulb_outline,
+            icon: adv == null ? Iconsax.warning_2 : Iconsax.lamp_on,
           ),
           const SizedBox(height: 12),
           for (final opt in AppConstants.conclusionOptions) _OptionCard(option: opt),
@@ -127,7 +128,7 @@ class _OptionCard extends StatelessWidget {
         onTap: () => c.selectConclusion(option),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+            Icon(selected ? Iconsax.record_circle5 : Iconsax.record,
                 color: selected ? palette.primary : AppColors.textSecondary),
             const SizedBox(width: 10),
             Expanded(

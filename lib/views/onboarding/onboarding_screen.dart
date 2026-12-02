@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/controllers/onboarding_controller.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_text.dart';
@@ -35,21 +36,21 @@ class OnboardingScreen extends StatelessWidget {
                     children: const [
                       OnboardingPageView(
                         useLogo: true,
-                        secondaryIcon: Icons.air_rounded,
+                        secondaryIcon: Iconsax.wind_2,
                         badgeLabel: AppText.onBoardingBadge1,
                         title: AppText.onBoardingTitle1,
                         subTitle: AppText.onBoardingSubTitle1,
                       ),
                       OnboardingPageView(
-                        icon: Icons.fact_check_outlined,
-                        secondaryIcon: Icons.analytics_outlined,
+                        icon: Iconsax.task_square,
+                        secondaryIcon: Iconsax.chart_2,
                         badgeLabel: AppText.onBoardingBadge2,
                         title: AppText.onBoardingTitle2,
                         subTitle: AppText.onBoardingSubTitle2,
                       ),
                       OnboardingPageView(
-                        icon: Icons.draw_outlined,
-                        secondaryIcon: Icons.description_outlined,
+                        icon: Iconsax.pen_tool_2,
+                        secondaryIcon: Iconsax.document_text,
                         badgeLabel: AppText.onBoardingBadge3,
                         title: AppText.onBoardingTitle3,
                         subTitle: AppText.onBoardingSubTitle3,

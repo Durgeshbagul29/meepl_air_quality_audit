@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/routes/route_names.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
@@ -33,19 +34,19 @@ class ProfileScreen extends StatelessWidget {
             Text(u.name, style: AppTextStyles.h2),
             Text(u.role, style: AppTextStyles.caption),
             const Divider(height: 28),
-            _row(Icons.badge_outlined, 'Employee ID', u.employeeId),
-            _row(Icons.email_outlined, 'Email', u.email),
-            _row(Icons.business_outlined, 'Organisation', 'MEEPL (demo profile)'),
+            _row(Iconsax.personalcard, 'Employee ID', u.employeeId),
+            _row(Iconsax.sms, 'Email', u.email),
+            _row(Iconsax.building, 'Organisation', 'MEEPL (demo profile)'),
           ]),
         ),
         const SizedBox(height: 12),
         CommonCard(
           onTap: () => Get.toNamed(RouteNames.settings),
           child: Row(children: [
-            Icon(Icons.settings_outlined, color: palette.primary),
+            Icon(Iconsax.setting_2, color: palette.primary),
             const SizedBox(width: 12),
             Expanded(child: Text('Settings & About', style: AppTextStyles.bodyBold)),
-            const Icon(Icons.chevron_right),
+            const Icon(Iconsax.arrow_right_3),
           ]),
         ),
         const SizedBox(height: 12),

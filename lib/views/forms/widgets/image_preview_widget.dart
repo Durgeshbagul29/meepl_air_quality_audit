@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/data/services/local_file_service.dart';
@@ -45,7 +46,7 @@ class ImagePreviewWidget extends StatelessWidget {
 
   Widget _placeholder(String text) => Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.image_outlined, color: AppColors.textSecondary),
+          const Icon(Iconsax.gallery, color: AppColors.textSecondary),
           const SizedBox(height: 4),
           Text(text, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         ]),

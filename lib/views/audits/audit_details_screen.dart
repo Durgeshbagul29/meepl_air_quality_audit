@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
@@ -64,7 +65,7 @@ class AuditDetailsScreen extends StatelessWidget {
               Tooltip(
                 message: AppConstants.sections[i].full,
                 child: Chip(
-                  avatar: Icon(v.isComplete(a, i) ? Icons.check_circle : Icons.pending_outlined, size: 16,
+                  avatar: Icon(v.isComplete(a, i) ? Iconsax.tick_circle5 : Iconsax.clock, size: 16,
                       color: v.isComplete(a, i) ? AppColors.success : AppColors.warning),
                   label: Text(AppConstants.sections[i].label.replaceFirst('SECTION ', 'Sec ')),
                   backgroundColor: Colors.white,
@@ -114,9 +115,9 @@ class AuditDetailsScreen extends StatelessWidget {
           ])),
           const SizedBox(height: 8),
           Wrap(spacing: 10, runSpacing: 10, children: [
-            CommonButton(label: a.isDraftLike ? 'Continue Draft' : 'Edit Audit', icon: Icons.edit_outlined, onPressed: () => ctrl.openForEdit(a)),
-            CommonButton(label: 'Preview Report', icon: Icons.description_outlined, secondary: true, onPressed: () => ctrl.openReport(a)),
-            CommonButton(label: 'Mock Submit', icon: Icons.send_outlined, secondary: true, onPressed: () => _submit(ctrl, a)),
+            CommonButton(label: a.isDraftLike ? 'Continue Draft' : 'Edit Audit', icon: Iconsax.edit_2, onPressed: () => ctrl.openForEdit(a)),
+            CommonButton(label: 'Preview Report', icon: Iconsax.document_text, secondary: true, onPressed: () => ctrl.openReport(a)),
+            CommonButton(label: 'Mock Submit', icon: Iconsax.send_2, secondary: true, onPressed: () => _submit(ctrl, a)),
           ]),
           const SizedBox(height: 24),
         ]),

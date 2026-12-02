@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
 import 'package:meepl_air_quality_audit/controllers/theme_controller.dart';
@@ -149,10 +150,11 @@ class _ThemeOptionTile extends StatelessWidget {
               decoration: BoxDecoration(
                 color: optionPalette.primary,
                 shape: BoxShape.circle,
-                border: Border.all(color: optionPalette.primaryDark, width: 1.5),
+                border:
+                    Border.all(color: optionPalette.primaryDark, width: 1.5),
               ),
               child: selected
-                  ? const Icon(Icons.check, size: 14, color: Colors.white)
+                  ? const Icon(Iconsax.check, size: 14, color: Colors.white)
                   : null,
             ),
             const SizedBox(width: 8),
@@ -236,7 +238,7 @@ class _FontOptionTile extends StatelessWidget {
               ),
             ),
             if (selected)
-              Icon(Icons.check_circle, size: 18, color: palette.primary),
+              Icon(Iconsax.tick_circle5, size: 18, color: palette.primary),
           ],
         ),
       ),
@@ -254,7 +256,7 @@ class _Bullet extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 6, right: 8),
             child: Icon(
-              Icons.circle,
+              Iconsax.record5,
               size: 6,
               color: AppColors.of(context).primary,
             ),

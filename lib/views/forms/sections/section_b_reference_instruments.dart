@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
@@ -75,7 +76,7 @@ class SectionBReferenceInstruments extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(children: [
-                        const Icon(Icons.calendar_today_outlined, size: 16),
+                        const Icon(Iconsax.calendar, size: 16),
                         const SizedBox(width: 8),
                         Text(i.lastCalibration == null ? 'Select date' : DateTimeUtils.formatDate(i.lastCalibration)),
                       ]),

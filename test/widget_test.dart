@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:meepl_air_quality_audit/meepl_app.dart';
 import 'package:meepl_air_quality_audit/controllers/theme_controller.dart';
 import 'package:meepl_air_quality_audit/routes/route_names.dart';
@@ -77,5 +78,19 @@ void main() {
       Theme.of(scaffoldCtx).textTheme.bodyMedium?.fontFamily,
       'Nunito',
     );
+  });
+
+  testWidgets('NavigationMenu shows active Profile icon with primary color',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MeeplApp(initialRoute: RouteNames.navigationMenu),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+
+    final activeIcon = tester.widget<Icon>(find.byIcon(Iconsax.profile_circle));
+    expect(activeIcon.color, AppColors.primary);
   });
 }

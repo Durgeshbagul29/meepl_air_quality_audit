@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
 
@@ -37,7 +38,7 @@ class FormDatePicker extends StatelessWidget {
         decoration: InputDecoration(
           labelText: required ? '$label *' : label,
           floatingLabelBehavior: FloatingLabelBehavior.always,
-          suffixIcon: const Icon(Icons.calendar_today_outlined, size: 18),
+          suffixIcon: const Icon(Iconsax.calendar, size: 18),
         ),
         child: Text(value == null ? 'Select date' : DateTimeUtils.formatDate(value),
             style: TextStyle(color: value == null ? Colors.grey : null)),

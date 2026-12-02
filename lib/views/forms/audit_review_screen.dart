@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/routes/route_names.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
@@ -59,7 +60,7 @@ class AuditReviewScreen extends StatelessWidget {
                 Expanded(
                   child: CommonButton(
                     label: 'Save Draft',
-                    icon: Icons.save_outlined,
+                    icon: Iconsax.save_2,
                     secondary: true,
                     onPressed: c.saveDraft,
                   ),
@@ -68,7 +69,7 @@ class AuditReviewScreen extends StatelessWidget {
                 Expanded(
                   child: CommonButton(
                     label: 'Preview',
-                    icon: Icons.description_outlined,
+                    icon: Iconsax.document_text,
                     secondary: true,
                     onPressed: () {
                       c.saveDraft(silent: true);
@@ -80,7 +81,7 @@ class AuditReviewScreen extends StatelessWidget {
                 Expanded(
                   child: CommonButton(
                     label: 'Mock Submit',
-                    icon: Icons.send_outlined,
+                    icon: Iconsax.send_2,
                     onPressed: () async {
                       if (!allDone) {
                         AppHelpers.warning('Complete all sections before submitting.');
@@ -125,7 +126,7 @@ class AuditReviewScreen extends StatelessWidget {
             radius: 16,
             backgroundColor: done ? AppColors.success : AppColors.warning,
             child: done
-                ? const Icon(Icons.check, size: 18, color: Colors.white)
+                ? const Icon(Iconsax.tick_circle, size: 18, color: Colors.white)
                 : Text(info.letter, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
           ),
           const SizedBox(width: 12),
@@ -144,7 +145,7 @@ class AuditReviewScreen extends StatelessWidget {
                 Text('• +${missing.length - 3} more', style: const TextStyle(fontSize: 12, color: AppColors.error)),
             ]),
           ),
-          const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+          const Icon(Iconsax.arrow_right_3, color: AppColors.textSecondary),
         ]),
       ),
     );

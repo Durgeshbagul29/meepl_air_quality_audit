@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:signature/signature.dart' as sig;
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
@@ -59,7 +60,7 @@ class SignatureCaptureWidget extends StatelessWidget {
         Wrap(spacing: 8, runSpacing: 8, children: [
           CommonButton(
             label: signed ? 'Replace Signature' : 'Capture Signature',
-            icon: Icons.draw_outlined,
+            icon: Iconsax.pen_tool_2,
             onPressed: () async {
               final path = await Get.dialog<String>(
                 SignatureDialog(roleKey: 'role${index + 1}', roleTitle: signoff.role),
@@ -71,7 +72,7 @@ class SignatureCaptureWidget extends StatelessWidget {
           if (signed)
             CommonButton(
               label: 'Clear',
-              icon: Icons.delete_outline,
+              icon: Iconsax.trash,
               secondary: true,
               onPressed: () async {
                 final ok = await ConfirmationDialog.show(
@@ -172,7 +173,7 @@ class _SignatureDialogState extends State<SignatureDialog> {
                 )),
           const SizedBox(height: 4),
           Row(children: [
-            TextButton.icon(onPressed: _ctrl.clearPad, icon: const Icon(Icons.refresh), label: const Text('Clear')),
+            TextButton.icon(onPressed: _ctrl.clearPad, icon: const Icon(Iconsax.refresh), label: const Text('Clear')),
             const Spacer(),
             TextButton(onPressed: () => Get.back<String>(), child: const Text('Cancel')),
             const SizedBox(width: 6),

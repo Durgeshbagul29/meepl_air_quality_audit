@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/controllers/onboarding_controller.dart';
@@ -16,7 +17,7 @@ class OnboardingNextButton extends StatelessWidget {
         tooltip: 'Next',
         onPressed: () => OnboardingController.instance.nextPage(),
         icon: const Icon(
-          Icons.arrow_forward_ios_rounded,
+          Iconsax.arrow_right_3,
           color: Colors.white,
         ),
       ),

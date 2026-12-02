@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
@@ -33,9 +34,9 @@ class RecentAuditCard extends StatelessWidget {
         Text(s.projectName.isEmpty ? 'Project name pending' : s.projectName, style: AppTextStyles.body, overflow: TextOverflow.ellipsis),
         const SizedBox(height: 8),
         Wrap(spacing: 14, runSpacing: 4, children: [
-          _meta(Icons.event, DateTimeUtils.formatDate(s.monitoringDate)),
-          _meta(Icons.location_on_outlined, s.ward.isEmpty ? 'Ward —' : 'Ward ${s.ward}'),
-          _meta(Icons.science_outlined, s.auditType.isEmpty ? 'Type —' : s.auditType),
+          _meta(Iconsax.calendar_1, DateTimeUtils.formatDate(s.monitoringDate)),
+          _meta(Iconsax.location, s.ward.isEmpty ? 'Ward —' : 'Ward ${s.ward}'),
+          _meta(Iconsax.wind_2, s.auditType.isEmpty ? 'Type —' : s.auditType),
         ]),
         const SizedBox(height: 10),
         Row(children: [

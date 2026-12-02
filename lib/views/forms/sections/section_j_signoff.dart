@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
@@ -28,13 +29,13 @@ class SectionJSignoff extends StatelessWidget {
           const SizedBox(height: 14),
           for (var i = 0; i < a.signoffs.length; i++)
             SignatureCaptureWidget(key: ValueKey('so_${i}_${c.formVersion}'), index: i, signoff: a.signoffs[i]),
-          const InfoBanner(AppConstants.signoffNote, icon: Icons.verified_user_outlined),
+          const InfoBanner(AppConstants.signoffNote, icon: Iconsax.shield_tick),
           const SubHeading('Classification rules (source)'),
           for (final r in AppConstants.classificationRules)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Padding(padding: const EdgeInsets.only(top: 6, right: 8), child: Icon(Icons.circle, size: 6, color: AppColors.of(context).primary)),
+                Padding(padding: const EdgeInsets.only(top: 6, right: 8), child: Icon(Iconsax.record5, size: 6, color: AppColors.of(context).primary)),
                 Expanded(child: Text(r, style: AppTextStyles.body)),
               ]),
             ),

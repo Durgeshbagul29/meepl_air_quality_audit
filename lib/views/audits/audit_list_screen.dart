@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
@@ -29,7 +30,7 @@ class AuditListScreen extends StatelessWidget {
           Obx(() => IconButton(
                 tooltip: 'Filters',
                 onPressed: () => _showFilters(context, ctrl),
-                icon: Icon(ctrl.hasActiveFilters ? Icons.filter_alt : Icons.filter_alt_outlined),
+                icon: Icon(ctrl.hasActiveFilters ? Iconsax.filter5 : Iconsax.filter),
               )),
         ],
       ),
@@ -37,7 +38,7 @@ class AuditListScreen extends StatelessWidget {
         backgroundColor: palette.primary,
         foregroundColor: Colors.white,
         onPressed: ctrl.createNewAudit,
-        icon: const Icon(Icons.add),
+        icon: const Icon(Iconsax.add),
         label: const Text('New Audit'),
       ),
       body: SafeArea(
@@ -75,7 +76,7 @@ class AuditListScreen extends StatelessWidget {
               return EmptyStateWidget(
                 title: 'No audits found',
                 message: 'Try changing the search or filters, or create a new audit.',
-                icon: Icons.search_off,
+                icon: Iconsax.search_status,
                 action: CommonButton(label: 'Clear filters', secondary: true, onPressed: () {
                   ctrl.clearFilters();
                   ctrl.query.value = '';
@@ -181,7 +182,7 @@ class AuditListScreen extends StatelessWidget {
                   decoration: const InputDecoration(
                     labelText: 'Monitoring date',
                     floatingLabelBehavior: FloatingLabelBehavior.always,
-                    suffixIcon: Icon(Icons.calendar_today_outlined, size: 18),
+                    suffixIcon: Icon(Iconsax.calendar, size: 18),
                   ),
                   child: Text(ctrl.filterDate.value == null ? 'Any date' : DateTimeUtils.formatDate(ctrl.filterDate.value)),
                 ),

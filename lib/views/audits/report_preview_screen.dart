@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
@@ -96,7 +97,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
             child: Row(children: [
-              OutlinedButton.icon(onPressed: _page == 0 ? null : () => _go(_page - 1), icon: const Icon(Icons.chevron_left), label: const Text('Prev')),
+              OutlinedButton.icon(onPressed: _page == 0 ? null : () => _go(_page - 1), icon: const Icon(Iconsax.arrow_left_2), label: const Text('Prev')),
               Expanded(
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   for (var i = 0; i < _pages; i++)
@@ -108,7 +109,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
                     ),
                 ]),
               ),
-              OutlinedButton.icon(onPressed: _page == _pages - 1 ? null : () => _go(_page + 1), icon: const Icon(Icons.chevron_right), label: const Text('Next')),
+              OutlinedButton.icon(onPressed: _page == _pages - 1 ? null : () => _go(_page + 1), icon: const Icon(Iconsax.arrow_right_3), label: const Text('Next')),
             ]),
           ),
         ),

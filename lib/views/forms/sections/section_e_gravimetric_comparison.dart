@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
@@ -33,7 +34,7 @@ class SectionEGravimetricComparison extends StatelessWidget {
             CommonCard(
               color: AppColors.background,
               child: Column(children: [
-                const Icon(Icons.block, size: 40, color: AppColors.textSecondary),
+                const Icon(Iconsax.forbidden_2, size: 40, color: AppColors.textSecondary),
                 const SizedBox(height: 8),
                 Text('Not Applicable', style: AppTextStyles.h2),
                 const SizedBox(height: 6),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
 
@@ -25,7 +26,7 @@ class FormTimePicker extends StatelessWidget {
         decoration: InputDecoration(
           labelText: required ? '$label *' : label,
           floatingLabelBehavior: FloatingLabelBehavior.always,
-          suffixIcon: const Icon(Icons.access_time, size: 18),
+          suffixIcon: const Icon(Iconsax.clock, size: 18),
         ),
         child: Text(value.isEmpty ? 'Select time' : DateTimeUtils.displayTime(value),
             style: TextStyle(color: value.isEmpty ? Colors.grey : null)),

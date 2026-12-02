@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
@@ -31,7 +32,7 @@ class FormSectionHeader extends StatelessWidget {
                 style: TextStyle(color: palette.primary, fontWeight: FontWeight.w700, fontSize: 12)),
           ),
           const Spacer(),
-          Icon(complete ? Icons.check_circle : Icons.pending_outlined, color: Colors.white, size: 18),
+          Icon(complete ? Iconsax.tick_circle5 : Iconsax.clock, color: Colors.white, size: 18),
           const SizedBox(width: 4),
           Text(complete ? 'Complete' : 'Incomplete', style: const TextStyle(color: Colors.white, fontSize: 12)),
         ]),
@@ -80,7 +81,7 @@ class SubHeading extends StatelessWidget {
 }
 
 class InfoBanner extends StatelessWidget {
-  const InfoBanner(this.text, {super.key, this.color, this.icon = Icons.info_outline});
+  const InfoBanner(this.text, {super.key, this.color, this.icon = Iconsax.info_circle});
   final String text;
   final Color? color;
   final IconData icon;

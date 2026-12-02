@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
@@ -58,7 +59,7 @@ class OnboardingPageView extends StatelessWidget {
                         )
                       else
                         Icon(
-                          icon ?? Icons.air_rounded,
+                          icon ?? Iconsax.wind_2,
                           size: graphicSize * 0.44,
                           color: palette.primary,
                         ),

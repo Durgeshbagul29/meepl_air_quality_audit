@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
@@ -44,10 +45,10 @@ class DashboardScreen extends StatelessWidget {
                   final w = (c.maxWidth - gap * (cols - 1)) / cols;
                   Widget box(Widget child) => SizedBox(width: w, child: child);
                   return Wrap(spacing: gap, runSpacing: gap, children: [
-                    box(StatisticsCard(label: 'Total Audits', value: st.total, icon: Icons.assignment_outlined, color: palette.primary)),
-                    box(StatisticsCard(label: 'Completed Audits', value: st.completed, icon: Icons.task_alt, color: AppColors.success)),
-                    box(StatisticsCard(label: 'Draft Audits', value: st.draft, icon: Icons.edit_note, color: AppColors.textSecondary)),
-                    box(StatisticsCard(label: 'Pending Audits', value: st.pending, icon: Icons.pending_actions, color: AppColors.warning)),
+                    box(StatisticsCard(label: 'Total Audits', value: st.total, icon: Iconsax.clipboard_text, color: palette.primary)),
+                    box(StatisticsCard(label: 'Completed Audits', value: st.completed, icon: Iconsax.clipboard_tick, color: AppColors.success)),
+                    box(StatisticsCard(label: 'Draft Audits', value: st.draft, icon: Iconsax.note_2, color: AppColors.textSecondary)),
+                    box(StatisticsCard(label: 'Pending Audits', value: st.pending, icon: Iconsax.clock, color: AppColors.warning)),
                   ]);
                 }),
                 const SizedBox(height: 22),
@@ -59,13 +60,13 @@ class DashboardScreen extends StatelessWidget {
                   final w = (c.maxWidth - gap * (cols - 1)) / cols;
                   Widget box(Widget child) => SizedBox(width: w, child: child);
                   return Wrap(spacing: gap, runSpacing: gap, children: [
-                    box(QuickActionCard(label: 'Create New Audit', icon: Icons.add_chart, onTap: audits.createNewAudit)),
-                    box(QuickActionCard(label: 'View All Audits', icon: Icons.list_alt, onTap: () {
+                    box(QuickActionCard(label: 'Create New Audit', icon: Iconsax.note_add, onTap: audits.createNewAudit)),
+                    box(QuickActionCard(label: 'View All Audits', icon: Iconsax.task_square, onTap: () {
                       audits.clearFilters();
                       nav.goToAudits();
                     })),
-                    box(QuickActionCard(label: 'Continue Draft', icon: Icons.play_circle_outline, onTap: audits.continueLatestDraft)),
-                    box(QuickActionCard(label: 'Completed Reports', icon: Icons.assignment_turned_in_outlined, onTap: audits.showCompleted)),
+                    box(QuickActionCard(label: 'Continue Draft', icon: Iconsax.play_circle, onTap: audits.continueLatestDraft)),
+                    box(QuickActionCard(label: 'Completed Reports', icon: Iconsax.document_text, onTap: audits.showCompleted)),
                   ]);
                 }),
                 const SizedBox(height: 22),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/routes/route_names.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
@@ -61,7 +62,7 @@ class _DailyDatasheetScreenState extends State<DailyDatasheetScreen> {
               style: const TextStyle(fontSize: 11, color: Colors.white70)),
         ]),
         actions: [
-          IconButton(tooltip: 'Save Draft', icon: const Icon(Icons.save_outlined), onPressed: c.saveDraft),
+          IconButton(tooltip: 'Save Draft', icon: const Icon(Iconsax.save_2), onPressed: c.saveDraft),
           PopupMenuButton<String>(
             onSelected: _onMenu,
             itemBuilder: (_) => const [
@@ -193,7 +194,7 @@ class _ProgressHeader extends StatelessWidget {
                     border: Border.all(color: sel || done ? palette.primary : AppColors.border),
                   ),
                   child: Row(children: [
-                    if (done && !sel) Padding(padding: const EdgeInsets.only(right: 4), child: Icon(Icons.check, size: 14, color: palette.primary)),
+                    if (done && !sel) Padding(padding: const EdgeInsets.only(right: 4), child: Icon(Iconsax.tick_circle, size: 14, color: palette.primary)),
                     Text(AppConstants.sections[i].letter,
                         style: TextStyle(fontWeight: FontWeight.w700, color: sel ? Colors.white : palette.primaryDark)),
                   ]),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 
@@ -31,7 +32,7 @@ class FormNavigationBar extends StatelessWidget {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: index == 0 ? null : onPrevious,
-                icon: const Icon(Icons.chevron_left),
+                icon: const Icon(Iconsax.arrow_left_2),
                 label: const Text('Previous'),
               ),
             ),
@@ -39,13 +40,13 @@ class FormNavigationBar extends StatelessWidget {
             IconButton.outlined(
               tooltip: 'Save Draft',
               onPressed: onSaveDraft,
-              icon: Icon(Icons.save_outlined, color: AppColors.of(context).primary),
+              icon: Icon(Iconsax.save_2, color: AppColors.of(context).primary),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: ElevatedButton.icon(
                 onPressed: onNext,
-                icon: Icon(last ? Icons.fact_check_outlined : Icons.chevron_right),
+                icon: Icon(last ? Iconsax.task_square : Iconsax.arrow_right_3),
                 label: Text(last ? 'Review' : 'Next'),
               ),
             ),

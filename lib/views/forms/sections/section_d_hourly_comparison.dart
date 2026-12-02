@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
@@ -46,7 +47,7 @@ class SectionDHourlyComparison extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: CommonButton(
               label: 'Fill time slots from window',
-              icon: Icons.schedule,
+              icon: Iconsax.clock,
               secondary: true,
               onPressed: c.fillTimeSlots,
             ),

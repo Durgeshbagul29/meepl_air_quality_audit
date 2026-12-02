@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/controllers/navigation_controller.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
@@ -38,25 +39,25 @@ class NavigationMenu extends StatelessWidget {
           selectedIndex:
               controller.index.value.clamp(0, _screens.length - 1),
           onDestinationSelected: controller.select,
-          destinations: const [
+          destinations: [
             NavigationDestination(
-              icon: Icon(Icons.dashboard_outlined),
-              selectedIcon: Icon(Icons.dashboard),
+              icon: const Icon(Iconsax.category, color: AppColors.textSecondary),
+              selectedIcon: Icon(Iconsax.category5, color: palette.primary),
               label: 'Dashboard',
             ),
             NavigationDestination(
-              icon: Icon(Icons.fact_check_outlined),
-              selectedIcon: Icon(Icons.fact_check),
+              icon: const Icon(Iconsax.task_square, color: AppColors.textSecondary),
+              selectedIcon: Icon(Iconsax.task_square5, color: palette.primary),
               label: 'Audits',
             ),
             NavigationDestination(
-              icon: Icon(Icons.add_circle_outline),
-              selectedIcon: Icon(Icons.add_circle),
+              icon: const Icon(Iconsax.add_circle, color: AppColors.textSecondary),
+              selectedIcon: Icon(Iconsax.add_circle5, color: palette.primary),
               label: 'New Audit',
             ),
             NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person),
+              icon: const Icon(Iconsax.user, color: AppColors.textSecondary),
+              selectedIcon: Icon(Iconsax.profile_circle, color: palette.primary),
               label: 'Profile',
             ),
           ],
