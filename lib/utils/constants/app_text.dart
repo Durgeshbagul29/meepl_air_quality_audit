@@ -37,4 +37,25 @@ class AppText {
   static const String submit = 'Submit';
   static const String delete = 'Delete';
   static const String processing = 'Processing...';
+
+  // Login & Authentication
+  static const String authBadge = 'MEEPL • AIR QUALITY AUDIT';
+  static const String authCompanyName = 'MAHABAL ENVIRO ENGINEERS PVT. LTD.';
+  static const String loginTitle = 'Welcome Back';
+  static const String loginSubTitle =
+      'Sign in to continue to your Air Quality Audit workspace.';
+  static const String emailLabel = 'Email Address';
+  static const String emailHint = 'Enter your email address';
+  static const String passwordLabel = 'Password';
+  static const String passwordHint = 'Enter your password';
+  static const String showPasswordTooltip = 'Show password';
+  static const String hidePasswordTooltip = 'Hide password';
+  static const String rememberMe = 'Remember Me';
+  static const String forgotPassword = 'Forgot Password?';
+  static const String signIn = 'Sign In';
+  static const String loginSecurityNote =
+      'Secure access to your audit workspace.';
+  static const String copyrightNotice =
+      '© 2026 MAHABAL ENVIRO ENGINEERS PVT. LTD.';
+  static const String appVersion = 'Version 1.0.0';
 }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
-import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 
 /// Styled form input field used across authentication screens.
 class LoginTextField extends StatelessWidget {
@@ -39,25 +38,16 @@ class LoginTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const green = AppColors.greenPalette;
-
-    OutlineInputBorder border(Color color, [double width = 1]) =>
-        OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSizes.inputFieldRadius),
-          borderSide: BorderSide(color: color, width: width),
-        );
+    final textTheme = Theme.of(context).textTheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: AppTextStyles.bodyBold.copyWith(
-            fontSize: 13.5,
-            color: green.textPrimary,
-          ),
+          style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSizes.sm),
         TextFormField(
           controller: controller,
           focusNode: focusNode,
@@ -68,27 +58,12 @@ class LoginTextField extends StatelessWidget {
           autofillHints: autofillHints,
           validator: validator,
           onFieldSubmitted: onFieldSubmitted,
-          style: AppTextStyles.body.copyWith(color: green.textPrimary),
+          style: textTheme.bodyMedium,
           decoration: InputDecoration(
             hintText: hint,
-            filled: true,
             fillColor: AppColors.lightGrey,
-            isDense: true,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 15,
-            ),
-            prefixIcon: Icon(
-              prefixIcon,
-              size: 20,
-              color: AppColors.textSecondary,
-            ),
+            prefixIcon: Icon(prefixIcon, size: AppSizes.iconMd - AppSizes.xs),
             suffixIcon: suffixIcon,
-            border: border(AppColors.border),
-            enabledBorder: border(AppColors.border),
-            focusedBorder: border(green.primary, 1.6),
-            errorBorder: border(AppColors.error),
-            focusedErrorBorder: border(AppColors.error, 1.6),
           ),
         ),
       ],

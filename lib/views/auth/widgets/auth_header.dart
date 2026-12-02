@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'package:meepl_air_quality_audit/utils/constants/app_text.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/constants/images.dart';
 import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
-import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 
 /// Corporate branding header for the MEEPL Login screen.
 class AuthHeader extends StatelessWidget {
@@ -12,26 +12,28 @@ class AuthHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const green = AppColors.greenPalette;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final palette = AppColors.of(context);
 
     return Column(
       children: [
         Container(
-          width: 84,
-          height: 84,
-          padding: const EdgeInsets.all(14),
+          width: AppSizes.imgMd + AppSizes.sm,
+          height: AppSizes.imgMd + AppSizes.sm,
+          padding: const EdgeInsets.all(AppSizes.md),
           decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(22),
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(AppSizes.borderRadiusXXl),
             border: Border.all(
-              color: AppColors.tint(green.primary, 0.18),
+              color: AppColors.tint(palette.primary, 0.18),
               width: 1.5,
             ),
             boxShadow: [
               BoxShadow(
-                color: AppColors.tint(green.primaryDark, 0.08),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
+                color: AppColors.tint(palette.primaryDark, 0.08),
+                blurRadius: AppSizes.md,
+                offset: const Offset(0, AppSizes.xs),
               ),
             ],
           ),
@@ -42,46 +44,47 @@ class AuthHeader extends StatelessWidget {
         ),
         const SizedBox(height: AppSizes.md),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSizes.md,
+            vertical: AppSizes.xs,
+          ),
           decoration: BoxDecoration(
-            color: green.primaryLight,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.tint(green.primary, 0.2)),
+            color: palette.primaryLight,
+            borderRadius: BorderRadius.circular(AppSizes.borderRadiusXXl),
+            border: Border.all(color: AppColors.tint(palette.primary, 0.2)),
           ),
           child: Text(
-            'MEEPL • AIR QUALITY AUDIT',
-            style: TextStyle(
-              fontFamily: AppTextStyles.activeFontFamily,
-              fontSize: 11,
+            AppText.authBadge,
+            style: textTheme.labelLarge?.copyWith(
               fontWeight: FontWeight.w700,
-              color: green.primaryDark,
+              color: palette.primaryDark,
               letterSpacing: 0.7,
             ),
           ),
         ),
         const SizedBox(height: AppSizes.sm),
         Text(
-          'MAHABAL ENVIRO ENGINEERS PVT. LTD.',
+          AppText.authCompanyName,
           textAlign: TextAlign.center,
-          style: AppTextStyles.captionBold.copyWith(
-            color: green.textPrimary,
+          style: textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: palette.textPrimary,
             letterSpacing: 0.4,
           ),
         ),
         const SizedBox(height: AppSizes.lg),
         Text(
-          'Welcome Back',
+          AppText.loginTitle,
           textAlign: TextAlign.center,
-          style: AppTextStyles.h1.copyWith(
-            fontSize: 26,
-            color: green.textPrimary,
+          style: textTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSizes.xs),
         Text(
-          'Sign in to continue to your Air Quality Audit workspace.',
+          AppText.loginSubTitle,
           textAlign: TextAlign.center,
-          style: AppTextStyles.body.copyWith(
+          style: textTheme.bodySmall?.copyWith(
             color: AppColors.textSecondary,
             height: 1.4,
           ),
