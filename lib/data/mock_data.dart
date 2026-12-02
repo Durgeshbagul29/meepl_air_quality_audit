@@ -1,5 +1,5 @@
 import 'package:meepl_air_quality_audit/models/audit_model.dart';
-import 'package:meepl_air_quality_audit/models/observation_model.dart';
+import 'package:meepl_air_quality_audit/models/sh_observation_model.dart';
 import 'package:meepl_air_quality_audit/models/user_model.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 

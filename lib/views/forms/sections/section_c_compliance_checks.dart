@@ -8,7 +8,7 @@ import 'package:get/get.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
-import 'package:meepl_air_quality_audit/models/compliance_model.dart';
+import 'package:meepl_air_quality_audit/models/sc_compliance_model.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_radio_group.dart';

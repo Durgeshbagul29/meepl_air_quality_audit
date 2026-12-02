@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:meepl_air_quality_audit/models/observation_model.dart';
+import 'package:meepl_air_quality_audit/models/sh_observation_model.dart';
 
 import 'package:meepl_air_quality_audit/models/audit_model.dart';
 import 'package:meepl_air_quality_audit/data/services/local_file_service.dart';

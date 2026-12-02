@@ -1,4 +1,4 @@
-import 'package:meepl_air_quality_audit/models/conclusion_template_model.dart';
+import 'package:meepl_air_quality_audit/models/si_conclusion_template_model.dart';
 import 'package:meepl_air_quality_audit/models/section_info_model.dart';
 
 /// Constants taken from Format D-01 (Daily Site Monitoring Datasheet).

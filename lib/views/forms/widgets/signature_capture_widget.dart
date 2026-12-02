@@ -7,7 +7,7 @@ import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/signature_controller.dart';
-import 'package:meepl_air_quality_audit/models/signoff_model.dart';
+import 'package:meepl_air_quality_audit/models/sj_signoff_model.dart';
 import 'package:meepl_air_quality_audit/common/widgets/buttons/common_button.dart';
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
 import 'package:meepl_air_quality_audit/common/widgets/dialogs/confirmation_dialog.dart';
