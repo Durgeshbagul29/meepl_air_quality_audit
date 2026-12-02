@@ -5,7 +5,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:meepl_air_quality_audit/routes/route_names.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
-import 'package:meepl_air_quality_audit/controllers/dashboard_controller.dart';
+import 'package:meepl_air_quality_audit/controllers/profile/profile_controller.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/common/widgets/appbar/common_app_bar.dart';
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
@@ -15,7 +15,10 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final u = Get.find<DashboardController>().user;
+    final controller = Get.isRegistered<ProfileController>()
+        ? Get.find<ProfileController>()
+        : Get.put(ProfileController());
+    final u = controller.user;
     final palette = AppColors.of(context);
     return Scaffold(
       appBar: const CommonAppBar(title: 'Profile'),
@@ -47,6 +50,35 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(child: Text('Settings & About', style: AppTextStyles.bodyBold)),
             const Icon(Iconsax.arrow_right_3),
+          ]),
+        ),
+        const SizedBox(height: 12),
+        CommonCard(
+          onTap: controller.confirmAndLogout,
+          child: Row(children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.tint(AppColors.error, 0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(Iconsax.logout, size: 20, color: AppColors.error),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Logout',
+                    style: AppTextStyles.bodyBold.copyWith(color: AppColors.error),
+                  ),
+                  const SizedBox(height: 2),
+                  Text('Sign out from your account', style: AppTextStyles.caption),
+                ],
+              ),
+            ),
+            const Icon(Iconsax.arrow_right_3, color: AppColors.error),
           ]),
         ),
         const SizedBox(height: 12),

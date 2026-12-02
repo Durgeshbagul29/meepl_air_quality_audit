@@ -13,18 +13,47 @@ class ConfirmationDialog {
     String confirmLabel = 'Confirm',
     String cancelLabel = 'Cancel',
     bool destructive = false,
+    IconData? icon,
   }) async {
+    final accentColor = destructive ? AppColors.error : AppColors.primary;
     final result = await Get.dialog<bool>(
       AlertDialog(
         backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(title),
+        titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+        contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        title: Row(
+          children: [
+            if (icon != null) ...[
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.tint(accentColor, 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, size: 20, color: accentColor),
+              ),
+              const SizedBox(width: 12),
+            ],
+            Expanded(child: Text(title)),
+          ],
+        ),
         content: Text(message),
         actions: [
-          TextButton(onPressed: () => Get.back(result: false), child: Text(cancelLabel)),
+          TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.textSecondary,
+              minimumSize: const Size(76, 42),
+            ),
+            onPressed: () => Get.back(result: false),
+            child: Text(cancelLabel),
+          ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: destructive ? AppColors.error : AppColors.primary,
+              backgroundColor: accentColor,
+              foregroundColor: AppColors.white,
               minimumSize: const Size(88, 42),
             ),
             onPressed: () => Get.back(result: true),

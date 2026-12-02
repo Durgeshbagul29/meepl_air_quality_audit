@@ -2,6 +2,7 @@ class RouteNames {
   RouteNames._();
 
   static const onboarding = '/onboarding';
+  static const login = '/login';
   static const navigationMenu = '/navigation-menu';
   static const auditDetails = '/audit-details';
   static const datasheet = '/datasheet';

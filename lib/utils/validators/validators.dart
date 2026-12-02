@@ -14,6 +14,17 @@ class Validators {
   static String? required(String? v, [String label = 'This field']) =>
       (v == null || v.trim().isEmpty) ? '$label is required' : null;
 
+  static String? email(String? v) {
+    if (v == null || v.trim().isEmpty) {
+      return 'Email address is required';
+    }
+    final emailRegex = RegExp(r'^[\w\.\-+]+@([\w\-]+\.)+[\w\-]{2,}$');
+    if (!emailRegex.hasMatch(v.trim())) {
+      return 'Enter a valid email address';
+    }
+    return null;
+  }
+
   static String? mobile(String? v) {
     if (v == null || v.trim().isEmpty) return 'Mobile number is required';
     if (!RegExp(r'^[0-9]{10}$').hasMatch(v.trim())) return 'Enter a 10-digit number';
