@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:iconsax/iconsax.dart';
 import 'package:meepl_air_quality_audit/meepl_app.dart';
 import 'package:meepl_air_quality_audit/controllers/theme_controller.dart';
 import 'package:meepl_air_quality_audit/routes/route_names.dart';
@@ -87,10 +86,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.byIcon(Icons.account_circle_outlined), findsOneWidget);
+
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
 
-    final activeIcon = tester.widget<Icon>(find.byIcon(Iconsax.profile_circle));
+    final activeIcon = tester.widget<Icon>(find.byIcon(Icons.account_circle));
     expect(activeIcon.color, AppColors.primary);
   });
 }

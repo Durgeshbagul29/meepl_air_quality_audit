@@ -56,8 +56,14 @@ class NavigationMenu extends StatelessWidget {
               label: 'New Audit',
             ),
             NavigationDestination(
-              icon: const Icon(Iconsax.user, color: AppColors.textSecondary),
-              selectedIcon: Icon(Iconsax.profile_circle, color: palette.primary),
+              icon: const Icon(
+                Icons.account_circle_outlined,
+                color: AppColors.textSecondary,
+              ),
+              selectedIcon: Icon(
+                Icons.account_circle,
+                color: palette.primary,
+              ),
               label: 'Profile',
             ),
           ],
