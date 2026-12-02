@@ -8,6 +8,7 @@ import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/common/widgets/dialogs/confirmation_dialog.dart';
+import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_button.dart';
 import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_scope.dart';
 import 'package:meepl_air_quality_audit/views/forms/sections/section_a_site_details.dart';
 import 'package:meepl_air_quality_audit/views/forms/sections/section_b_reference_instruments.dart';
@@ -72,6 +73,7 @@ class _DailyDatasheetScreenState extends State<DailyDatasheetScreen> {
       enabled: _fromMainMenu,
       child: Scaffold(
       appBar: AppBar(
+        leading: AppBackButton.maybeFor(context),
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Daily Site Monitoring Datasheet', style: TextStyle(fontSize: 16)),
           Text('${AppConstants.formId} • ${c.audit.site.siteId.isEmpty ? 'New audit' : c.audit.site.siteId}',

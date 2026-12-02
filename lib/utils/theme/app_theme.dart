@@ -45,6 +45,12 @@ class AppTheme {
       scaffoldBackgroundColor: palette.background,
       textTheme: AppTextTheme.build(palette, fontFamily),
       appBarTheme: AppAppBarTheme.build(palette, fontFamily),
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (BuildContext context) => const Icon(
+          Icons.arrow_back_ios_new_rounded,
+          size: 22,
+        ),
+      ),
       chipTheme: AppChipTheme.build(palette, fontFamily),
       checkboxTheme: AppCheckBoxTheme.build(palette),
       bottomSheetTheme: AppBottomSheetTheme.lightBottomSheetTheme,

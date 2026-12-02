@@ -8,6 +8,7 @@ import 'package:meepl_air_quality_audit/models/audit_model.dart';
 import 'package:meepl_air_quality_audit/data/services/validation_service.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
+import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_button.dart';
 import 'package:meepl_air_quality_audit/common/widgets/states/empty_state_widget.dart';
 import 'package:meepl_air_quality_audit/views/forms/sections/section_i_conclusion.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_table.dart';
@@ -40,7 +41,10 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
     final AuditModel? a = id == null ? null : Get.find<AuditController>().byId(id);
     if (a == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Report Preview')),
+        appBar: AppBar(
+          leading: AppBackButton.maybeFor(context),
+          title: const Text('Report Preview'),
+        ),
         body: const SafeArea(top: false, child: EmptyStateWidget(title: 'Audit not found')),
       );
     }
@@ -55,7 +59,10 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
     final palette = AppColors.of(context);
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppBar(title: Text('Report Preview – Page ${_page + 1} of $_pages')),
+      appBar: AppBar(
+        leading: AppBackButton.maybeFor(context),
+        title: Text('Report Preview – Page ${_page + 1} of $_pages'),
+      ),
       body: SafeArea(
         top: false,
         bottom: false,

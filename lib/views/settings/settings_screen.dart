@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
+import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_button.dart';
 import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_scope.dart';
 import 'package:meepl_air_quality_audit/controllers/theme_controller.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
@@ -22,7 +23,10 @@ class SettingsScreen extends StatelessWidget {
 
     return AppBackScope.returnToDashboard(
       child: Scaffold(
-        appBar: AppBar(title: const Text('Settings & About')),
+        appBar: AppBar(
+          leading: AppBackButton.maybeFor(context),
+          title: const Text('Settings & About'),
+        ),
         body: SafeArea(
         top: false,
         child: ListView(padding: const EdgeInsets.all(16), children: [

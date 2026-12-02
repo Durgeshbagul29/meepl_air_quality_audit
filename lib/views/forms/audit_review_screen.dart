@@ -13,6 +13,7 @@ import 'package:meepl_air_quality_audit/utils/helpers/app_helpers.dart';
 import 'package:meepl_air_quality_audit/common/widgets/buttons/common_button.dart';
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
 import 'package:meepl_air_quality_audit/common/widgets/dialogs/confirmation_dialog.dart';
+import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_button.dart';
 
 /// Final review of sections A–J before mock submission.
 class AuditReviewScreen extends StatelessWidget {
@@ -29,7 +30,10 @@ class AuditReviewScreen extends StatelessWidget {
         final a = c.audit;
         final allDone = c.completedCount == c.sectionCount;
         return Scaffold(
-          appBar: AppBar(title: const Text('Final Review')),
+          appBar: AppBar(
+            leading: AppBackButton.maybeFor(context),
+            title: const Text('Final Review'),
+          ),
           body: SafeArea(
             top: false,
             bottom: false,

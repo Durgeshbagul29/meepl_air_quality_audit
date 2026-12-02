@@ -11,6 +11,7 @@ import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
 import 'package:meepl_air_quality_audit/common/widgets/buttons/common_button.dart';
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
+import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_button.dart';
 import 'package:meepl_air_quality_audit/common/widgets/states/empty_state_widget.dart';
 import 'package:meepl_air_quality_audit/common/widgets/states/status_badge.dart';
 
@@ -27,7 +28,10 @@ class AuditDetailsScreen extends StatelessWidget {
       final a = id == null ? null : ctrl.byId(id);
       if (a == null) {
         return Scaffold(
-          appBar: AppBar(title: const Text('Audit Details')),
+          appBar: AppBar(
+            leading: AppBackButton.maybeFor(context),
+            title: const Text('Audit Details'),
+          ),
           body: const SafeArea(
             top: false,
             child: EmptyStateWidget(title: 'Audit not found', message: 'It may have been deleted.'),
@@ -37,7 +41,10 @@ class AuditDetailsScreen extends StatelessWidget {
       final s = a.site;
       String f(double? d) => v.fmt(d);
       return Scaffold(
-        appBar: AppBar(title: const Text('Audit Details')),
+        appBar: AppBar(
+          leading: AppBackButton.maybeFor(context),
+          title: const Text('Audit Details'),
+        ),
         body: SafeArea(
           top: false,
           child: ListView(padding: const EdgeInsets.all(16), children: [

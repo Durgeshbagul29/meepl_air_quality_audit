@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 
+import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_button.dart';
 import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/navigation_controller.dart';
 import 'package:meepl_air_quality_audit/meepl_app.dart';
@@ -355,5 +356,69 @@ void main() {
     await tester.pumpAndSettle();
     expect(AppRouteObserver.instance.currentRouteName, RouteNames.auditDetails);
     expect(platformPopCount, 0);
+  });
+
+  testWidgets(
+      'Pushed screens display iOS-style rounded AppBackButton and preserve back navigation',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MeeplApp(initialRoute: RouteNames.navigationMenu),
+    );
+    await tester.pumpAndSettle();
+
+    final nav = NavigationController.instance;
+    final audits = Get.find<AuditController>();
+
+    // Settings screen opened from Profile uses AppBackButton with iOS rounded icon.
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings & About'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppBackButton), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back_ios_new_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsNothing);
+    expect(tester.getSize(find.byType(AppBackButton)).width, greaterThanOrEqualTo(44));
+    expect(tester.getSize(find.byType(AppBackButton)).height, greaterThanOrEqualTo(44));
+
+    // Tapping AppBackButton on Settings returns directly to Dashboard.
+    await tester.tap(find.byType(AppBackButton));
+    await tester.pumpAndSettle();
+    expect(nav.index.value, NavigationController.dashboardIndex);
+    expect(AppRouteObserver.instance.currentRouteName, RouteNames.navigationMenu);
+
+    // AuditDetails -> ReportPreview -> Back -> AuditDetails -> Back -> Dashboard.
+    final targetAudit = audits.audits.first;
+    audits.openDetails(targetAudit);
+    await tester.pumpAndSettle();
+    expect(find.byType(AppBackButton), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back_ios_new_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsNothing);
+
+    audits.openReport(targetAudit);
+    await tester.pumpAndSettle();
+    expect(find.byType(AppBackButton), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back_ios_new_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsNothing);
+
+    await tester.tap(find.byType(AppBackButton));
+    await tester.pumpAndSettle();
+    expect(AppRouteObserver.instance.currentRouteName, RouteNames.auditDetails);
+
+    await tester.tap(find.byType(AppBackButton));
+    await tester.pumpAndSettle();
+    expect(AppRouteObserver.instance.currentRouteName, RouteNames.navigationMenu);
+
+    // New Audit opened from main menu shows AppBackButton and returns to Dashboard.
+    await tester.tap(find.text('New Audit'));
+    await tester.pumpAndSettle();
+    expect(AppRouteObserver.instance.currentRouteName, RouteNames.datasheet);
+    expect(find.byType(AppBackButton), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back_ios_new_rounded), findsOneWidget);
+
+    await tester.tap(find.byType(AppBackButton));
+    await tester.pumpAndSettle();
+    expect(nav.index.value, NavigationController.dashboardIndex);
+    expect(AppRouteObserver.instance.currentRouteName, RouteNames.navigationMenu);
   });
 }
