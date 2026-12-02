@@ -27,18 +27,23 @@ class DashboardScreen extends StatelessWidget {
     final palette = AppColors.of(context);
     return AppSystemUiOverlay(
       statusBarIconBrightness: Brightness.light,
-      child: Obx(() {
-        audits.version.value; // rebuild when records change
-        final st = dash.stats;
-        final recent = dash.recent;
-        return ListView(padding: EdgeInsets.zero, children: [
+      child: Column(
+        children: [
           const DashboardHeader(),
-          SafeArea(
-            top: false,
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Obx(() {
+              audits.version.value; // rebuild when records change
+              final st = dash.stats;
+              final recent = dash.recent;
+              return ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  SafeArea(
+                    top: false,
+                    bottom: false,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Overview', style: AppTextStyles.h2),
                 const SizedBox(height: 10),
                 LayoutBuilder(builder: (context, c) {
@@ -102,11 +107,15 @@ class DashboardScreen extends StatelessWidget {
                     style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
                   );
                 }),
-              ]),
-            ),
+                      ]),
+                    ),
+                  ),
+                ],
+              );
+            }),
           ),
-        ]);
-      }),
+        ],
+      ),
     );
   }
 }

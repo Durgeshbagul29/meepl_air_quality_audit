@@ -16,12 +16,16 @@ class DashboardHeader extends StatelessWidget {
     final user = Get.find<DashboardController>().user;
     final palette = AppColors.of(context);
     return Container(
-      padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 14, 16, 22),
+      width: double.infinity,
       decoration: BoxDecoration(
         gradient: palette.linearGradient,
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 22),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Container(
             width: 40,
@@ -53,7 +57,9 @@ class DashboardHeader extends StatelessWidget {
         Text(user.name, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
         const SizedBox(height: 2),
         const Text('Air Quality Audit • Sample data', style: TextStyle(color: Colors.white70, fontSize: 12)),
-      ]),
+          ]),
+        ),
+      ),
     );
   }
 }
