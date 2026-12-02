@@ -8,6 +8,7 @@ import 'package:meepl_air_quality_audit/utils/constants/app_text.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/views/auth/widgets/auth_header.dart';
+import 'package:meepl_air_quality_audit/views/auth/widgets/login_footer.dart';
 import 'package:meepl_air_quality_audit/views/auth/widgets/login_text_field.dart';
 
 /// Corporate UI-only Login screen for MEEPL Air Quality Audit.
@@ -238,7 +239,7 @@ class LoginScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSizes.lg),
-                    const _LoginFooter(),
+                    const LoginFooter(),
                   ],
                 ),
               ),
@@ -246,57 +247,6 @@ class LoginScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _LoginFooter extends StatelessWidget {
-  const _LoginFooter();
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final palette = AppColors.of(context);
-
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Iconsax.shield_tick,
-              size: AppSizes.iconSm,
-              color: palette.primary,
-            ),
-            const SizedBox(width: AppSizes.xs),
-            Flexible(
-              child: Text(
-                AppText.loginSecurityNote,
-                textAlign: TextAlign.center,
-                style: textTheme.labelMedium?.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSizes.sm),
-        Text(
-          AppText.copyrightNotice,
-          textAlign: TextAlign.center,
-          style: textTheme.labelMedium?.copyWith(
-            color: AppColors.textSecondary,
-          ),
-        ),
-        const SizedBox(height: AppSizes.xs),
-        Text(
-          AppText.appVersion,
-          textAlign: TextAlign.center,
-          style: textTheme.labelMedium?.copyWith(
-            color: AppColors.darkGrey,
-          ),
-        ),
-      ],
     );
   }
 }
