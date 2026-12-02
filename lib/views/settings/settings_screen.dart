@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
+import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_scope.dart';
 import 'package:meepl_air_quality_audit/controllers/theme_controller.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
@@ -19,9 +20,10 @@ class SettingsScreen extends StatelessWidget {
         : Get.put<ThemeController>(ThemeController(), permanent: true);
     final palette = AppColors.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Settings & About')),
-      body: SafeArea(
+    return AppBackScope.returnToDashboard(
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Settings & About')),
+        body: SafeArea(
         top: false,
         child: ListView(padding: const EdgeInsets.all(16), children: [
           CommonCard(
@@ -111,6 +113,7 @@ class SettingsScreen extends StatelessWidget {
           ),
         ]),
       ),
+    ),
     );
   }
 }

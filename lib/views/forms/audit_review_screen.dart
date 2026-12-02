@@ -7,6 +7,7 @@ import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
+import 'package:meepl_air_quality_audit/controllers/navigation_controller.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/utils/helpers/app_helpers.dart';
 import 'package:meepl_air_quality_audit/common/widgets/buttons/common_button.dart';
@@ -96,6 +97,7 @@ class AuditReviewScreen extends StatelessWidget {
                       c.saveDraft(silent: true);
                       if (audits.mockSubmit(c.audit)) {
                         c.dirty = false;
+                        NavigationController.instance.resetIndex();
                         Get.offAllNamed(RouteNames.navigationMenu);
                       }
                     },

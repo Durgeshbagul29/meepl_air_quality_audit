@@ -77,10 +77,15 @@ class AuditController extends GetxController {
     reload();
   }
 
-  void createNewAudit() {
+  void createNewAudit({bool fromMainMenu = false}) {
     final ds = Get.find<DailyDatasheetController>();
     ds.startNew(AuditModel(id: _service.nextId()));
-    Get.toNamed(RouteNames.datasheet);
+    Get.toNamed(
+      RouteNames.datasheet,
+      arguments: fromMainMenu
+          ? const <String, dynamic>{'fromMainMenu': true}
+          : null,
+    );
   }
 
   void openForEdit(AuditModel a) {

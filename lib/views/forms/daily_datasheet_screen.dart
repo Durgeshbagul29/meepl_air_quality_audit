@@ -8,6 +8,7 @@ import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/common/widgets/dialogs/confirmation_dialog.dart';
+import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_scope.dart';
 import 'package:meepl_air_quality_audit/views/forms/sections/section_a_site_details.dart';
 import 'package:meepl_air_quality_audit/views/forms/sections/section_b_reference_instruments.dart';
 import 'package:meepl_air_quality_audit/views/forms/sections/section_c_compliance_checks.dart';
@@ -30,6 +31,7 @@ class DailyDatasheetScreen extends StatefulWidget {
 
 class _DailyDatasheetScreenState extends State<DailyDatasheetScreen> {
   final DailyDatasheetController c = Get.find<DailyDatasheetController>();
+  late final bool _fromMainMenu;
 
   static const List<Widget> _sections = [
     SectionASiteDetails(),
@@ -45,6 +47,13 @@ class _DailyDatasheetScreenState extends State<DailyDatasheetScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    final args = Get.arguments;
+    _fromMainMenu = args is Map && args['fromMainMenu'] == true;
+  }
+
+  @override
   void dispose() {
     // Edits are kept as an in-memory draft; deferred so no state changes during teardown.
     Future.microtask(c.persistOnExit);
@@ -53,8 +62,15 @@ class _DailyDatasheetScreenState extends State<DailyDatasheetScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!c.hasAudit) return const Scaffold(body: SizedBox.shrink());
-    return Scaffold(
+    if (!c.hasAudit) {
+      return AppBackScope.returnToDashboard(
+        enabled: _fromMainMenu,
+        child: const Scaffold(body: SizedBox.shrink()),
+      );
+    }
+    return AppBackScope.returnToDashboard(
+      enabled: _fromMainMenu,
+      child: Scaffold(
       appBar: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Daily Site Monitoring Datasheet', style: TextStyle(fontSize: 16)),
@@ -107,6 +123,7 @@ class _DailyDatasheetScreenState extends State<DailyDatasheetScreen> {
               }
             },
           )),
+    ),
     );
   }
 
