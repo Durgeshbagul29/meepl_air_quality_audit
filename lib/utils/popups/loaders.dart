@@ -1,11 +1,11 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
+import 'package:meepl_air_quality_audit/utils/popups/widgets/slide_toast_widget.dart';
+import 'package:meepl_air_quality_audit/utils/popups/widgets/toast_content_widget.dart';
 
 class AppLoaders {
   AppLoaders._();
@@ -14,7 +14,9 @@ class AppLoaders {
 
   static void hideSnackBar() {
     if (_currentEntry != null) {
-      _currentEntry?.remove();
+      if (_currentEntry!.mounted) {
+        _currentEntry!.remove();
+      }
       _currentEntry = null;
     }
 
@@ -49,37 +51,19 @@ class AppLoaders {
             borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
           ),
           duration: duration,
-          content: Row(
-            children: [
-              icon,
-              const SizedBox(width: AppSizes.sm),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        color: AppColors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: AppSizes.fontSizeSm,
-                      ),
-                    ),
-                    if (message.isNotEmpty) ...[
-                      const SizedBox(height: AppSizes.xs),
-                      Text(
-                        message,
-                        style: const TextStyle(
-                          color: AppColors.white,
-                          fontSize: AppSizes.fontSizeXs,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
+          content: ToastContentWidget(
+            icon: icon,
+            title: title,
+            message: message,
+            titleStyle: const TextStyle(
+              color: AppColors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: AppSizes.fontSizeSm,
+            ),
+            messageStyle: const TextStyle(
+              color: AppColors.white,
+              fontSize: AppSizes.fontSizeXs,
+            ),
           ),
         ),
       );
@@ -88,7 +72,7 @@ class AppLoaders {
 
     late OverlayEntry entry;
     entry = OverlayEntry(
-      builder: (context) => _SlideToastWidget(
+      builder: (context) => SlideToastWidget(
         icon: icon,
         title: title,
         message: message,
@@ -96,7 +80,9 @@ class AppLoaders {
         duration: duration,
         onDismissed: () {
           if (_currentEntry == entry) {
-            _currentEntry?.remove();
+            if (_currentEntry!.mounted) {
+              _currentEntry!.remove();
+            }
             _currentEntry = null;
           }
         },
@@ -153,184 +139,6 @@ class AppLoaders {
       title: title,
       message: message,
       backgroundColor: AppColors.error,
-    );
-  }
-}
-
-class _SlideToastWidget extends StatefulWidget {
-  const _SlideToastWidget({
-    required this.icon,
-    required this.title,
-    required this.message,
-    required this.backgroundColor,
-    required this.duration,
-    required this.onDismissed,
-  });
-
-  final Widget icon;
-  final String title;
-  final String message;
-  final Color backgroundColor;
-  final Duration duration;
-  final VoidCallback onDismissed;
-
-  @override
-  State<_SlideToastWidget> createState() => _SlideToastWidgetState();
-}
-
-class _SlideToastWidgetState extends State<_SlideToastWidget>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<Offset> _slideAnimation;
-  late Animation<double> _scaleAnimation;
-  late Animation<double> _fadeAnimation;
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 450),
-      reverseDuration: const Duration(milliseconds: 350),
-    );
-
-    const smoothCurve = Cubic(0.16, 1.0, 0.3, 1.0);
-    const reverseCurve = Cubic(0.4, 0.0, 1.0, 1.0);
-
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0.0, 1.2),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: smoothCurve,
-        reverseCurve: reverseCurve,
-      ),
-    );
-
-    _scaleAnimation = Tween<double>(begin: 0.92, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: smoothCurve,
-        reverseCurve: reverseCurve,
-      ),
-    );
-
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.7, curve: Curves.easeOut),
-        reverseCurve: const Interval(0.3, 1.0, curve: Curves.easeIn),
-      ),
-    );
-
-    _controller.forward();
-    _timer = Timer(widget.duration, _dismiss);
-  }
-
-  void _dismiss() {
-    if (!mounted) return;
-    _timer?.cancel();
-    _controller.reverse().then((_) {
-      if (mounted) widget.onDismissed();
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
-
-    return AnimatedPositioned(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOutCubic,
-      bottom: bottomInset > 0
-          ? bottomInset + AppSizes.md
-          : bottomPadding + AppSizes.defaultSpace,
-      left: AppSizes.md,
-      right: AppSizes.md,
-      child: SlideTransition(
-        position: _slideAnimation,
-        child: ScaleTransition(
-          scale: _scaleAnimation,
-          child: FadeTransition(
-            opacity: _fadeAnimation,
-            child: GestureDetector(
-              onVerticalDragEnd: (details) {
-                if (details.primaryVelocity != null &&
-                    details.primaryVelocity! > 100) {
-                  _dismiss();
-                }
-              },
-              onTap: _dismiss,
-              child: Material(
-                color: Colors.transparent,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSizes.md,
-                    vertical: AppSizes.buttonRadius,
-                  ),
-                  decoration: BoxDecoration(
-                    color: widget.backgroundColor,
-                    borderRadius:
-                        BorderRadius.circular(AppSizes.borderRadiusXl),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.tint(AppColors.black, 0.22),
-                        blurRadius: AppSizes.md,
-                        spreadRadius: 1,
-                        offset: const Offset(0, AppSizes.cardElevation * 2),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      if (widget.icon is! SizedBox) ...[
-                        widget.icon,
-                        const SizedBox(width: AppSizes.buttonRadius),
-                      ],
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              widget.title,
-                              style: const TextStyle(
-                                color: AppColors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: AppSizes.fontSizeSm,
-                              ),
-                            ),
-                            if (widget.message.isNotEmpty) ...[
-                              const SizedBox(height: AppSizes.xs),
-                              Text(
-                                widget.message,
-                                style: const TextStyle(
-                                  color: AppColors.white,
-                                  fontSize: AppSizes.fontSizeXs,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
