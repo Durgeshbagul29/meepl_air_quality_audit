@@ -25,4 +25,22 @@ class ComplianceModel {
     if (answerYes == null) return false;
     return isTamperCheck ? answerYes == true : answerYes == false;
   }
+
+  Map<String, dynamic> toJson() => {
+        'code': code,
+        'text': text,
+        'clause': clause,
+        'answerYes': answerYes,
+        'photoNo': photoNo,
+        'remark': remark,
+      };
+
+  factory ComplianceModel.fromJson(Map<String, dynamic> json) => ComplianceModel(
+        code: (json['code'] ?? '') as String,
+        text: (json['text'] ?? '') as String,
+        clause: (json['clause'] ?? '') as String,
+        answerYes: json['answerYes'] as bool?,
+        photoNo: (json['photoNo'] ?? '') as String,
+        remark: (json['remark'] ?? '') as String,
+      );
 }

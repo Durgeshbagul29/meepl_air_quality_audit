@@ -4,8 +4,9 @@ import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/routes/route_names.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
-import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
+import 'package:meepl_air_quality_audit/controllers/audit_sync_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
+import 'package:meepl_air_quality_audit/common/widgets/states/status_badge.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/common/widgets/dialogs/confirmation_dialog.dart';
 import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_button.dart';
@@ -147,12 +148,11 @@ class _DailyDatasheetScreenState extends State<DailyDatasheetScreen> {
       case 'discard':
         if (await ConfirmationDialog.show(
           title: 'Discard draft?',
-          message: 'This audit will be removed from the in-memory list.',
+          message: 'This draft and its local section data will be permanently deleted.',
           confirmLabel: 'Discard',
           destructive: true,
         )) {
-          c.discard();
-          Get.find<AuditController>().reload();
+          await c.discard();
           Get.back();
         }
         break;
@@ -179,6 +179,30 @@ class _ProgressHeader extends StatelessWidget {
             child: Text('${info.label} of ${AppConstants.sections.last.letter}  •  ${c.completedCount}/${c.sectionCount} sections complete',
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
           ),
+          Obx(() {
+            final saving = c.isSaving.value;
+            final online = Get.isRegistered<AuditSyncController>()
+                ? Get.find<AuditSyncController>().isOnline.value
+                : true;
+            if (saving) {
+              return Text(
+                'Saving...',
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: palette.primary),
+              );
+            }
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!online)
+                  const Padding(
+                    padding: EdgeInsets.only(right: 6),
+                    child: Icon(Iconsax.wifi_square, size: 13, color: AppColors.warning),
+                  ),
+                SyncStatusBadge(c.syncStatus.value, compact: true),
+              ],
+            );
+          }),
+          const SizedBox(width: 8),
           Text('${c.percent}%', style: TextStyle(fontWeight: FontWeight.w700, color: palette.primary)),
         ]),
         const SizedBox(height: 6),

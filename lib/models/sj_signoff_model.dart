@@ -26,6 +26,11 @@ class SignoffModel {
         'isSigned': isSigned,
       };
 
+  Map<String, dynamic> toJson() => toMap();
+
+  factory SignoffModel.fromJson(Map<String, dynamic> json) =>
+      SignoffModel.fromMap(json);
+
   factory SignoffModel.fromMap(Map<String, dynamic> m) => SignoffModel(
         role: (m['role'] ?? '') as String,
         name: (m['name'] ?? '') as String,

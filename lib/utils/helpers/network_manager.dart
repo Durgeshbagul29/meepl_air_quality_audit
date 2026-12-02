@@ -4,13 +4,12 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
-import 'package:meepl_air_quality_audit/routes/route_names.dart';
-import 'package:meepl_air_quality_audit/common/widgets/screens/no_internet_screen.dart';
-import 'package:meepl_air_quality_audit/utils/constants/app_text.dart';
-import 'package:meepl_air_quality_audit/utils/popups/loaders.dart';
+import 'package:meepl_air_quality_audit/controllers/audit_sync_controller.dart';
 
-/// Manages real-time network connectivity app-wide and presents [NoInternetScreen]
-/// when connectivity drops, automatically restoring the previous screen when online.
+/// Manages real-time network connectivity app-wide in offline-first mode.
+///
+/// Tracks [isOnline] reactively without blocking offline form entry, and
+/// notifies [AuditSyncController] whenever connectivity returns.
 class NetworkManager extends GetxController {
   static NetworkManager get instance => Get.isRegistered<NetworkManager>()
       ? Get.find<NetworkManager>()
@@ -19,7 +18,7 @@ class NetworkManager extends GetxController {
   final Connectivity _connectivity = Connectivity();
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   final Rx<ConnectivityResult> _connectionStatus = ConnectivityResult.none.obs;
-  bool _isNoInternetVisible = false;
+  final RxBool isOnline = true.obs;
 
   ConnectivityResult get connectionStatus => _connectionStatus.value;
 
@@ -49,10 +48,7 @@ class NetworkManager extends GetxController {
     try {
       final results = await _connectivity.checkConnectivity();
       final result = _pickActiveResult(results);
-      _connectionStatus.value = result;
-      if (result == ConnectivityResult.none) {
-        await _updateConnectionStatus(result);
-      }
+      _updateConnectionStatus(result);
     } catch (_) {
       // Ignore platform channel errors in isolated test environments.
     }
@@ -65,56 +61,14 @@ class NetworkManager extends GetxController {
     );
   }
 
-  Future<void> _updateConnectionStatus(ConnectivityResult result) async {
+  void _updateConnectionStatus(ConnectivityResult result) {
+    final wasOnline = isOnline.value;
+    final nowOnline = result != ConnectivityResult.none;
     _connectionStatus.value = result;
+    isOnline.value = nowOnline;
 
-    if (result == ConnectivityResult.none) {
-      Future.delayed(const Duration(milliseconds: 300), () async {
-        final navigatorState = Get.key.currentState;
-        if (navigatorState == null || !navigatorState.mounted) return;
-
-        final connected = await isConnected();
-        if (connected) return;
-
-        if (Get.currentRoute != RouteNames.noInternet &&
-            !_isNoInternetVisible) {
-          _isNoInternetVisible = true;
-          try {
-            await Get.to(
-              () => NoInternetScreen(
-                onRetry: () async {
-                  final reconnected = await isConnected();
-                  if (reconnected) {
-                    if (Get.currentRoute == RouteNames.noInternet) {
-                      Get.back();
-                    }
-                    AppLoaders.successSnackBar(
-                      title: 'Back Online',
-                      message: AppText.backOnline,
-                    );
-                  } else {
-                    AppLoaders.warningSnackBar(
-                      title: 'Still Offline',
-                      message: AppText.stillOffline,
-                    );
-                  }
-                },
-              ),
-              routeName: RouteNames.noInternet,
-            );
-          } finally {
-            _isNoInternetVisible = false;
-          }
-        }
-      });
-    } else {
-      if (Get.currentRoute == RouteNames.noInternet) {
-        Get.back();
-        AppLoaders.successSnackBar(
-          title: 'Back Online',
-          message: AppText.backOnline,
-        );
-      }
+    if (!wasOnline && nowOnline && Get.isRegistered<AuditSyncController>()) {
+      Get.find<AuditSyncController>().syncPending();
     }
   }
 
@@ -122,7 +76,9 @@ class NetworkManager extends GetxController {
   Future<bool> isConnected() async {
     try {
       final results = await _connectivity.checkConnectivity();
-      return results.any((result) => result != ConnectivityResult.none);
+      final online = results.any((result) => result != ConnectivityResult.none);
+      isOnline.value = online;
+      return online;
     } on PlatformException catch (_) {
       return false;
     } catch (_) {

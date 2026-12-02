@@ -31,9 +31,16 @@ class RecentAuditCard extends StatelessWidget {
           if (trailing != null) trailing!,
         ]),
         const SizedBox(height: 4),
-        Text(s.projectName.isEmpty ? 'Project name pending' : s.projectName, style: AppTextStyles.body, overflow: TextOverflow.ellipsis),
+        Row(children: [
+          Expanded(
+            child: Text(s.projectName.isEmpty ? 'Project name pending' : s.projectName, style: AppTextStyles.body, overflow: TextOverflow.ellipsis),
+          ),
+          const SizedBox(width: 8),
+          SyncStatusBadge(audit.syncStatus, compact: true),
+        ]),
         const SizedBox(height: 8),
         Wrap(spacing: 14, runSpacing: 4, children: [
+          _meta(Iconsax.document_code, audit.id),
           _meta(Iconsax.calendar_1, DateTimeUtils.formatDate(s.monitoringDate)),
           _meta(Iconsax.location, s.ward.isEmpty ? 'Ward —' : 'Ward ${s.ward}'),
           _meta(Iconsax.wind_2, s.auditType.isEmpty ? 'Type —' : s.auditType),

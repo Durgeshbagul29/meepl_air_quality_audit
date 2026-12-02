@@ -5,8 +5,10 @@ import 'package:iconsax/iconsax.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
+import 'package:meepl_air_quality_audit/controllers/audit_sync_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/dashboard_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/navigation_controller.dart';
+import 'package:meepl_air_quality_audit/routes/route_names.dart';
 import 'package:meepl_air_quality_audit/common/widgets/system_ui/app_system_ui_overlay.dart';
 import 'package:meepl_air_quality_audit/common/widgets/states/empty_state_widget.dart';
 import 'package:meepl_air_quality_audit/views/dashboard/widgets/dashboard_header.dart';
@@ -47,7 +49,7 @@ class DashboardScreen extends StatelessWidget {
                   return Wrap(spacing: gap, runSpacing: gap, children: [
                     box(StatisticsCard(label: 'Total Audits', value: st.total, icon: Iconsax.clipboard_text, color: palette.primary)),
                     box(StatisticsCard(label: 'Completed Audits', value: st.completed, icon: Iconsax.clipboard_tick, color: AppColors.success)),
-                    box(StatisticsCard(label: 'Draft Audits', value: st.draft, icon: Iconsax.note_2, color: AppColors.textSecondary)),
+                    box(StatisticsCard(label: 'Draft Audits', value: st.draft, icon: Iconsax.note_2, color: AppColors.textSecondary, onTap: () => Get.toNamed(RouteNames.draftAudits))),
                     box(StatisticsCard(label: 'Pending Audits', value: st.pending, icon: Iconsax.clock, color: AppColors.warning)),
                   ]);
                 }),
@@ -84,8 +86,22 @@ class DashboardScreen extends StatelessWidget {
                       child: RecentAuditCard(audit: a, progress: audits.progressOf(a), onTap: () => audits.openDetails(a)),
                     ),
                 const SizedBox(height: 8),
-                const Text('All records shown are sample data held in memory for this session.',
-                    style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                Obx(() {
+                  final sync = Get.isRegistered<AuditSyncController>()
+                      ? Get.find<AuditSyncController>()
+                      : null;
+                  final statusText = sync == null
+                      ? 'Offline-first local storage active.'
+                      : (sync.isOnline.value
+                          ? (sync.isSyncing.value
+                              ? 'Online • Syncing pending changes...'
+                              : 'Online • ${sync.pendingCount.value} pending sync item(s)')
+                          : 'Offline • Changes saved locally in SQLite');
+                  return Text(
+                    statusText,
+                    style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                  );
+                }),
               ]),
             ),
           ),

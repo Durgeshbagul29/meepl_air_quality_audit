@@ -1,18 +1,22 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 
-import 'package:meepl_air_quality_audit/routes/route_names.dart';
-import 'package:meepl_air_quality_audit/models/audit_model.dart';
-import 'package:meepl_air_quality_audit/data/services/mock_data_service.dart';
-import 'package:meepl_air_quality_audit/data/services/validation_service.dart';
-import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
-import 'package:meepl_air_quality_audit/utils/helpers/app_helpers.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/navigation_controller.dart';
+import 'package:meepl_air_quality_audit/data/repositories/audit_repository.dart';
+import 'package:meepl_air_quality_audit/data/services/validation_service.dart';
+import 'package:meepl_air_quality_audit/models/audit_model.dart';
+import 'package:meepl_air_quality_audit/routes/route_names.dart';
+import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
+import 'package:meepl_air_quality_audit/utils/helpers/app_helpers.dart';
+import 'package:meepl_air_quality_audit/utils/helpers/network_manager.dart';
 
-/// Audit list state: in-memory records, search, filters and CRUD actions.
+/// Audit list state: SQLite-backed records, search, filters, draft CRUD, and submission.
 class AuditController extends GetxController {
-  final MockDataService _service = Get.find<MockDataService>();
+  final AuditRepository _repo = Get.find<AuditRepository>();
   final ValidationService _validation = Get.find<ValidationService>();
+  final NetworkManager _network = Get.find<NetworkManager>();
 
   final audits = <AuditModel>[].obs;
   final query = ''.obs;
@@ -21,6 +25,8 @@ class AuditController extends GetxController {
   final filterType = ''.obs;
   final filterDate = Rxn<DateTime>();
   final version = 0.obs; // bump to refresh dependants
+  final isLoading = false.obs;
+  final isSubmitting = false.obs;
 
   @override
   void onInit() {
@@ -28,26 +34,51 @@ class AuditController extends GetxController {
     reload();
   }
 
-  void reload() {
-    audits.assignAll(_service.loadAll());
-    version.value++;
+  Future<void> reload() async {
+    isLoading.value = true;
+    try {
+      final loaded = await _repo.loadAllAudits();
+      audits.assignAll(loaded);
+      version.value++;
+    } catch (_) {
+      // Keep existing list if DB is not ready during isolated teardown.
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   int progressOf(AuditModel a) => _validation.percent(a);
+
+  List<AuditModel> get drafts =>
+      audits.where((a) => a.status != AppConstants.stSubmitted).toList()
+        ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
 
   List<AuditModel> get filtered {
     final q = query.value.trim().toLowerCase();
     final list = audits.where((a) {
       if (q.isNotEmpty &&
-          !(a.site.siteId.toLowerCase().contains(q) || a.site.projectName.toLowerCase().contains(q))) {
+          !(a.id.toLowerCase().contains(q) ||
+              a.site.siteId.toLowerCase().contains(q) ||
+              a.site.projectName.toLowerCase().contains(q))) {
         return false;
       }
-      if (filterStatus.value.isNotEmpty && a.status != filterStatus.value) return false;
-      if (filterWard.value.isNotEmpty && a.site.ward != filterWard.value) return false;
-      if (filterType.value.isNotEmpty && a.site.auditType != filterType.value) return false;
+      if (filterStatus.value.isNotEmpty && a.status != filterStatus.value) {
+        return false;
+      }
+      if (filterWard.value.isNotEmpty && a.site.ward != filterWard.value) {
+        return false;
+      }
+      if (filterType.value.isNotEmpty &&
+          a.site.auditType != filterType.value) {
+        return false;
+      }
       final d = filterDate.value;
       final md = a.site.monitoringDate;
-      if (d != null && (md == null || md.year != d.year || md.month != d.month || md.day != d.day)) {
+      if (d != null &&
+          (md == null ||
+              md.year != d.year ||
+              md.month != d.month ||
+              md.day != d.day)) {
         return false;
       }
       return true;
@@ -69,17 +100,26 @@ class AuditController extends GetxController {
     filterDate.value = null;
   }
 
-  AuditModel? byId(String id) => _service.byId(id);
-
-  void save(AuditModel a) {
-    a.updatedAt = DateTime.now();
-    _service.upsert(a);
-    reload();
+  AuditModel? byId(String id) {
+    for (final a in audits) {
+      if (a.id == id) return a;
+    }
+    return null;
   }
 
+  Future<void> save(AuditModel a) async {
+    await _repo.saveAllSections(a);
+    await reload();
+  }
+
+  /// Creates a new local-first draft audit in SQLite and opens the form.
   void createNewAudit({bool fromMainMenu = false}) {
+    final draft = _repo.buildNewDraft();
+    audits.insert(0, draft);
+    version.value++;
     final ds = Get.find<DailyDatasheetController>();
-    ds.startNew(AuditModel(id: _service.nextId()));
+    ds.startNew(draft);
+    unawaited(_repo.persistNewDraft(draft).then((_) => reload()));
     Get.toNamed(
       RouteNames.datasheet,
       arguments: fromMainMenu
@@ -88,8 +128,10 @@ class AuditController extends GetxController {
     );
   }
 
-  void openForEdit(AuditModel a) {
-    Get.find<DailyDatasheetController>().open(a);
+  /// Restores the latest audit from SQLite and opens it for editing.
+  Future<void> openForEdit(AuditModel a) async {
+    final restored = await _repo.loadAuditById(a.id) ?? a;
+    Get.find<DailyDatasheetController>().open(restored);
     Get.toNamed(RouteNames.datasheet);
   }
 
@@ -102,14 +144,13 @@ class AuditController extends GetxController {
   }
 
   /// Opens the most recently updated draft / in-progress audit.
-  void continueLatestDraft() {
-    final drafts = audits.where((a) => a.isDraftLike).toList()
-      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
-    if (drafts.isEmpty) {
+  Future<void> continueLatestDraft() async {
+    final list = drafts;
+    if (list.isEmpty) {
       AppHelpers.info('There are no drafts to continue.');
       return;
     }
-    openForEdit(drafts.first);
+    await openForEdit(list.first);
   }
 
   void showCompleted() {
@@ -118,22 +159,36 @@ class AuditController extends GetxController {
     Get.find<NavigationController>().goToAudits();
   }
 
-  void deleteDraft(AuditModel a) {
-    _service.delete(a.id);
-    reload();
+  Future<void> deleteDraft(AuditModel a) async {
+    await _repo.deleteDraft(a);
+    await reload();
     AppHelpers.success('Draft deleted.');
   }
 
-  /// Mock submission – no network call.
-  bool mockSubmit(AuditModel a) {
-    final done = _validation.completedSections(a);
-    if (done < AppConstants.sections.length) {
-      AppHelpers.warning('Complete all sections before submitting ($done of ${AppConstants.sections.length} done).');
+  /// Final submission workflow: validates, syncs pending sections & PNG signatures,
+  /// and submits to backend only when online and confirmed.
+  Future<bool> submitAudit(AuditModel a) async {
+    if (isSubmitting.value) return false;
+    isSubmitting.value = true;
+    try {
+      final result = await _repo.submitAudit(
+        a,
+        isOnline: _network.isOnline.value,
+      );
+      await reload();
+
+      if (result.success) {
+        AppHelpers.success(result.message);
+        return true;
+      }
+      if (result.isOffline) {
+        AppHelpers.warning(result.message);
+      } else {
+        AppHelpers.error(result.message);
+      }
       return false;
+    } finally {
+      isSubmitting.value = false;
     }
-    a.status = AppConstants.stSubmitted;
-    save(a);
-    AppHelpers.success('Marked as Submitted (mock only – nothing was sent).');
-    return true;
   }
 }

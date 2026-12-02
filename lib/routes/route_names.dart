@@ -8,5 +8,6 @@ class RouteNames {
   static const review = '/audit-review';
   static const reportPreview = '/report-preview';
   static const settings = '/settings';
+  static const draftAudits = '/draft-audits';
   static const noInternet = '/no-internet';
 }

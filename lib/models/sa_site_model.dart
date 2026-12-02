@@ -76,4 +76,76 @@ class SiteModel {
   /// (the source defines the recheck as an 8-h recheck).
   bool get is8h => auditType == AppConstants.type8h || isRecheck;
   int get hourCount => is4h ? 4 : 8;
+
+  Map<String, dynamic> toJson() => {
+        'monitoringDate': monitoringDate?.toIso8601String(),
+        'reportNoSuffix': reportNoSuffix,
+        'siteId': siteId,
+        'ward': ward,
+        'developer': developer,
+        'projectName': projectName,
+        'address': address,
+        'contactName': contactName,
+        'contactMobile': contactMobile,
+        'costCategory': costCategory,
+        'monitorVendor': monitorVendor,
+        'makeModel': makeModel,
+        'deviceId': deviceId,
+        'installationDate': installationDate?.toIso8601String(),
+        'regLat': regLat,
+        'regLng': regLng,
+        'obsLat': obsLat,
+        'obsLng': obsLng,
+        'weather': weather,
+        'siteStatus': siteStatus,
+        'sensorStatus': sensorStatus,
+        'bamStatus': bamStatus,
+        'auditType': auditType,
+        'windowFrom': windowFrom,
+        'windowTo': windowTo,
+        'vanNumber': vanNumber,
+        'auditEngineer': auditEngineer,
+        'fieldAssistant': fieldAssistant,
+        'driver': driver,
+        'inletDistance': inletDistance,
+        'inletHeight': inletHeight,
+      };
+
+  factory SiteModel.fromJson(Map<String, dynamic> json) => SiteModel(
+        monitoringDate: json['monitoringDate'] == null
+            ? null
+            : DateTime.tryParse(json['monitoringDate'] as String),
+        reportNoSuffix: (json['reportNoSuffix'] ?? '') as String,
+        siteId: (json['siteId'] ?? '') as String,
+        ward: (json['ward'] ?? '') as String,
+        developer: (json['developer'] ?? '') as String,
+        projectName: (json['projectName'] ?? '') as String,
+        address: (json['address'] ?? '') as String,
+        contactName: (json['contactName'] ?? '') as String,
+        contactMobile: (json['contactMobile'] ?? '') as String,
+        costCategory: (json['costCategory'] ?? '') as String,
+        monitorVendor: (json['monitorVendor'] ?? '') as String,
+        makeModel: (json['makeModel'] ?? '') as String,
+        deviceId: (json['deviceId'] ?? '') as String,
+        installationDate: json['installationDate'] == null
+            ? null
+            : DateTime.tryParse(json['installationDate'] as String),
+        regLat: (json['regLat'] ?? '') as String,
+        regLng: (json['regLng'] ?? '') as String,
+        obsLat: (json['obsLat'] ?? '') as String,
+        obsLng: (json['obsLng'] ?? '') as String,
+        weather: (json['weather'] ?? '') as String,
+        siteStatus: (json['siteStatus'] ?? '') as String,
+        sensorStatus: (json['sensorStatus'] ?? '') as String,
+        bamStatus: (json['bamStatus'] ?? '') as String,
+        auditType: (json['auditType'] ?? '') as String,
+        windowFrom: (json['windowFrom'] ?? '') as String,
+        windowTo: (json['windowTo'] ?? '') as String,
+        vanNumber: (json['vanNumber'] ?? '') as String,
+        auditEngineer: (json['auditEngineer'] ?? '') as String,
+        fieldAssistant: (json['fieldAssistant'] ?? '') as String,
+        driver: (json['driver'] ?? '') as String,
+        inletDistance: (json['inletDistance'] ?? '') as String,
+        inletHeight: (json['inletHeight'] ?? '') as String,
+      );
 }

@@ -52,6 +52,8 @@ class AuditDetailsScreen extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Text(s.projectName.isEmpty ? 'Untitled audit' : s.projectName, style: AppTextStyles.h2)),
+                SyncStatusBadge(a.syncStatus, compact: true),
+                const SizedBox(width: 6),
                 StatusBadge(a.status),
               ]),
               const SizedBox(height: 6),
@@ -124,7 +126,12 @@ class AuditDetailsScreen extends StatelessWidget {
           Wrap(spacing: 10, runSpacing: 10, children: [
             CommonButton(label: a.isDraftLike ? 'Continue Draft' : 'Edit Audit', icon: Iconsax.edit_2, onPressed: () => ctrl.openForEdit(a)),
             CommonButton(label: 'Preview Report', icon: Iconsax.document_text, secondary: true, onPressed: () => ctrl.openReport(a)),
-            CommonButton(label: 'Mock Submit', icon: Iconsax.send_2, secondary: true, onPressed: () => _submit(ctrl, a)),
+            Obx(() => CommonButton(
+                  label: ctrl.isSubmitting.value ? 'Submitting...' : 'Final Submit',
+                  icon: Iconsax.send_2,
+                  secondary: true,
+                  onPressed: ctrl.isSubmitting.value ? null : () => _submit(ctrl, a),
+                )),
           ]),
           const SizedBox(height: 24),
         ]),
@@ -133,12 +140,12 @@ class AuditDetailsScreen extends StatelessWidget {
     });
   }
 
-  void _submit(AuditController ctrl, AuditModel a) {
+  Future<void> _submit(AuditController ctrl, AuditModel a) async {
     if (a.status == AppConstants.stSubmitted) {
-      Get.snackbar('Already submitted', 'This audit is already marked Submitted (mock).');
+      Get.snackbar('Already submitted', 'This audit has already been submitted.');
       return;
     }
-    ctrl.mockSubmit(a);
+    await ctrl.submitAudit(a);
   }
 
   static String _d(String s) => s.trim().isEmpty ? '—' : s;

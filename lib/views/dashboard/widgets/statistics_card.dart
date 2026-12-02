@@ -4,15 +4,17 @@ import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
 
 class StatisticsCard extends StatelessWidget {
-  const StatisticsCard({super.key, required this.label, required this.value, required this.icon, required this.color});
+  const StatisticsCard({super.key, required this.label, required this.value, required this.icon, required this.color, this.onTap});
   final String label;
   final int value;
   final IconData icon;
   final Color color;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return CommonCard(
+      onTap: onTap,
       padding: const EdgeInsets.all(14),
       child: Row(children: [
         Container(

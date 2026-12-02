@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
-import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
+import 'package:meepl_air_quality_audit/utils/constants/audit_status.dart';
+import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 
 class StatusBadge extends StatelessWidget {
   const StatusBadge(this.status, {super.key, this.color});
@@ -13,9 +15,12 @@ class StatusBadge extends StatelessWidget {
       case AppConstants.stCompleted:
         return AppColors.success;
       case AppConstants.stSubmitted:
+      case 'Approved':
         return AppColors.darkGreen;
       case AppConstants.stInProgress:
         return AppColors.warning;
+      case 'Rejected':
+        return AppColors.error;
       case AppConstants.stDraft:
         return AppColors.textSecondary;
       case 'Signed':
@@ -37,7 +42,69 @@ class StatusBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.tint(c, 0.35)),
       ),
-      child: Text(status, style: TextStyle(color: c, fontSize: 12, fontWeight: FontWeight.w600)),
+      child: Text(
+        status,
+        style: TextStyle(color: c, fontSize: 12, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}
+
+/// Displays backend synchronization status (`Saved Locally`, `Syncing`, `Synced`, `Sync Failed`).
+class SyncStatusBadge extends StatelessWidget {
+  const SyncStatusBadge(this.syncStatusKey, {super.key, this.compact = false});
+  final String syncStatusKey;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final parsed = SyncStatus.fromString(syncStatusKey);
+    final Color color;
+    final IconData icon;
+    switch (parsed) {
+      case SyncStatus.synced:
+        color = AppColors.success;
+        icon = Iconsax.cloud_add;
+        break;
+      case SyncStatus.syncing:
+        color = AppColors.of(context).primary;
+        icon = Iconsax.refresh;
+        break;
+      case SyncStatus.failed:
+        color = AppColors.error;
+        icon = Iconsax.warning_2;
+        break;
+      case SyncStatus.pending:
+        color = AppColors.warning;
+        icon = Iconsax.document_upload;
+        break;
+    }
+
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 7 : 9,
+        vertical: compact ? 2 : 3,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.tint(color, 0.10),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.tint(color, 0.30)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: compact ? 11 : 13, color: color),
+          const SizedBox(width: 4),
+          Text(
+            parsed.displayLabel,
+            style: TextStyle(
+              color: color,
+              fontSize: compact ? 10.5 : 11.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

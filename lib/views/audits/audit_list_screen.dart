@@ -5,7 +5,9 @@ import 'package:iconsax/iconsax.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
+import 'package:meepl_air_quality_audit/controllers/audit_sync_controller.dart';
 import 'package:meepl_air_quality_audit/models/audit_model.dart';
+import 'package:meepl_air_quality_audit/routes/route_names.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
 import 'package:meepl_air_quality_audit/common/widgets/appbar/common_app_bar.dart';
@@ -22,11 +24,31 @@ class AuditListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ctrl = Get.find<AuditController>();
+    final sync = Get.isRegistered<AuditSyncController>()
+        ? Get.find<AuditSyncController>()
+        : null;
     final palette = AppColors.of(context);
     return Scaffold(
       appBar: CommonAppBar(
         title: 'Audits',
         actions: [
+          IconButton(
+            tooltip: 'Draft Audits',
+            onPressed: () => Get.toNamed(RouteNames.draftAudits),
+            icon: const Icon(Iconsax.note_2),
+          ),
+          if (sync != null)
+            Obx(() => IconButton(
+                  tooltip: sync.isSyncing.value ? 'Syncing...' : 'Sync Pending',
+                  onPressed: sync.isSyncing.value || !sync.isOnline.value
+                      ? null
+                      : sync.syncPending,
+                  icon: Icon(
+                    sync.isOnline.value
+                        ? Iconsax.refresh
+                        : Iconsax.wifi_square,
+                  ),
+                )),
           Obx(() => IconButton(
                 tooltip: 'Filters',
                 onPressed: () => _showFilters(context, ctrl),
@@ -120,7 +142,7 @@ class AuditListScreen extends StatelessWidget {
         if (v == 'delete') {
           final ok = await ConfirmationDialog.show(
             title: 'Delete draft?',
-            message: 'This draft will be removed from the in-memory list.',
+            message: 'This draft will be permanently deleted from local storage.',
             confirmLabel: 'Delete',
             destructive: true,
           );
@@ -130,7 +152,8 @@ class AuditListScreen extends StatelessWidget {
       itemBuilder: (_) => [
         const PopupMenuItem(value: 'view', child: Text('View Details')),
         PopupMenuItem(value: 'edit', child: Text(editLabel)),
-        if (a.status == AppConstants.stDraft) const PopupMenuItem(value: 'delete', child: Text('Delete Draft')),
+        if (a.status != AppConstants.stSubmitted)
+          const PopupMenuItem(value: 'delete', child: Text('Delete Draft')),
       ],
     );
   }

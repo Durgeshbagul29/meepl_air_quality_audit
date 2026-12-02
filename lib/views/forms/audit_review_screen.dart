@@ -54,7 +54,7 @@ class AuditReviewScreen extends StatelessWidget {
             const SizedBox(height: 12),
             for (var i = 0; i < c.sectionCount; i++) _row(c, i),
             const SizedBox(height: 8),
-            Text('This phase uses in-memory sample storage and mock submission only; no data is sent anywhere.',
+            Text('All sections are saved locally in SQLite. Final submission requires internet connectivity and uploads all signatures.',
                 style: AppTextStyles.caption),
           ]),
           ),
@@ -76,36 +76,39 @@ class AuditReviewScreen extends StatelessWidget {
                     label: 'Preview',
                     icon: Iconsax.document_text,
                     secondary: true,
-                    onPressed: () {
-                      c.saveDraft(silent: true);
+                    onPressed: () async {
+                      await c.saveDraft(silent: true);
                       audits.openReport(c.audit);
                     },
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: CommonButton(
-                    label: 'Mock Submit',
-                    icon: Iconsax.send_2,
-                    onPressed: () async {
-                      if (!allDone) {
-                        AppHelpers.warning('Complete all sections before submitting.');
-                        return;
-                      }
-                      final ok = await ConfirmationDialog.show(
-                        title: 'Mock submit?',
-                        message: 'The audit will be marked Submitted in this demo. Nothing is sent to any server.',
-                        confirmLabel: 'Submit',
-                      );
-                      if (!ok) return;
-                      c.saveDraft(silent: true);
-                      if (audits.mockSubmit(c.audit)) {
-                        c.dirty = false;
-                        NavigationController.instance.resetIndex();
-                        Get.offAllNamed(RouteNames.navigationMenu);
-                      }
-                    },
-                  ),
+                  child: Obx(() => CommonButton(
+                        label: audits.isSubmitting.value ? 'Submitting...' : 'Final Submit',
+                        icon: Iconsax.send_2,
+                        onPressed: audits.isSubmitting.value
+                            ? null
+                            : () async {
+                                if (!allDone) {
+                                  AppHelpers.warning('Complete all sections before submitting.');
+                                  return;
+                                }
+                                final ok = await ConfirmationDialog.show(
+                                  title: 'Submit audit?',
+                                  message:
+                                      'This will synchronize all sections and signature PNGs with the server and mark the audit Submitted.',
+                                  confirmLabel: 'Submit',
+                                );
+                                if (!ok) return;
+                                await c.saveDraft(silent: true);
+                                if (await audits.submitAudit(c.audit)) {
+                                  c.dirty = false;
+                                  NavigationController.instance.resetIndex();
+                                  Get.offAllNamed(RouteNames.navigationMenu);
+                                }
+                              },
+                      )),
                 ),
               ]),
             ),

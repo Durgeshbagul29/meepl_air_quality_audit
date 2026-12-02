@@ -1,20 +1,26 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:meepl_air_quality_audit/models/sh_observation_model.dart';
 
-import 'package:meepl_air_quality_audit/models/audit_model.dart';
+import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
+import 'package:meepl_air_quality_audit/controllers/audit_sync_controller.dart';
+import 'package:meepl_air_quality_audit/data/repositories/audit_repository.dart';
 import 'package:meepl_air_quality_audit/data/services/local_file_service.dart';
 import 'package:meepl_air_quality_audit/data/services/validation_service.dart';
+import 'package:meepl_air_quality_audit/models/audit_model.dart';
+import 'package:meepl_air_quality_audit/models/sh_observation_model.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
-import 'package:meepl_air_quality_audit/utils/helpers/app_helpers.dart';
+import 'package:meepl_air_quality_audit/utils/constants/audit_status.dart';
 import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
-import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
+import 'package:meepl_air_quality_audit/utils/helpers/app_helpers.dart';
 
 /// State for the ten-section Daily Datasheet form (Format D-01).
 ///
 /// GetBuilder ids: 'progress' (header chips / bars) and 'section' (section body).
 class DailyDatasheetController extends GetxController {
   final AuditController _audits = Get.find<AuditController>();
+  final AuditRepository _repo = Get.find<AuditRepository>();
   final ValidationService validation = Get.find<ValidationService>();
   final LocalFileService _files = Get.find<LocalFileService>();
 
@@ -23,46 +29,129 @@ class DailyDatasheetController extends GetxController {
   bool get hasAudit => _audit != null;
 
   final currentSection = 0.obs;
+  final isSaving = false.obs;
+  final syncStatus = SyncStatus.pending.key.obs;
+  final sectionCompletion = <String, bool>{}.obs;
+  final sectionSyncStatus = <String, String>{}.obs;
+
   final ScrollController scroll = ScrollController();
   bool dirty = false;
   int formVersion = 0;
 
+  Timer? _debounceTimer;
+  int? _pendingSectionIndex;
+
   int get sectionCount => AppConstants.sections.length;
 
   void startNew(AuditModel a) {
+    _debounceTimer?.cancel();
+    _pendingSectionIndex = null;
     _audit = a;
     dirty = false;
     currentSection.value = 0;
+    syncStatus.value = a.syncStatus;
+    _refreshReactiveSectionMaps();
     formVersion++;
     update();
   }
 
   void open(AuditModel a) {
+    _debounceTimer?.cancel();
+    _pendingSectionIndex = null;
     _audit = a;
     dirty = false;
     currentSection.value = 0;
+    syncStatus.value = a.syncStatus;
+    _refreshReactiveSectionMaps();
     formVersion++;
     update();
   }
 
-  // ---- change notifications ------------------------------------------------
+  void _refreshReactiveSectionMaps() {
+    if (!hasAudit) return;
+    final completion = <String, bool>{};
+    for (var i = 0; i < sectionCount; i++) {
+      completion[AuditSectionKeys.fromIndex(i)] = validation.isComplete(audit, i);
+    }
+    sectionCompletion.assignAll(completion);
+  }
 
-  /// Lightweight change: marks dirty and refreshes progress indicators only.
+  // ---- change notifications & auto-save ------------------------------------
+
+  /// Lightweight change: marks dirty, refreshes progress indicators, and
+  /// schedules a debounced SQLite section save without blocking the UI.
   void touch() {
     dirty = true;
+    _refreshReactiveSectionMaps();
     update(['progress']);
+    _scheduleSectionAutoSave(currentSection.value);
   }
 
-  /// Structural / computed change: refreshes progress and the section body.
+  /// Structural / computed change: refreshes progress + section body, and
+  /// persists the current section immediately to SQLite.
   void changed() {
     dirty = true;
+    _refreshReactiveSectionMaps();
     update(['progress', 'section']);
+    _flushSectionSave(currentSection.value);
   }
 
-  // ---- navigation ---------------------------------------------------------------
+  void _scheduleSectionAutoSave(int sectionIndex) {
+    if (!hasAudit) return;
+    _pendingSectionIndex = sectionIndex;
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+      final idx = _pendingSectionIndex;
+      _pendingSectionIndex = null;
+      if (idx != null) {
+        _flushSectionSave(idx);
+      }
+    });
+  }
 
+  Future<void> _flushSectionSave(int sectionIndex) async {
+    if (!hasAudit) return;
+    _debounceTimer?.cancel();
+    _pendingSectionIndex = null;
+
+    isSaving.value = true;
+    try {
+      _updateDraftLifecycleStatus();
+      await _repo.saveSection(audit, sectionIndex, enqueueSync: true);
+      syncStatus.value = audit.syncStatus;
+      dirty = false;
+      _refreshReactiveSectionMaps();
+      await _audits.reload();
+      if (Get.isRegistered<AuditSyncController>()) {
+        unawaited(Get.find<AuditSyncController>().syncAudit(audit.id));
+      }
+    } finally {
+      isSaving.value = false;
+    }
+  }
+
+  void _updateDraftLifecycleStatus() {
+    if (!hasAudit) return;
+    final a = audit;
+    if (a.status == AppConstants.stSubmitted) return;
+    if (validation.percent(a) >= 100) {
+      a.status = AppConstants.stCompleted;
+    } else if (a.saveCount > 0 || dirty) {
+      a.status = AppConstants.stInProgress;
+    } else {
+      a.status = AppConstants.stDraft;
+    }
+  }
+
+  // ---- navigation ----------------------------------------------------------
+
+  /// Saves the outgoing section locally before switching to section [i].
   void goTo(int i) {
     if (i < 0 || i >= sectionCount) return;
+    final previous = currentSection.value;
+    if (hasAudit && (dirty || _debounceTimer?.isActive == true)) {
+      unawaited(_flushSectionSave(previous));
+    }
     currentSection.value = i;
     if (scroll.hasClients) scroll.jumpTo(0);
     update(['progress', 'section']);
@@ -71,14 +160,15 @@ class DailyDatasheetController extends GetxController {
   void next() => goTo(currentSection.value + 1);
   void previous() => goTo(currentSection.value - 1);
 
-  // ---- completion ---------------------------------------------------------------
+  // ---- completion ----------------------------------------------------------
 
   bool isComplete(int i) => hasAudit && validation.isComplete(audit, i);
-  List<String> missing(int i) => hasAudit ? validation.missing(audit, i) : <String>[];
+  List<String> missing(int i) =>
+      hasAudit ? validation.missing(audit, i) : <String>[];
   int get completedCount => hasAudit ? validation.completedSections(audit) : 0;
   int get percent => hasAudit ? validation.percent(audit) : 0;
 
-  // ---- Section A -----------------------------------------------------------------
+  // ---- Section A -----------------------------------------------------------
 
   void setAuditType(String type) {
     // Values of hidden sections are preserved; only visibility changes.
@@ -86,12 +176,13 @@ class DailyDatasheetController extends GetxController {
     changed();
   }
 
-  // ---- Section D -----------------------------------------------------------------
+  // ---- Section D -----------------------------------------------------------
 
   void fillTimeSlots() {
     final from = audit.site.windowFrom;
     if (from.isEmpty) {
-      AppHelpers.warning('Set the monitoring window "From" time in Section A first.');
+      AppHelpers.warning(
+          'Set the monitoring window "From" time in Section A first.');
       return;
     }
     for (var i = 0; i < audit.site.hourCount; i++) {
@@ -101,12 +192,15 @@ class DailyDatasheetController extends GetxController {
     changed();
   }
 
-  // ---- Section H -----------------------------------------------------------------
+  // ---- Section H -----------------------------------------------------------
 
   void addPlaceholderPhoto() {
     final n = audit.observation.attachments.length + 1;
     audit.observation.attachments.add(
-      AttachmentModel(id: 'att-${DateTime.now().microsecondsSinceEpoch}', label: 'Photo $n (placeholder)'),
+      AttachmentModel(
+        id: 'att-${DateTime.now().microsecondsSinceEpoch}',
+        label: 'Photo $n (placeholder)',
+      ),
     );
     changed();
   }
@@ -116,13 +210,14 @@ class DailyDatasheetController extends GetxController {
     changed();
   }
 
-  // ---- Section I -----------------------------------------------------------------
+  // ---- Section I -----------------------------------------------------------
 
   void selectConclusion(String option) {
     final c = audit.conclusion;
     c.selected = option;
     // Convenience prefill from Section A (never from invented data).
-    if (AppConstants.conclusionTemplates[option]?.labels.containsKey('site') ?? false) {
+    if (AppConstants.conclusionTemplates[option]?.labels.containsKey('site') ??
+        false) {
       if (c.valueOf(option, 'site').isEmpty && audit.site.siteId.isNotEmpty) {
         c.setValue(option, 'site', audit.site.siteId);
       }
@@ -130,7 +225,7 @@ class DailyDatasheetController extends GetxController {
     changed();
   }
 
-  // ---- Section J (signatures) -----------------------------------------------------
+  // ---- Section J (signatures) ----------------------------------------------
 
   Future<void> setSignature(int index, String newPath) async {
     final s = audit.signoffs[index];
@@ -156,64 +251,80 @@ class DailyDatasheetController extends GetxController {
     changed();
   }
 
-  // ---- saving ----------------------------------------------------------------------
+  // ---- saving --------------------------------------------------------------
 
-  void saveDraft({bool silent = false}) {
+  Future<void> saveDraft({bool silent = false}) async {
     if (!hasAudit) return;
-    final a = audit;
-    a.saveCount++;
-    if (a.status != AppConstants.stSubmitted) {
-      if (validation.percent(a) >= 100) {
-        a.status = AppConstants.stCompleted;
-      } else if (a.saveCount > 1) {
-        a.status = AppConstants.stInProgress;
-      } else {
-        a.status = AppConstants.stDraft;
+    _debounceTimer?.cancel();
+    _pendingSectionIndex = null;
+
+    isSaving.value = true;
+    try {
+      final a = audit;
+      a.saveCount++;
+      _updateDraftLifecycleStatus();
+      await _repo.saveAllSections(a, enqueueSync: true);
+      syncStatus.value = a.syncStatus;
+      dirty = false;
+      _refreshReactiveSectionMaps();
+      await _audits.reload();
+      update(['progress']);
+
+      if (Get.isRegistered<AuditSyncController>()) {
+        unawaited(Get.find<AuditSyncController>().syncAudit(a.id));
       }
-    }
-    _audits.save(a);
-    dirty = false;
-    update(['progress']);
-    if (!silent) {
-      AppHelpers.success('Saved in memory for this session (${a.status}). Not stored permanently.');
+
+      if (!silent) {
+        final online = Get.isRegistered<AuditSyncController>() &&
+            Get.find<AuditSyncController>().isOnline.value;
+        AppHelpers.success(
+          online
+              ? 'Draft saved locally. Syncing in background.'
+              : 'Draft saved locally (offline). Will sync when online.',
+        );
+      }
+    } finally {
+      isSaving.value = false;
     }
   }
 
-  /// Called when the form screen closes; keeps edits as an in-memory draft.
+  /// Called when the form screen closes; flushes any pending section edits to SQLite.
   void persistOnExit() {
-    if (hasAudit && dirty) {
-      saveDraft();
+    if (!hasAudit) return;
+    if (dirty || _debounceTimer?.isActive == true) {
+      unawaited(_flushSectionSave(currentSection.value));
     }
   }
 
-  void resetForm() {
+  Future<void> resetForm() async {
     final old = audit;
     for (final s in old.signoffs) {
-      _files.deleteIfExists(s.signatureImagePath);
+      await _files.deleteIfExists(s.signatureImagePath);
     }
     _audit = AuditModel(id: old.id, isSample: old.isSample);
     dirty = true;
     formVersion++;
     currentSection.value = 0;
+    await _repo.saveAllSections(audit, enqueueSync: true);
+    _refreshReactiveSectionMaps();
+    await _audits.reload();
     update(['progress', 'section']);
-    AppHelpers.info('Form reset. Press Save Draft to keep the cleared form.');
+    AppHelpers.info('Form reset and saved locally.');
   }
 
-  void discard() {
+  Future<void> discard() async {
     if (!hasAudit) return;
+    _debounceTimer?.cancel();
+    _pendingSectionIndex = null;
     final a = audit;
-    for (final s in a.signoffs) {
-      _files.deleteIfExists(s.signatureImagePath);
-    }
-    if (_audits.byId(a.id) != null) {
-      _audits.deleteDraft(a);
-    }
+    await _audits.deleteDraft(a);
     dirty = false;
     _audit = null;
   }
 
   @override
   void onClose() {
+    _debounceTimer?.cancel();
     scroll.dispose();
     super.onClose();
   }
