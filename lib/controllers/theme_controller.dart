@@ -14,9 +14,15 @@ class ThemeController extends GetxController {
 
   static const String colorThemeKey = 'appColorTheme';
   static const String fontOptionKey = 'appFontOption';
+  static const AppColorTheme defaultColorTheme = AppColorTheme.blue;
+  static const AppFontOption defaultFontOption = AppFontOption.ptSans;
 
-  final Rx<AppColorTheme> colorTheme = AppColorTheme.blue.obs;
-  final Rx<AppFontOption> fontOption = AppFontOption.ptSans.obs;
+  final Rx<AppColorTheme> colorTheme = defaultColorTheme.obs;
+  final Rx<AppFontOption> fontOption = defaultFontOption.obs;
+
+  bool get isDefaultTheme =>
+      colorTheme.value == defaultColorTheme &&
+      fontOption.value == defaultFontOption;
 
   @override
   void onInit() {
@@ -74,6 +80,20 @@ class ThemeController extends GetxController {
     _syncStaticTokens();
     try {
       await AppLocalStorage().saveData(fontOptionKey, font.name);
+    } catch (_) {
+      // Ignore storage errors in isolated widget tests.
+    }
+  }
+
+  Future<void> resetToDefault() async {
+    if (isDefaultTheme) return;
+    colorTheme.value = defaultColorTheme;
+    fontOption.value = defaultFontOption;
+    _syncStaticTokens();
+    try {
+      final storage = AppLocalStorage();
+      await storage.saveData(colorThemeKey, defaultColorTheme.name);
+      await storage.saveData(fontOptionKey, defaultFontOption.name);
     } catch (_) {
       // Ignore storage errors in isolated widget tests.
     }

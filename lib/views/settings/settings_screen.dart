@@ -36,13 +36,39 @@ class SettingsScreen extends StatelessWidget {
             child: Obx(() {
               final selectedTheme = themeCtrl.colorTheme.value;
               final selectedFont = themeCtrl.fontOption.value;
+              final isDefault = themeCtrl.isDefaultTheme;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Appearance', style: AppTextStyles.h3),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text('Appearance', style: AppTextStyles.h3),
+                      ),
+                      TextButton(
+                        onPressed: isDefault ? null : themeCtrl.resetToDefault,
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(
+                          isDefault ? 'Default active' : 'Reset to Default',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: isDefault
+                                ? AppColors.textSecondary
+                                : palette.primaryDark,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 4),
                   Text(
-                    'Choose your preferred app colour theme and font.',
+                    'Choose your preferred app colour theme and font. Default: Sky Blue + PT Sans.',
                     style: AppTextStyles.caption,
                   ),
                   const SizedBox(height: 14),
@@ -56,6 +82,8 @@ class SettingsScreen extends StatelessWidget {
                           child: ThemeOptionTile(
                             option: AppColorTheme.values[i],
                             selected: selectedTheme == AppColorTheme.values[i],
+                            isDefault: AppColorTheme.values[i] ==
+                                ThemeController.defaultColorTheme,
                             onTap: () => themeCtrl
                                 .setColorTheme(AppColorTheme.values[i]),
                           ),
@@ -80,6 +108,8 @@ class SettingsScreen extends StatelessWidget {
                               child: FontOptionTile(
                                 option: option,
                                 selected: selectedFont == option,
+                                isDefault:
+                                    option == ThemeController.defaultFontOption,
                                 palette: palette,
                                 onTap: () => themeCtrl.setFontOption(option),
                               ),

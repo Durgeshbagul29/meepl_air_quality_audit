@@ -59,14 +59,17 @@ void main() {
 
     final ctrl = ThemeController.instance;
     expect(ctrl.colorTheme.value, AppColorTheme.blue);
-    expect(ctrl.fontOption.value, AppFontOption.roboto);
+    expect(ctrl.fontOption.value, AppFontOption.ptSans);
     expect(AppColors.primary, AppColors.bluePalette.primary);
+    expect(find.text('Default'), findsNWidgets(2));
+    expect(find.text('Default active'), findsOneWidget);
 
     await tester.tap(find.text('MEEPL Green'));
     await tester.pumpAndSettle();
 
     expect(ctrl.colorTheme.value, AppColorTheme.green);
     expect(AppColors.primary, AppColors.greenPalette.primary);
+    expect(find.text('Reset to Default'), findsOneWidget);
 
     await tester.tap(find.text('Nunito'));
     await tester.pumpAndSettle();
@@ -77,6 +80,14 @@ void main() {
       Theme.of(scaffoldCtx).textTheme.bodyMedium?.fontFamily,
       'Nunito',
     );
+
+    await tester.tap(find.text('Reset to Default'));
+    await tester.pumpAndSettle();
+
+    expect(ctrl.colorTheme.value, AppColorTheme.blue);
+    expect(ctrl.fontOption.value, AppFontOption.ptSans);
+    expect(AppColors.primary, AppColors.bluePalette.primary);
+    expect(find.text('Default active'), findsOneWidget);
   });
 
   testWidgets('NavigationMenu shows active Profile icon with primary color',

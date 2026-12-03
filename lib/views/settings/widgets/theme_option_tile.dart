@@ -10,11 +10,13 @@ class ThemeOptionTile extends StatelessWidget {
     required this.option,
     required this.selected,
     required this.onTap,
+    this.isDefault = false,
   });
 
   final AppColorTheme option;
   final bool selected;
   final VoidCallback onTap;
+  final bool isDefault;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +25,8 @@ class ThemeOptionTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        constraints: const BoxConstraints(minHeight: 58),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           color: selected ? optionPalette.primaryLight : Colors.white,
           borderRadius: BorderRadius.circular(12),
@@ -49,14 +52,31 @@ class ThemeOptionTile extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                option.label,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: optionPalette.textPrimary,
-                ),
-                overflow: TextOverflow.ellipsis,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    option.label,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      color: optionPalette.textPrimary,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (isDefault) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      'Default',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: optionPalette.primaryDark,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ],
