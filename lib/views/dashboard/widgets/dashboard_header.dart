@@ -31,11 +31,11 @@ class DashboardHeader extends StatelessWidget {
             bottom: -40,
             child: IgnorePointer(
               child: Container(
-                width: 150,
-                height: 150,
+                width: 110,
+                height: 110,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.16),
+                  color: Colors.white.withValues(alpha: 0.10),
                   border: Border.all(
                     color: Colors.white.withValues(alpha: 0.3),
                     width: 2,
