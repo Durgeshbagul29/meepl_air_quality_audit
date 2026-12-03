@@ -56,17 +56,25 @@ class _RadioTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppColors.of(context);
+    final radius = BorderRadius.circular(12);
     final tile = InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: radius,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      focusColor: Colors.transparent,
+      splashFactory: NoSplash.splashFactory,
       onTap: onTap,
       child: Container(
         constraints: const BoxConstraints(minHeight: 44),
-        margin: expand ? const EdgeInsets.only(bottom: 8) : null,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: selected ? palette.primaryLight : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: selected ? palette.primary : AppColors.border, width: selected ? 1.6 : 1),
+          borderRadius: radius,
+          border: Border.all(
+            color: selected ? palette.primary : AppColors.border,
+            width: selected ? 1.6 : 1,
+          ),
         ),
         child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, children: [
           Icon(selected ? Iconsax.record_circle5 : Iconsax.record,
@@ -76,6 +84,10 @@ class _RadioTile extends StatelessWidget {
         ]),
       ),
     );
-    return tile;
+    if (!expand) return tile;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: tile,
+    );
   }
 }

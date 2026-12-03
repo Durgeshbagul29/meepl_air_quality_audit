@@ -19,6 +19,7 @@ class AppTextFieldTheme {
       InputDecorationTheme(
         filled: true,
         fillColor: AppColors.white,
+        hoverColor: Colors.transparent,
         isDense: true,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 14),

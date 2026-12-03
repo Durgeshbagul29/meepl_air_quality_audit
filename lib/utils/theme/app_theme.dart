@@ -43,6 +43,11 @@ class AppTheme {
       primaryColor: palette.primary,
       disabledColor: AppColors.grey,
       scaffoldBackgroundColor: AppColors.white,
+      splashFactory: NoSplash.splashFactory,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      focusColor: Colors.transparent,
       textTheme: AppTextTheme.build(palette, fontFamily),
       appBarTheme: AppAppBarTheme.build(palette, fontFamily),
       actionIconTheme: ActionIconThemeData(
