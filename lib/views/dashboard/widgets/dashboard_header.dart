@@ -7,7 +7,8 @@ import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/constants/images.dart';
 import 'package:meepl_air_quality_audit/controllers/dashboard_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/navigation_controller.dart';
-import 'package:meepl_air_quality_audit/utils/helpers/app_helpers.dart';
+import 'package:meepl_air_quality_audit/controllers/notification_controller.dart';
+import 'package:meepl_air_quality_audit/routes/route_names.dart';
 
 class DashboardHeader extends StatelessWidget {
   const DashboardHeader({super.key});
@@ -38,11 +39,20 @@ class DashboardHeader extends StatelessWidget {
           const SizedBox(width: 10),
           const Text('MEEPL', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 2)),
           const Spacer(),
-          IconButton(
-            tooltip: 'Notifications',
-            onPressed: () => AppHelpers.info('No new notifications (demo).'),
-            icon: const Icon(Iconsax.notification, color: Colors.white),
-          ),
+          Obx(() {
+            final unread = Get.isRegistered<NotificationController>()
+                ? Get.find<NotificationController>().unreadCount
+                : 0;
+            return IconButton(
+              tooltip: 'Notifications',
+              onPressed: () => Get.toNamed(RouteNames.notifications),
+              icon: Badge(
+                isLabelVisible: unread > 0,
+                label: Text('$unread'),
+                child: const Icon(Iconsax.notification, color: Colors.white),
+              ),
+            );
+          }),
           InkWell(
             onTap: () => Get.find<NavigationController>().select(3),
             borderRadius: BorderRadius.circular(20),

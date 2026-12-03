@@ -9,6 +9,7 @@ import 'package:meepl_air_quality_audit/views/audits/report_preview_screen.dart'
 import 'package:meepl_air_quality_audit/views/auth/login_screen.dart';
 import 'package:meepl_air_quality_audit/views/forms/audit_review_screen.dart';
 import 'package:meepl_air_quality_audit/views/forms/daily_datasheet_screen.dart';
+import 'package:meepl_air_quality_audit/views/notification/notification_screen.dart';
 import 'package:meepl_air_quality_audit/views/onboarding/onboarding_screen.dart';
 import 'package:meepl_air_quality_audit/views/settings/settings_screen.dart';
 
@@ -61,6 +62,11 @@ class AppRoutes {
     GetPage(
       name: RouteNames.settings,
       page: () => const SettingsScreen(),
+      opaque: true,
+    ),
+    GetPage(
+      name: RouteNames.notifications,
+      page: () => const NotificationScreen(),
       opaque: true,
     ),
     GetPage(
