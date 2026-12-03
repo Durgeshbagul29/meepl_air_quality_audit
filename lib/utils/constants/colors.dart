@@ -77,7 +77,7 @@ class AppColors {
     primaryLight: Color(0xFFE0F2FE),
     secondary: Color(0xFF38BDF8),
     accent: Color(0xFF7DD3FC),
-    background: Color(0xFFF5FAFF),
+    background: Color(0xFFFFFFFF),
     textPrimary: Color(0xFF1E293B),
   );
 
@@ -88,7 +88,7 @@ class AppColors {
     primaryLight: Color(0xFFDCFCE7),
     secondary: Color(0xFF22C55E),
     accent: Color(0xFF86EFAC),
-    background: Color(0xFFF7FAF7),
+    background: Color(0xFFFFFFFF),
     textPrimary: Color(0xFF172B1F),
   );
 

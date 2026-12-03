@@ -42,7 +42,7 @@ class AppTheme {
       colorScheme: scheme,
       primaryColor: palette.primary,
       disabledColor: AppColors.grey,
-      scaffoldBackgroundColor: palette.background,
+      scaffoldBackgroundColor: AppColors.white,
       textTheme: AppTextTheme.build(palette, fontFamily),
       appBarTheme: AppAppBarTheme.build(palette, fontFamily),
       actionIconTheme: ActionIconThemeData(
