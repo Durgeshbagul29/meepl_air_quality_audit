@@ -9,6 +9,8 @@ import 'package:meepl_air_quality_audit/controllers/navigation_controller.dart';
 import 'package:meepl_air_quality_audit/meepl_app.dart';
 import 'package:meepl_air_quality_audit/routes/app_route_observer.dart';
 import 'package:meepl_air_quality_audit/routes/route_names.dart';
+import 'package:meepl_air_quality_audit/utils/popups/loaders.dart';
+import 'package:meepl_air_quality_audit/utils/popups/widgets/slide_toast_widget.dart';
 
 void main() {
   late int platformPopCount;
@@ -25,6 +27,7 @@ void main() {
   });
 
   tearDown(() {
+    AppLoaders.hideSnackBar();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, null);
     Get.reset();
@@ -153,7 +156,7 @@ void main() {
     await triggerSystemBack(tester);
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.byType(SlideToastWidget), findsOneWidget);
     expect(find.text(NavigationController.exitPromptMessage), findsOneWidget);
     expect(nav.isExitConfirmationPending, isTrue);
     expect(platformPopCount, 0);
@@ -197,7 +200,7 @@ void main() {
     // Next back press must show Snackbar again rather than exiting.
     await triggerSystemBack(tester);
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.byType(SlideToastWidget), findsOneWidget);
     expect(find.text(NavigationController.exitPromptMessage), findsOneWidget);
     expect(nav.isExitConfirmationPending, isTrue);
     expect(platformPopCount, 0);
@@ -264,7 +267,7 @@ void main() {
     // Rapid triple back press on Dashboard triggers exit once without extra snackbars.
     await triggerSystemBack(tester);
     await tester.pump(const Duration(milliseconds: 50));
-    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.byType(SlideToastWidget), findsOneWidget);
 
     await triggerSystemBack(tester);
     await triggerSystemBack(tester);

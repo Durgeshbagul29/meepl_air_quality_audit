@@ -3,12 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/routes/app_route_observer.dart';
 import 'package:meepl_air_quality_audit/routes/route_names.dart';
-import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
-import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/popups/loaders.dart';
 
 /// Centralized bottom navigation and Android back-navigation state.
@@ -142,50 +139,9 @@ class NavigationController extends GetxController {
   }
 
   void _showExitSnackBar(BuildContext context) {
-    AppLoaders.hideSnackBar();
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
-
-    final theme = Theme.of(context);
-    final palette = AppColors.of(context);
-
-    messenger.clearSnackBars();
-    messenger.showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        duration: exitConfirmationDuration,
-        backgroundColor: palette.textPrimary,
-        elevation: 4,
-        margin: const EdgeInsets.fromLTRB(
-          AppSizes.md,
-          0,
-          AppSizes.md,
-          AppSizes.md,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
-        ),
-        content: Row(
-          children: [
-            const Icon(
-              Iconsax.info_circle,
-              color: AppColors.white,
-              size: 20,
-            ),
-            const SizedBox(width: AppSizes.sm),
-            Expanded(
-              child: Text(
-                exitPromptMessage,
-                style: (theme.textTheme.bodyMedium ?? const TextStyle())
-                    .copyWith(
-                  color: AppColors.white,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    AppLoaders.infoSnackBar(
+      title: exitPromptMessage,
+      duration: exitConfirmationDuration,
     );
   }
 

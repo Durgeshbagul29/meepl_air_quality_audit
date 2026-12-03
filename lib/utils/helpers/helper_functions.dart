@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:meepl_air_quality_audit/utils/popups/loaders.dart';
 
 class AppHelperFunctions {
   AppHelperFunctions._();
 
   static void showSnackBar(String message) {
-    final context = Get.context;
-    if (context == null) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    AppLoaders.customSnackBar(message: message);
   }
 
   static void showAlert(String title, String message) {

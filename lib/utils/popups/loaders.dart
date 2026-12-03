@@ -93,20 +93,29 @@ class AppLoaders {
     overlay.insert(entry);
   }
 
-  static void customSnackBar({required Object message}) {
+  static void customSnackBar({
+    required Object message,
+    Duration duration = const Duration(seconds: 3),
+  }) {
     _showToast(
       icon: const SizedBox.shrink(),
       title: message.toString(),
       backgroundColor: AppColors.darkGreen,
+      duration: duration,
     );
   }
 
-  static void infoSnackBar({required String title, String message = ''}) {
+  static void infoSnackBar({
+    required String title,
+    String message = '',
+    Duration duration = const Duration(seconds: 3),
+  }) {
     _showToast(
       icon: const Icon(Iconsax.info_circle, color: AppColors.white),
       title: title,
       message: message,
       backgroundColor: AppColors.darkGreen,
+      duration: duration,
     );
   }
 

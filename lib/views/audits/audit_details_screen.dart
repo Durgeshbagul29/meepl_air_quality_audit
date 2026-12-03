@@ -11,9 +11,12 @@ import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
 import 'package:meepl_air_quality_audit/common/widgets/buttons/common_button.dart';
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
+import 'package:meepl_air_quality_audit/common/widgets/dialogs/confirmation_dialog.dart';
 import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_button.dart';
 import 'package:meepl_air_quality_audit/common/widgets/states/empty_state_widget.dart';
 import 'package:meepl_air_quality_audit/common/widgets/states/status_badge.dart';
+import 'package:meepl_air_quality_audit/utils/helpers/app_helpers.dart';
+import 'package:meepl_air_quality_audit/utils/popups/loaders.dart';
 
 class AuditDetailsScreen extends StatelessWidget {
   const AuditDetailsScreen({super.key});
@@ -130,7 +133,7 @@ class AuditDetailsScreen extends StatelessWidget {
                   label: ctrl.isSubmitting.value ? 'Submitting...' : 'Final Submit',
                   icon: Iconsax.send_2,
                   secondary: true,
-                  onPressed: ctrl.isSubmitting.value ? null : () => _submit(ctrl, a),
+                  onPressed: ctrl.isSubmitting.value ? null : () => _submit(ctrl, v, a),
                 )),
           ]),
           const SizedBox(height: 24),
@@ -140,11 +143,28 @@ class AuditDetailsScreen extends StatelessWidget {
     });
   }
 
-  Future<void> _submit(AuditController ctrl, AuditModel a) async {
+  Future<void> _submit(AuditController ctrl, ValidationService v, AuditModel a) async {
     if (a.status == AppConstants.stSubmitted) {
-      Get.snackbar('Already submitted', 'This audit has already been submitted.');
+      AppLoaders.infoSnackBar(
+        title: 'Already submitted',
+        message: 'This audit has already been submitted.',
+      );
       return;
     }
+    final done = v.completedSections(a);
+    if (done < AppConstants.sections.length) {
+      AppHelpers.warning(
+        'Complete all sections before submitting ($done of ${AppConstants.sections.length} done).',
+      );
+      return;
+    }
+    final ok = await ConfirmationDialog.show(
+      title: 'Submit audit?',
+      message:
+          'This will synchronize all sections and signature PNGs with the server and mark the audit Submitted.',
+      confirmLabel: 'Submit',
+    );
+    if (!ok) return;
     await ctrl.submitAudit(a);
   }
 
