@@ -13,8 +13,9 @@ class StatusBadge extends StatelessWidget {
   static Color colorFor(String s) {
     switch (s) {
       case AppConstants.stCompleted:
-        return AppColors.success;
+        return AppColors.successLight;
       case AppConstants.stSubmitted:
+        return AppColors.primary;
       case 'Approved':
         return AppColors.darkGreen;
       case AppConstants.stInProgress:
@@ -34,7 +35,10 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = color ?? colorFor(status);
+    final c = color ??
+        (status == AppConstants.stSubmitted
+            ? AppColors.of(context).primary
+            : colorFor(status));
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(

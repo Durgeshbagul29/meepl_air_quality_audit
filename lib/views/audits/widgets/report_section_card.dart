@@ -22,25 +22,27 @@ class ReportSectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppColors.of(context);
-    return CommonCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 18, color: palette.primary),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(title, style: AppTextStyles.h3),
-              ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(subtitle, style: AppTextStyles.caption),
-          const SizedBox(height: 14),
-          child,
-        ],
+    return RepaintBoundary(
+      child: CommonCard(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 18, color: palette.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(title, style: AppTextStyles.h3),
+                ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(subtitle, style: AppTextStyles.caption),
+            const SizedBox(height: 14),
+            child,
+          ],
+        ),
       ),
     );
   }

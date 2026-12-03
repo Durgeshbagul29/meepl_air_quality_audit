@@ -61,7 +61,7 @@ class DashboardScreen extends StatelessWidget {
                   Widget box(Widget child) => SizedBox(width: w, child: child);
                   return Wrap(spacing: gap, runSpacing: gap, children: [
                     box(StatisticsCard(label: 'Total Audits', value: st.total, icon: Iconsax.clipboard_text, color: palette.primary, onTap: () => Get.toNamed(RouteNames.auditReport, arguments: 'all'))),
-                    box(StatisticsCard(label: 'Completed Audits', value: st.completed, icon: Iconsax.clipboard_tick, color: AppColors.success, onTap: () => Get.toNamed(RouteNames.auditReport, arguments: 'completed'))),
+                    box(StatisticsCard(label: 'Completed Audits', value: st.completed, icon: Iconsax.clipboard_tick, color: AppColors.successLight, onTap: () => Get.toNamed(RouteNames.auditReport, arguments: 'completed'))),
                     box(StatisticsCard(label: 'Draft Audits', value: st.draft, icon: Iconsax.note_2, color: AppColors.textSecondary, onTap: () => Get.toNamed(RouteNames.auditReport, arguments: 'draft'))),
                     box(StatisticsCard(label: 'Pending Audits', value: st.pending, icon: Iconsax.clock, color: AppColors.warning, onTap: () => Get.toNamed(RouteNames.auditReport, arguments: 'pending'))),
                   ]);

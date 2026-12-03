@@ -138,6 +138,7 @@ class AppColors {
 
   // Status & Validation Colors
   static const Color success = Color(0xFF16A34A);
+  static const Color successLight = Color(0xFF4ADE80);
   static const Color warning = Color(0xFFF59E0B);
   static const Color error = Color(0xFFDC2626);
   static const Color info = Color(0xFF1976D2);

@@ -94,6 +94,11 @@ class _AuditReportScreenState extends State<AuditReportScreen> {
                         icon: Iconsax.chart_2,
                       )
                     : ListView(
+                        key: ValueKey('report_$_scope'),
+                        physics: const BouncingScrollPhysics(
+                          parent: AlwaysScrollableScrollPhysics(),
+                        ),
+                        cacheExtent: 600,
                         padding: const EdgeInsets.all(16),
                         children: [
                           ReportKpiGrid(audits: scoped, ctrl: ctrl),
@@ -199,7 +204,7 @@ class _AuditReportScreenState extends State<AuditReportScreen> {
       ChartSlice(
         label: 'Completed',
         value: completed.toDouble(),
-        color: AppColors.success,
+        color: AppColors.successLight,
       ),
       ChartSlice(
         label: 'Submitted',

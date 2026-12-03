@@ -7,7 +7,7 @@ import 'package:meepl_air_quality_audit/models/audit_model.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 
-/// Responsive 2x2 / 4x1 KPI summary cards for the Audit Reports & Analytics screen.
+/// Responsive 2x2 / 4x1 KPI summary cards that animate from 0 to their values.
 class ReportKpiGrid extends StatelessWidget {
   const ReportKpiGrid({
     super.key,
@@ -33,84 +33,96 @@ class ReportKpiGrid extends StatelessWidget {
     final compliancePct =
         audits.isEmpty ? 0 : ((compliant / audits.length) * 100).round();
 
-    return LayoutBuilder(
-      builder: (context, c) {
-        final cols = c.maxWidth >= 600 ? 4 : 2;
-        const gap = 10.0;
-        final w = (c.maxWidth - gap * (cols - 1)) / cols;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 700),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, _) {
+        return LayoutBuilder(
+          builder: (context, c) {
+            final cols = c.maxWidth >= 600 ? 4 : 2;
+            const gap = 10.0;
+            final w = (c.maxWidth - gap * (cols - 1)) / cols;
 
-        Widget tile(String label, String value, IconData icon, Color color) =>
-            SizedBox(
-              width: w,
-              child: CommonCard(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: AppColors.tint(color, 0.12),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Icon(icon, size: 18, color: color),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            value,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                            ),
+            Widget tile(
+              String label,
+              String value,
+              IconData icon,
+              Color color,
+            ) =>
+                SizedBox(
+                  width: w,
+                  child: CommonCard(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppColors.tint(color, 0.12),
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                          Text(
-                            label,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AppColors.textSecondary,
-                            ),
-                            overflow: TextOverflow.ellipsis,
+                          child: Icon(icon, size: 18, color: color),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                value,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              Text(
+                                label,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.textSecondary,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
+                );
+
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                tile(
+                  'Total Audits',
+                  '${(audits.length * t).round()}',
+                  Iconsax.clipboard_text,
+                  palette.primary,
                 ),
-              ),
+                tile(
+                  'Avg Progress',
+                  '${(avgProgress * t).round()}%',
+                  Iconsax.chart_21,
+                  AppColors.info,
+                ),
+                tile(
+                  'Compliance Rate',
+                  '${(compliancePct * t).round()}%',
+                  Iconsax.tick_circle,
+                  AppColors.success,
+                ),
+                tile(
+                  'Deficiencies',
+                  '${(totalDeficiencies * t).round()}',
+                  Iconsax.warning_2,
+                  AppColors.warning,
+                ),
+              ],
             );
-
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
-          children: [
-            tile(
-              'Total Audits',
-              '${audits.length}',
-              Iconsax.clipboard_text,
-              palette.primary,
-            ),
-            tile(
-              'Avg Progress',
-              '$avgProgress%',
-              Iconsax.chart_21,
-              AppColors.info,
-            ),
-            tile(
-              'Compliance Rate',
-              '$compliancePct%',
-              Iconsax.tick_circle,
-              AppColors.success,
-            ),
-            tile(
-              'Deficiencies',
-              '$totalDeficiencies',
-              Iconsax.warning_2,
-              AppColors.warning,
-            ),
-          ],
+          },
         );
       },
     );

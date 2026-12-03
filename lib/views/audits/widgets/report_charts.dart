@@ -31,7 +31,7 @@ class BarGroupData {
   final double? secondaryValue;
 }
 
-/// Donut / Pie chart with center summary and interactive-looking legend.
+/// Donut / Pie chart that animates smoothly from 0 to full sweep on mount.
 class ReportDonutChart extends StatelessWidget {
   const ReportDonutChart({
     super.key,
@@ -56,102 +56,119 @@ class ReportDonutChart extends StatelessWidget {
       );
     }
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= 420;
-        final chart = SizedBox(
-          width: 164,
-          height: 164,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              CustomPaint(
-                size: const Size(164, 164),
-                painter: _DonutPainter(slices: slices, total: total),
-              ),
-              Column(
-                mainAxisSize: MainAxisSize.min,
+    final numericCenter = int.tryParse(centerValue);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 850),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, _) {
+        final animatedCenter = numericCenter != null
+            ? '${(numericCenter * t).round()}'
+            : centerValue;
+
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= 420;
+            final chart = SizedBox(
+              width: 164,
+              height: 164,
+              child: Stack(
+                alignment: Alignment.center,
                 children: [
-                  Text(
-                    centerValue,
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+                  CustomPaint(
+                    size: const Size(164, 164),
+                    painter: _DonutPainter(
+                      slices: slices,
+                      total: total,
+                      progress: t,
                     ),
                   ),
-                  Text(
-                    centerLabel,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textSecondary,
-                    ),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        animatedCenter,
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        centerLabel,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
-          ),
-        );
+            );
 
-        final legend = Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final s in slices)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: s.color,
-                        borderRadius: BorderRadius.circular(3),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        s.label,
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
+            final legend = Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final s in slices)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: s.color,
+                            borderRadius: BorderRadius.circular(3),
+                          ),
                         ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            s.label,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '${(s.value * t).round()} (${(((s.value / total) * 100) * t).round()}%)',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      '${s.value.toInt()} (${((s.value / total) * 100).round()}%)',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        );
+                  ),
+              ],
+            );
 
-        if (isWide) {
-          return Row(
-            children: [
-              chart,
-              const SizedBox(width: 20),
-              Expanded(child: legend),
-            ],
-          );
-        }
+            if (isWide) {
+              return Row(
+                children: [
+                  chart,
+                  const SizedBox(width: 20),
+                  Expanded(child: legend),
+                ],
+              );
+            }
 
-        return Column(
-          children: [
-            chart,
-            const SizedBox(height: 16),
-            legend,
-          ],
+            return Column(
+              children: [
+                chart,
+                const SizedBox(height: 16),
+                legend,
+              ],
+            );
+          },
         );
       },
     );
@@ -159,10 +176,15 @@ class ReportDonutChart extends StatelessWidget {
 }
 
 class _DonutPainter extends CustomPainter {
-  const _DonutPainter({required this.slices, required this.total});
+  const _DonutPainter({
+    required this.slices,
+    required this.total,
+    required this.progress,
+  });
 
   final List<ChartSlice> slices;
   final double total;
+  final double progress;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -171,31 +193,52 @@ class _DonutPainter extends CustomPainter {
     const strokeWidth = 24.0;
     final rect = Rect.fromCircle(center: center, radius: radius);
 
+    // Subtle background track
+    final trackPaint = Paint()
+      ..color = AppColors.border.withValues(alpha: 0.45)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth;
+    canvas.drawCircle(center, radius, trackPaint);
+
     final nonZero = slices.where((s) => s.value > 0).toList();
     final gapAngle = nonZero.length > 1 ? 0.035 : 0.0;
     var startAngle = -math.pi / 2;
 
     for (final slice in nonZero) {
-      final sweep = (slice.value / total) * 2 * math.pi;
-      final drawSweep = math.max(0.0, sweep - gapAngle);
+      final fullSweep = (slice.value / total) * 2 * math.pi;
+      final sweep = fullSweep * progress;
+      final drawSweep = math.max(0.0, sweep - gapAngle * progress);
+      if (drawSweep <= 0) {
+        startAngle += sweep;
+        continue;
+      }
       final paint = Paint()
         ..color = slice.color
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.butt;
 
-      canvas.drawArc(rect, startAngle + gapAngle / 2, drawSweep, false, paint);
+      canvas.drawArc(
+        rect,
+        startAngle + (gapAngle * progress) / 2,
+        drawSweep,
+        false,
+        paint,
+      );
       startAngle += sweep;
     }
   }
 
   @override
   bool shouldRepaint(covariant _DonutPainter oldDelegate) =>
-      oldDelegate.slices != slices || oldDelegate.total != total;
+      oldDelegate.slices != slices ||
+      oldDelegate.total != total ||
+      oldDelegate.progress != progress;
 }
 
-/// Vertical single or grouped bar chart with gridlines and value labels.
-class ReportBarChart extends StatelessWidget {
+/// Vertical single or grouped bar chart that animates bars smoothly from 0
+/// using a [CustomPainter] driven by an [AnimationController] (zero widget rebuilds).
+class ReportBarChart extends StatefulWidget {
   const ReportBarChart({
     super.key,
     required this.groups,
@@ -216,8 +259,42 @@ class ReportBarChart extends StatelessWidget {
   final double height;
 
   @override
+  State<ReportBarChart> createState() => _ReportBarChartState();
+}
+
+class _ReportBarChartState extends State<ReportBarChart>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  late final Animation<double> _anim;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+    _anim = CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic);
+    _ctrl.forward();
+  }
+
+  @override
+  void didUpdateWidget(covariant ReportBarChart oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.groups != widget.groups) {
+      _ctrl.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (groups.isEmpty) {
+    if (widget.groups.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
         child: Center(
@@ -225,6 +302,73 @@ class ReportBarChart extends StatelessWidget {
         ),
       );
     }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 14,
+          runSpacing: 6,
+          children: [
+            _LegendDot(color: widget.primaryColor, label: widget.primaryLabel),
+            if (widget.secondaryColor != null && widget.secondaryLabel != null)
+              _LegendDot(
+                color: widget.secondaryColor!,
+                label: widget.secondaryLabel!,
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        RepaintBoundary(
+          child: SizedBox(
+            height: widget.height,
+            width: double.infinity,
+            child: CustomPaint(
+              painter: _BarChartPainter(
+                groups: widget.groups,
+                primaryColor: widget.primaryColor,
+                secondaryColor: widget.secondaryColor,
+                unit: widget.unit,
+                animation: _anim,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _BarChartPainter extends CustomPainter {
+  _BarChartPainter({
+    required this.groups,
+    required this.primaryColor,
+    required this.secondaryColor,
+    required this.unit,
+    required this.animation,
+  }) : super(repaint: animation);
+
+  final List<BarGroupData> groups;
+  final Color primaryColor;
+  final Color? secondaryColor;
+  final String unit;
+  final Animation<double> animation;
+
+  String _fmt(double v, double target) {
+    if (target == target.roundToDouble()) {
+      return v.round().toString();
+    }
+    return v.toStringAsFixed(1);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (groups.isEmpty) return;
+
+    const topPad = 18.0;
+    const bottomPad = 28.0;
+    final chartH = size.height - topPad - bottomPad;
+    if (chartH <= 0) return;
 
     double maxVal = 0;
     for (final g in groups) {
@@ -235,157 +379,122 @@ class ReportBarChart extends StatelessWidget {
     }
     if (maxVal <= 0) maxVal = 1;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Wrap(
-          spacing: 14,
-          runSpacing: 6,
-          children: [
-            _LegendDot(color: primaryColor, label: primaryLabel),
-            if (secondaryColor != null && secondaryLabel != null)
-              _LegendDot(color: secondaryColor!, label: secondaryLabel!),
-          ],
-        ),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: height,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              for (final g in groups)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: _BarGroupColumn(
-                      group: g,
-                      maxVal: maxVal,
-                      primaryColor: primaryColor,
-                      secondaryColor: secondaryColor,
-                      unit: unit,
-                      maxBarHeight: height - 46,
-                    ),
-                  ),
-                ),
-            ],
+    final t = animation.value;
+    final baseY = topPad + chartH;
+
+    // Subtle baseline + 2 horizontal gridlines
+    final gridPaint = Paint()
+      ..color = AppColors.border.withValues(alpha: 0.7)
+      ..strokeWidth = 1;
+    canvas.drawLine(Offset(0, baseY), Offset(size.width, baseY), gridPaint);
+    canvas.drawLine(
+      Offset(0, topPad + chartH * 0.5),
+      Offset(size.width, topPad + chartH * 0.5),
+      gridPaint,
+    );
+
+    final colW = size.width / groups.length;
+    final primaryPaint = Paint()..color = primaryColor;
+    final secondaryPaint =
+        secondaryColor != null ? (Paint()..color = secondaryColor!) : null;
+
+    for (var i = 0; i < groups.length; i++) {
+      final g = groups[i];
+      final centerX = colW * (i + 0.5);
+      final hasSecond = g.secondaryValue != null && secondaryPaint != null;
+      final barW = hasSecond
+          ? math.min(18.0, colW * 0.24)
+          : math.min(28.0, colW * 0.38);
+      const gap = 4.0;
+
+      // Primary bar
+      final pVal = g.primaryValue * t;
+      final pH = math.max(2.0, (pVal / maxVal).clamp(0.0, 1.0) * chartH);
+      final pLeft = hasSecond ? centerX - barW - gap / 2 : centerX - barW / 2;
+      final pRect = RRect.fromRectAndCorners(
+        Rect.fromLTWH(pLeft, baseY - pH, barW, pH),
+        topLeft: const Radius.circular(6),
+        topRight: const Radius.circular(6),
+      );
+      canvas.drawRRect(pRect, primaryPaint);
+
+      // Primary value label
+      final pTp = TextPainter(
+        text: TextSpan(
+          text: '${_fmt(pVal, g.primaryValue)}$unit',
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
           ),
         ),
-      ],
-    );
-  }
-}
+        textDirection: TextDirection.ltr,
+      )..layout();
+      pTp.paint(
+        canvas,
+        Offset(pLeft + barW / 2 - pTp.width / 2, baseY - pH - pTp.height - 2),
+      );
 
-class _BarGroupColumn extends StatelessWidget {
-  const _BarGroupColumn({
-    required this.group,
-    required this.maxVal,
-    required this.primaryColor,
-    required this.secondaryColor,
-    required this.unit,
-    required this.maxBarHeight,
-  });
+      // Secondary bar
+      if (hasSecond) {
+        final sTarget = g.secondaryValue!;
+        final sVal = sTarget * t;
+        final sH = math.max(2.0, (sVal / maxVal).clamp(0.0, 1.0) * chartH);
+        final sLeft = centerX + gap / 2;
+        final sRect = RRect.fromRectAndCorners(
+          Rect.fromLTWH(sLeft, baseY - sH, barW, sH),
+          topLeft: const Radius.circular(6),
+          topRight: const Radius.circular(6),
+        );
+        canvas.drawRRect(sRect, secondaryPaint);
 
-  final BarGroupData group;
-  final double maxVal;
-  final Color primaryColor;
-  final Color? secondaryColor;
-  final String unit;
-  final double maxBarHeight;
-
-  String _fmt(double v) =>
-      v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
-
-  @override
-  Widget build(BuildContext context) {
-    final h1 = (group.primaryValue / maxVal).clamp(0.0, 1.0) * maxBarHeight;
-    final h2 = group.secondaryValue == null
-        ? null
-        : (group.secondaryValue! / maxVal).clamp(0.0, 1.0) * maxBarHeight;
-
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Flexible(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '${_fmt(group.primaryValue)}$unit',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 3),
-                  Container(
-                    width: h2 == null ? 24 : 14,
-                    height: math.max(4, h1),
-                    decoration: BoxDecoration(
-                      color: primaryColor,
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(6),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+        final sTp = TextPainter(
+          text: TextSpan(
+            text: '${_fmt(sVal, sTarget)}$unit',
+            style: const TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textSecondary,
             ),
-            if (h2 != null && secondaryColor != null) ...[
-              const SizedBox(width: 4),
-              Flexible(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '${_fmt(group.secondaryValue!)}$unit',
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textSecondary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 3),
-                    Container(
-                      width: 14,
-                      height: math.max(4, h2),
-                      decoration: BoxDecoration(
-                        color: secondaryColor,
-                        borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(6),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ],
-        ),
-        const SizedBox(height: 6),
-        Text(
-          group.label,
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        sTp.paint(
+          canvas,
+          Offset(sLeft + barW / 2 - sTp.width / 2, baseY - sH - sTp.height - 2),
+        );
+      }
+
+      // X-axis category label
+      final labelTp = TextPainter(
+        text: TextSpan(
+          text: g.label,
           style: const TextStyle(
             fontSize: 11,
             color: AppColors.textSecondary,
             fontWeight: FontWeight.w500,
           ),
         ),
-      ],
-    );
+        textAlign: TextAlign.center,
+        maxLines: 2,
+        ellipsis: '…',
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: colW - 6);
+      labelTp.paint(
+        canvas,
+        Offset(centerX - labelTp.width / 2, baseY + 6),
+      );
+    }
   }
+
+  @override
+  bool shouldRepaint(covariant _BarChartPainter oldDelegate) =>
+      oldDelegate.groups != groups ||
+      oldDelegate.primaryColor != primaryColor ||
+      oldDelegate.secondaryColor != secondaryColor;
 }
 
-/// Dual-series line chart for hourly PM10 & PM2.5 trends.
+/// Dual-series line chart that animates smoothly from 0 baseline to target values.
 class ReportLineChart extends StatelessWidget {
   const ReportLineChart({
     super.key,
@@ -414,37 +523,48 @@ class ReportLineChart extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
         child: Center(
-          child: Text('No hourly trend data available', style: AppTextStyles.caption),
+          child: Text(
+            'No hourly trend data available',
+            style: AppTextStyles.caption,
+          ),
         ),
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Wrap(
-          spacing: 14,
-          runSpacing: 6,
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 900),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, _) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _LegendDot(color: colorA, label: labelA),
-            _LegendDot(color: colorB, label: labelB),
-          ],
-        ),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: height,
-          width: double.infinity,
-          child: CustomPaint(
-            painter: _LineChartPainter(
-              labels: labels,
-              seriesA: seriesA,
-              seriesB: seriesB,
-              colorA: colorA,
-              colorB: colorB,
+            Wrap(
+              spacing: 14,
+              runSpacing: 6,
+              children: [
+                _LegendDot(color: colorA, label: labelA),
+                _LegendDot(color: colorB, label: labelB),
+              ],
             ),
-          ),
-        ),
-      ],
+            const SizedBox(height: 12),
+            SizedBox(
+              height: height,
+              width: double.infinity,
+              child: CustomPaint(
+                painter: _LineChartPainter(
+                  labels: labels,
+                  seriesA: seriesA,
+                  seriesB: seriesB,
+                  colorA: colorA,
+                  colorB: colorB,
+                  progress: t,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -456,6 +576,7 @@ class _LineChartPainter extends CustomPainter {
     required this.seriesB,
     required this.colorA,
     required this.colorB,
+    required this.progress,
   });
 
   final List<String> labels;
@@ -463,6 +584,7 @@ class _LineChartPainter extends CustomPainter {
   final List<double> seriesB;
   final Color colorA;
   final Color colorB;
+  final double progress;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -514,7 +636,8 @@ class _LineChartPainter extends CustomPainter {
         final x = count == 1
             ? leftPad + chartW / 2
             : leftPad + (i / (count - 1)) * chartW;
-        final y = topPad + chartH * (1 - (values[i] / maxVal).clamp(0.0, 1.0));
+        final animVal = values[i] * progress;
+        final y = topPad + chartH * (1 - (animVal / maxVal).clamp(0.0, 1.0));
         points.add(Offset(x, y));
       }
 
@@ -522,6 +645,22 @@ class _LineChartPainter extends CustomPainter {
       for (var i = 1; i < points.length; i++) {
         path.lineTo(points[i].dx, points[i].dy);
       }
+
+      // Subtle gradient fill under line
+      final fillPath = Path.from(path)
+        ..lineTo(points.last.dx, topPad + chartH)
+        ..lineTo(points.first.dx, topPad + chartH)
+        ..close();
+      final fillPaint = Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            color.withValues(alpha: 0.18 * progress),
+            color.withValues(alpha: 0.0),
+          ],
+        ).createShader(Rect.fromLTWH(leftPad, topPad, chartW, chartH));
+      canvas.drawPath(fillPath, fillPaint);
 
       final linePaint = Paint()
         ..color = color
@@ -563,10 +702,11 @@ class _LineChartPainter extends CustomPainter {
   bool shouldRepaint(covariant _LineChartPainter oldDelegate) =>
       oldDelegate.seriesA != seriesA ||
       oldDelegate.seriesB != seriesB ||
-      oldDelegate.labels != labels;
+      oldDelegate.labels != labels ||
+      oldDelegate.progress != progress;
 }
 
-/// Horizontal bar breakdown list (e.g. Ward activity or Compliance rates).
+/// Horizontal bar breakdown list that animates from 0 to target width & count.
 class ReportHorizontalBars extends StatelessWidget {
   const ReportHorizontalBars({
     super.key,
@@ -590,50 +730,57 @@ class ReportHorizontalBars extends StatelessWidget {
 
     final maxVal = items.fold<double>(1, (m, i) => math.max(m, i.value));
 
-    return Column(
-      children: [
-        for (final item in items)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 750),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, _) {
+        return Column(
+          children: [
+            for (final item in items)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        item.label,
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            item.label,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                        Text(
+                          '${(item.value * t).round()}$suffix',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: item.color,
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      '${item.value.toInt()}$suffix',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                    const SizedBox(height: 4),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: LinearProgressIndicator(
+                        value: ((item.value / maxVal) * t).clamp(0.0, 1.0),
+                        minHeight: 8,
+                        backgroundColor: AppColors.tint(item.color, 0.14),
                         color: item.color,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: LinearProgressIndicator(
-                    value: (item.value / maxVal).clamp(0.0, 1.0),
-                    minHeight: 8,
-                    backgroundColor: AppColors.tint(item.color, 0.14),
-                    color: item.color,
-                  ),
-                ),
-              ],
-            ),
-          ),
-      ],
+              ),
+          ],
+        );
+      },
     );
   }
 }
