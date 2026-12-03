@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/images.dart';
 import 'package:meepl_air_quality_audit/controllers/dashboard_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/navigation_controller.dart';
 import 'package:meepl_air_quality_audit/utils/helpers/app_helpers.dart';
@@ -32,7 +33,7 @@ class DashboardHeader extends StatelessWidget {
             height: 40,
             padding: const EdgeInsets.all(4),
             decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-            child: SvgPicture.asset('assets/images/meepl_logo.svg'),
+            child: SvgPicture.asset(AppImages.meeplLogo),
           ),
           const SizedBox(width: 10),
           const Text('MEEPL', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 2)),
