@@ -46,8 +46,9 @@ class FormNavigationBar extends StatelessWidget {
             Expanded(
               child: ElevatedButton.icon(
                 onPressed: onNext,
-                icon: Icon(last ? Iconsax.task_square : Iconsax.arrow_right_3),
+                iconAlignment: last ? IconAlignment.start : IconAlignment.end,
                 label: Text(last ? 'Review' : 'Next'),
+                icon: Icon(last ? Iconsax.task_square : Iconsax.arrow_right_3),
               ),
             ),
           ]),

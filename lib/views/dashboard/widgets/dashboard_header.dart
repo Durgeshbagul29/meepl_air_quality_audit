@@ -54,7 +54,8 @@ class DashboardHeader extends StatelessWidget {
             );
           }),
           InkWell(
-            onTap: () => Get.find<NavigationController>().select(3),
+            onTap: () => Get.find<NavigationController>()
+                .select(NavigationController.profileIndex),
             borderRadius: BorderRadius.circular(20),
             child: CircleAvatar(
               radius: 18,

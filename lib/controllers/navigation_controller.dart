@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
-import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
 import 'package:meepl_air_quality_audit/routes/app_route_observer.dart';
 import 'package:meepl_air_quality_audit/routes/route_names.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
@@ -13,8 +12,6 @@ import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/popups/loaders.dart';
 
 /// Centralized bottom navigation and Android back-navigation state.
-///
-/// Tab index 2 ('New Audit') is a push action rather than a persistent tab.
 class NavigationController extends GetxController {
   static NavigationController get instance =>
       Get.isRegistered<NavigationController>()
@@ -26,8 +23,7 @@ class NavigationController extends GetxController {
 
   static const int dashboardIndex = 0;
   static const int auditsIndex = 1;
-  static const int newAuditActionIndex = 2;
-  static const int profileIndex = 3;
+  static const int profileIndex = 2;
 
   static const Duration exitConfirmationDuration = Duration(seconds: 2);
   static const String exitPromptMessage = 'Press back again to exit the app.';
@@ -48,10 +44,6 @@ class NavigationController extends GetxController {
 
   void select(int i) {
     resetExitConfirmation(hideSnackbar: true);
-    if (i == newAuditActionIndex) {
-      Get.find<AuditController>().createNewAudit(fromMainMenu: true);
-      return;
-    }
     if (i < dashboardIndex || i > profileIndex) return;
     index.value = i;
   }

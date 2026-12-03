@@ -56,13 +56,6 @@ class AuditListScreen extends StatelessWidget {
               )),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: palette.primary,
-        foregroundColor: Colors.white,
-        onPressed: ctrl.createNewAudit,
-        icon: const Icon(Iconsax.add),
-        label: const Text('New Audit'),
-      ),
       body: SafeArea(
         top: false,
         bottom: false,

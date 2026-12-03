@@ -3,20 +3,20 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_scope.dart';
+import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/navigation_controller.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/views/audits/audit_list_screen.dart';
 import 'package:meepl_air_quality_audit/views/dashboard/dashboard_screen.dart';
 import 'package:meepl_air_quality_audit/views/profile/profile_screen.dart';
 
-/// Hosts bottom-navigation tabs: Dashboard, Audits, New Audit (action), Profile.
+/// Hosts bottom-navigation tabs: Dashboard, Audits, Profile.
 class NavigationMenu extends StatelessWidget {
   const NavigationMenu({super.key});
 
   static const List<Widget> _screens = <Widget>[
     DashboardScreen(),
     AuditListScreen(),
-    SizedBox.shrink(),
     ProfileScreen(),
   ];
 
@@ -36,6 +36,18 @@ class NavigationMenu extends StatelessWidget {
             children: _screens,
           );
         }),
+        floatingActionButton: Obx(
+          () => controller.index.value == NavigationController.profileIndex
+              ? const SizedBox.shrink()
+              : FloatingActionButton.extended(
+                  backgroundColor: palette.primary,
+                  foregroundColor: Colors.white,
+                  onPressed: () => Get.find<AuditController>()
+                      .createNewAudit(fromMainMenu: true),
+                  icon: const Icon(Iconsax.add),
+                  label: const Text('New Audit'),
+                ),
+        ),
         bottomNavigationBar: Obx(
           () => NavigationBar(
             selectedIndex:
@@ -51,11 +63,6 @@ class NavigationMenu extends StatelessWidget {
                 icon: const Icon(Iconsax.task_square, color: AppColors.textSecondary),
                 selectedIcon: Icon(Iconsax.task_square5, color: palette.primary),
                 label: 'Audits',
-              ),
-              NavigationDestination(
-                icon: const Icon(Iconsax.add_circle, color: AppColors.textSecondary),
-                selectedIcon: Icon(Iconsax.add_circle5, color: palette.primary),
-                label: 'New Audit',
               ),
               NavigationDestination(
                 icon: const Icon(

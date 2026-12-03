@@ -1,3 +1,4 @@
+import 'package:flutter/animation.dart';
 import 'package:get/get.dart';
 
 import 'package:meepl_air_quality_audit/bindings/navigation_binding.dart';
@@ -48,6 +49,9 @@ class AppRoutes {
       name: RouteNames.datasheet,
       page: () => const DailyDatasheetScreen(),
       opaque: true,
+      transition: Transition.rightToLeftWithFade,
+      transitionDuration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
     ),
     GetPage(
       name: RouteNames.review,
