@@ -11,5 +11,6 @@ class RouteNames {
   static const settings = '/settings';
   static const notifications = '/notifications';
   static const draftAudits = '/draft-audits';
+  static const auditReport = '/audit-report';
   static const noInternet = '/no-internet';
 }

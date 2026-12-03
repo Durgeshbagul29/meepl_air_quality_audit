@@ -44,18 +44,26 @@ class DashboardScreen extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Overview', style: AppTextStyles.h2),
-                const SizedBox(height: 10),
+                Row(children: [
+                  Text('Overview', style: AppTextStyles.h2),
+                  const Spacer(),
+                  TextButton.icon(
+                    onPressed: () => Get.toNamed(RouteNames.auditReport, arguments: 'all'),
+                    icon: const Icon(Iconsax.chart_2, size: 16),
+                    label: const Text('Report'),
+                  ),
+                ]),
+                const SizedBox(height: 6),
                 LayoutBuilder(builder: (context, c) {
                   final cols = c.maxWidth >= 700 ? 4 : 2;
                   const gap = 12.0;
                   final w = (c.maxWidth - gap * (cols - 1)) / cols;
                   Widget box(Widget child) => SizedBox(width: w, child: child);
                   return Wrap(spacing: gap, runSpacing: gap, children: [
-                    box(StatisticsCard(label: 'Total Audits', value: st.total, icon: Iconsax.clipboard_text, color: palette.primary)),
-                    box(StatisticsCard(label: 'Completed Audits', value: st.completed, icon: Iconsax.clipboard_tick, color: AppColors.success)),
-                    box(StatisticsCard(label: 'Draft Audits', value: st.draft, icon: Iconsax.note_2, color: AppColors.textSecondary, onTap: () => Get.toNamed(RouteNames.draftAudits))),
-                    box(StatisticsCard(label: 'Pending Audits', value: st.pending, icon: Iconsax.clock, color: AppColors.warning)),
+                    box(StatisticsCard(label: 'Total Audits', value: st.total, icon: Iconsax.clipboard_text, color: palette.primary, onTap: () => Get.toNamed(RouteNames.auditReport, arguments: 'all'))),
+                    box(StatisticsCard(label: 'Completed Audits', value: st.completed, icon: Iconsax.clipboard_tick, color: AppColors.success, onTap: () => Get.toNamed(RouteNames.auditReport, arguments: 'completed'))),
+                    box(StatisticsCard(label: 'Draft Audits', value: st.draft, icon: Iconsax.note_2, color: AppColors.textSecondary, onTap: () => Get.toNamed(RouteNames.auditReport, arguments: 'draft'))),
+                    box(StatisticsCard(label: 'Pending Audits', value: st.pending, icon: Iconsax.clock, color: AppColors.warning, onTap: () => Get.toNamed(RouteNames.auditReport, arguments: 'pending'))),
                   ]);
                 }),
                 const SizedBox(height: 22),
@@ -72,7 +80,7 @@ class DashboardScreen extends StatelessWidget {
                       audits.clearFilters();
                       nav.goToAudits();
                     })),
-                    box(QuickActionCard(label: 'Continue Draft', icon: Iconsax.play_circle, onTap: audits.continueLatestDraft)),
+                    box(QuickActionCard(label: 'Continue Draft', icon: Iconsax.play_circle, onTap: () => Get.toNamed(RouteNames.draftAudits))),
                     box(QuickActionCard(label: 'Completed Reports', icon: Iconsax.document_text, onTap: audits.showCompleted)),
                   ]);
                 }),

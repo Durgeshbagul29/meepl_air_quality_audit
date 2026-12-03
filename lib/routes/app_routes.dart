@@ -5,6 +5,7 @@ import 'package:meepl_air_quality_audit/bindings/navigation_binding.dart';
 import 'package:meepl_air_quality_audit/navigation_menu.dart';
 import 'package:meepl_air_quality_audit/routes/route_names.dart';
 import 'package:meepl_air_quality_audit/views/audits/audit_details_screen.dart';
+import 'package:meepl_air_quality_audit/views/audits/audit_report_screen.dart';
 import 'package:meepl_air_quality_audit/views/audits/draft_audits_screen.dart';
 import 'package:meepl_air_quality_audit/views/audits/report_preview_screen.dart';
 import 'package:meepl_air_quality_audit/views/auth/login_screen.dart';
@@ -76,6 +77,11 @@ class AppRoutes {
     GetPage(
       name: RouteNames.draftAudits,
       page: () => const DraftAuditsScreen(),
+      opaque: true,
+    ),
+    GetPage(
+      name: RouteNames.auditReport,
+      page: () => const AuditReportScreen(),
       opaque: true,
     ),
   ];

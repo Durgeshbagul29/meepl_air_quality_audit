@@ -121,13 +121,23 @@ class DraftAuditsScreen extends StatelessWidget {
 
                 return ListView.builder(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 90),
-                  itemCount: list.length,
-                  itemBuilder: (_, i) => _DraftCard(
-                    audit: list[i],
-                    progress: audits.progressOf(list[i]),
-                    onContinue: () => audits.openForEdit(list[i]),
-                    onDelete: () => _confirmDelete(audits, list[i]),
-                  ),
+                  itemCount: list.length + 1,
+                  itemBuilder: (_, i) {
+                    if (i == 0) {
+                      return _ContinueDraftQuickAction(
+                        audit: list.first,
+                        progress: audits.progressOf(list.first),
+                        onTap: () => audits.openForEdit(list.first),
+                      );
+                    }
+                    final item = list[i - 1];
+                    return _DraftCard(
+                      audit: item,
+                      progress: audits.progressOf(item),
+                      onContinue: () => audits.openForEdit(item),
+                      onDelete: () => _confirmDelete(audits, item),
+                    );
+                  },
                 );
               }),
             ),
@@ -275,4 +285,119 @@ class _DraftCard extends StatelessWidget {
           Text(text, style: AppTextStyles.caption),
         ],
       );
+}
+
+class _ContinueDraftQuickAction extends StatelessWidget {
+  const _ContinueDraftQuickAction({
+    required this.audit,
+    required this.progress,
+    required this.onTap,
+  });
+
+  final AuditModel audit;
+  final int progress;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
+    final siteName = audit.site.projectName.trim().isNotEmpty
+        ? audit.site.projectName
+        : (audit.site.siteId.trim().isNotEmpty
+            ? audit.site.siteId
+            : 'Untitled Audit');
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Ink(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  palette.primaryLight,
+                  AppColors.tint(palette.primary, 0.08),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.tint(palette.primary, 0.35)),
+            ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: palette.primary,
+                  child: const Icon(
+                    Iconsax.play_circle5,
+                    color: Colors.white,
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'QUICK ACTION • CONTINUE DRAFT',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.5,
+                          color: palette.primaryDark,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        siteName,
+                        style: AppTextStyles.h3,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${audit.id} • $progress% complete • Modified ${DateTimeUtils.formatDate(audit.updatedAt)}',
+                        style: AppTextStyles.caption,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: palette.primary,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Continue',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      SizedBox(width: 4),
+                      Icon(Iconsax.arrow_right_3, color: Colors.white, size: 14),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
