@@ -16,7 +16,7 @@ class ThemeController extends GetxController {
   static const String fontOptionKey = 'appFontOption';
 
   final Rx<AppColorTheme> colorTheme = AppColorTheme.blue.obs;
-  final Rx<AppFontOption> fontOption = AppFontOption.roboto.obs;
+  final Rx<AppFontOption> fontOption = AppFontOption.ptSans.obs;
 
   @override
   void onInit() {
@@ -39,7 +39,7 @@ class ThemeController extends GetxController {
       if (savedFont != null) {
         fontOption.value = AppFontOption.values.firstWhere(
           (e) => e.name == savedFont,
-          orElse: () => AppFontOption.roboto,
+          orElse: () => AppFontOption.ptSans,
         );
       }
     } catch (_) {

@@ -6,8 +6,8 @@ import 'package:meepl_air_quality_audit/utils/constants/enums.dart';
 class AppTextStyles {
   AppTextStyles._();
 
-  /// Active font family updated by `ThemeController`. Defaults to Roboto.
-  static String activeFontFamily = AppFontOption.roboto.fontFamily;
+  /// Active font family updated by `ThemeController`. Defaults to PT Sans.
+  static String activeFontFamily = AppFontOption.ptSans.fontFamily;
 
   static TextStyle _base(double size, FontWeight w, Color c) => TextStyle(
         fontFamily: activeFontFamily,

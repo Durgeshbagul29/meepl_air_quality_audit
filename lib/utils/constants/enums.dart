@@ -3,7 +3,7 @@ enum AuditSyncStatus { draft, inProgress, completed, submitted }
 enum ConnectivityState { connected, offline }
 
 enum AppColorTheme {
-  blue('E-Com Blue'),
+  blue('Sky Blue'),
   green('MEEPL Green');
 
   const AppColorTheme(this.label);
@@ -12,7 +12,8 @@ enum AppColorTheme {
 
 enum AppFontOption {
   roboto('Roboto', 'Roboto'),
-  nunito('Nunito', 'Nunito');
+  nunito('Nunito', 'Nunito'),
+  ptSans('PT Sans', 'PTSans');
 
   const AppFontOption(this.label, this.fontFamily);
   final String label;

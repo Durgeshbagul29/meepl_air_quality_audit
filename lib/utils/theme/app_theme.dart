@@ -18,7 +18,7 @@ class AppTheme {
 
   static ThemeData build({
     AppColorTheme colorTheme = AppColorTheme.blue,
-    AppFontOption fontOption = AppFontOption.roboto,
+    AppFontOption fontOption = AppFontOption.ptSans,
   }) {
     final palette = AppColors.paletteFor(colorTheme);
     final fontFamily = fontOption.fontFamily;
@@ -91,16 +91,16 @@ class AppTheme {
     );
   }
 
-  /// Default Blue + Roboto light theme.
+  /// Default Sky Blue + PT Sans light theme.
   static ThemeData get blueLight => build(
         colorTheme: AppColorTheme.blue,
-        fontOption: AppFontOption.roboto,
+        fontOption: AppFontOption.ptSans,
       );
 
-  /// MEEPL Green + Roboto light theme.
+  /// MEEPL Green + PT Sans light theme.
   static ThemeData get greenLight => build(
         colorTheme: AppColorTheme.green,
-        fontOption: AppFontOption.roboto,
+        fontOption: AppFontOption.ptSans,
       );
 
   /// Active default theme.

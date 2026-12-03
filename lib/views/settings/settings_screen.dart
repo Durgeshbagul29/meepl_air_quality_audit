@@ -66,21 +66,27 @@ class SettingsScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   Text('Font Family', style: AppTextStyles.bodyBold),
                   const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      for (var i = 0; i < AppFontOption.values.length; i++) ...[
-                        if (i > 0) const SizedBox(width: 10),
-                        Expanded(
-                          child: FontOptionTile(
-                            option: AppFontOption.values[i],
-                            selected: selectedFont == AppFontOption.values[i],
-                            palette: palette,
-                            onTap: () => themeCtrl
-                                .setFontOption(AppFontOption.values[i]),
-                          ),
-                        ),
-                      ],
-                    ],
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      const spacing = 10.0;
+                      final tileWidth = (constraints.maxWidth - spacing) / 2;
+                      return Wrap(
+                        spacing: spacing,
+                        runSpacing: spacing,
+                        children: [
+                          for (final option in AppFontOption.values)
+                            SizedBox(
+                              width: tileWidth,
+                              child: FontOptionTile(
+                                option: option,
+                                selected: selectedFont == option,
+                                palette: palette,
+                                onTap: () => themeCtrl.setFontOption(option),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
                   ),
                 ],
               );

@@ -70,14 +70,14 @@ class AppThemePalette extends ThemeExtension<AppThemePalette> {
 class AppColors {
   AppColors._();
 
-  /// E-Com Blue theme palette (imported CodingWithT e-commerce primary).
+  /// Sky Blue theme palette.
   static const AppThemePalette bluePalette = AppThemePalette(
-    primary: Color(0xFF4B68FF),
-    primaryDark: Color(0xFF3651D4),
-    primaryLight: Color(0xFFEEF1FF),
-    secondary: Color(0xFF6E85FF),
-    accent: Color(0xFFA5B4FC),
-    background: Color(0xFFF6F7FB),
+    primary: Color(0xFF0EA5E9),
+    primaryDark: Color(0xFF0284C7),
+    primaryLight: Color(0xFFE0F2FE),
+    secondary: Color(0xFF38BDF8),
+    accent: Color(0xFF7DD3FC),
+    background: Color(0xFFF5FAFF),
     textPrimary: Color(0xFF1E293B),
   );
 
