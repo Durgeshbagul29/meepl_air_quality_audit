@@ -10,7 +10,6 @@ import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/constants/enums.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/views/settings/widgets/font_option_tile.dart';
-import 'package:meepl_air_quality_audit/views/settings/widgets/settings_bullet.dart';
 import 'package:meepl_air_quality_audit/views/settings/widgets/theme_option_tile.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -134,23 +133,6 @@ class SettingsScreen extends StatelessWidget {
               Text(AppConstants.company, style: AppTextStyles.bodyBold),
               const SizedBox(height: 6),
               Text(AppConstants.projectTitle, style: AppTextStyles.body),
-            ]),
-          ),
-          const SizedBox(height: 12),
-          CommonCard(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Current limitations', style: AppTextStyles.h3),
-              const SizedBox(height: 8),
-              const SettingsBullet(
-                  'Audits are held in memory; closing the app clears them.'),
-              const SettingsBullet(
-                  'Signature PNG files are saved on the device (app documents folder).'),
-              const SettingsBullet(
-                  'Submit is a mock action; no server, login or cloud storage.'),
-              const SettingsBullet(
-                  'Report preview is on-screen only; no PDF is generated.'),
-              const SettingsBullet('Light mode only (Blue & Green themes available).'),
             ]),
           ),
         ]),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/common/widgets/appbar/common_app_bar.dart';
 import 'package:meepl_air_quality_audit/controllers/profile/profile_controller.dart';
@@ -47,23 +46,13 @@ class ProfileScreen extends StatelessWidget {
             ProfileLogoutTile(
               onTap: controller.confirmAndLogout,
             ),
-            const SizedBox(height: 16),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Iconsax.info_circle,
-                  size: 15,
-                  color: AppColors.textSecondary,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    AppConstants.mockNotice,
-                    style: AppTextStyles.caption,
-                  ),
-                ),
-              ],
+            const SizedBox(height: 20),
+            Center(
+              child: Text(
+                AppConstants.production,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.caption.copyWith(color: AppColors.primary),
+              ),
             ),
           ],
         ),

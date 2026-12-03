@@ -12,8 +12,8 @@ class AppConstants {
   static const String formTitle = 'Daily Site Monitoring Datasheet';
   static const String formId = 'Format D-01';
   static const String reportNoPrefix = 'MEEPL/BMC-SAQM/D-01/';
-  static const String mockNotice =
-      'Demo build: all records are sample data held in memory for this session only. Nothing is stored permanently or sent to any server.';
+  static const String production =
+      'Powered by AbracaDabra Softwware Solutions Pvt Ltd, Nashik\n All rights reserved © 2026';
 
   // Audit types
   static const String type4h = '4-h BAM only';
