@@ -48,37 +48,127 @@ class NavigationMenu extends StatelessWidget {
                   label: const Text('New Audit'),
                 ),
         ),
-        bottomNavigationBar: Obx(
-          () => NavigationBar(
-            selectedIndex:
-                controller.index.value.clamp(0, _screens.length - 1),
-            onDestinationSelected: controller.select,
-            destinations: [
-              NavigationDestination(
-                icon: const Icon(Iconsax.category, color: AppColors.textSecondary),
-                selectedIcon: Icon(Iconsax.category5, color: palette.primary),
-                label: 'Dashboard',
-              ),
-              NavigationDestination(
-                icon: const Icon(Iconsax.task_square, color: AppColors.textSecondary),
-                selectedIcon: Icon(Iconsax.task_square5, color: palette.primary),
-                label: 'Audits',
-              ),
-              NavigationDestination(
-                icon: const Icon(
-                  Icons.account_circle_outlined,
-                  color: AppColors.textSecondary,
-                ),
-                selectedIcon: Icon(
-                  Icons.account_circle,
-                  color: palette.primary,
-                ),
-                label: 'Profile',
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(24),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.tint(AppColors.black, 0.06),
+                blurRadius: 16,
+                offset: const Offset(0, -4),
               ),
             ],
+          ),
+          child: CustomPaint(
+            foregroundPainter: const _TopCurveBorderPainter(
+              color: AppColors.border,
+              radius: 24,
+              strokeWidth: 1.2,
+            ),
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24),
+              ),
+              child: Obx(
+                () => NavigationBar(
+                  backgroundColor: Colors.transparent,
+                  surfaceTintColor: Colors.transparent,
+                  elevation: 0,
+                  height: 70,
+                  selectedIndex:
+                      controller.index.value.clamp(0, _screens.length - 1),
+                  onDestinationSelected: controller.select,
+                  destinations: [
+                    NavigationDestination(
+                      icon: const Icon(
+                        Iconsax.category,
+                        color: AppColors.textSecondary,
+                      ),
+                      selectedIcon: Icon(
+                        Iconsax.category5,
+                        color: palette.primary,
+                      ),
+                      label: 'Dashboard',
+                    ),
+                    NavigationDestination(
+                      icon: const Icon(
+                        Iconsax.task_square,
+                        color: AppColors.textSecondary,
+                      ),
+                      selectedIcon: Icon(
+                        Iconsax.task_square5,
+                        color: palette.primary,
+                      ),
+                      label: 'Audits',
+                    ),
+                    NavigationDestination(
+                      icon: const Icon(
+                        Icons.account_circle_outlined,
+                        color: AppColors.textSecondary,
+                      ),
+                      selectedIcon: Icon(
+                        Icons.account_circle,
+                        color: palette.primary,
+                      ),
+                      label: 'Profile',
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),
     );
+  }
+}
+
+class _TopCurveBorderPainter extends CustomPainter {
+  const _TopCurveBorderPainter({
+    required this.color,
+    required this.radius,
+    required this.strokeWidth,
+  });
+
+  final Color color;
+  final double radius;
+  final double strokeWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final halfStroke = strokeWidth / 2;
+    final r = radius.clamp(0.0, size.width / 2);
+
+    final path = Path()
+      ..moveTo(halfStroke, r)
+      ..arcToPoint(
+        Offset(r, halfStroke),
+        radius: Radius.circular(r),
+        clockwise: true,
+      )
+      ..lineTo(size.width - r, halfStroke)
+      ..arcToPoint(
+        Offset(size.width - halfStroke, r),
+        radius: Radius.circular(r),
+        clockwise: true,
+      );
+
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _TopCurveBorderPainter oldDelegate) {
+    return oldDelegate.color != color ||
+        oldDelegate.radius != radius ||
+        oldDelegate.strokeWidth != strokeWidth;
   }
 }
