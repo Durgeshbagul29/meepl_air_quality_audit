@@ -61,32 +61,38 @@ class AuditReviewScreen extends StatelessWidget {
           bottomNavigationBar: SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(12),
-              child: Row(children: [
-                Expanded(
-                  child: CommonButton(
-                    label: 'Save Draft',
-                    icon: Iconsax.save_2,
-                    secondary: true,
-                    onPressed: c.saveDraft,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: CommonButton(
-                    label: 'Preview',
-                    icon: Iconsax.document_text,
-                    secondary: true,
-                    onPressed: () async {
-                      await c.saveDraft(silent: true);
-                      audits.openReport(c.audit);
-                    },
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Obx(() => CommonButton(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(children: [
+                    Expanded(
+                      child: CommonButton(
+                        label: 'Save Draft',
+                        icon: Iconsax.save_2,
+                        secondary: true,
+                        expand: true,
+                        onPressed: c.saveDraft,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: CommonButton(
+                        label: 'Preview',
+                        icon: Iconsax.document_text,
+                        secondary: true,
+                        expand: true,
+                        onPressed: () async {
+                          await c.saveDraft(silent: true);
+                          audits.openReport(c.audit);
+                        },
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: 8),
+                  Obx(() => CommonButton(
                         label: audits.isSubmitting.value ? 'Submitting...' : 'Final Submit',
                         icon: Iconsax.send_2,
+                        expand: true,
                         onPressed: audits.isSubmitting.value
                             ? null
                             : () async {
@@ -109,8 +115,8 @@ class AuditReviewScreen extends StatelessWidget {
                                 }
                               },
                       )),
-                ),
-              ]),
+                ],
+              ),
             ),
           ),
         );
