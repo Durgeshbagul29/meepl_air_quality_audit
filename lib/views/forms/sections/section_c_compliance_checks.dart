@@ -7,7 +7,6 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
-import 'package:meepl_air_quality_audit/utils/helpers/image_picker_helper.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
 import 'package:meepl_air_quality_audit/models/sc_compliance_model.dart';
@@ -43,7 +42,8 @@ class SectionCComplianceChecks extends StatelessWidget {
           const SubHeading('Compliance Supporting Photograph'),
           _CompliancePhotoCard(
             photo: a.compliancePhoto,
-            onPicked: c.setCompliancePhoto,
+            processing: c.isCompressingCompliancePhoto,
+            onPick: () => c.pickCompliancePhoto(context),
             onRemove: c.removeCompliancePhoto,
           ),
           const SizedBox(height: 12),
@@ -152,43 +152,21 @@ class _CheckCard extends StatelessWidget {
   }
 }
 
-class _CompliancePhotoCard extends StatefulWidget {
+class _CompliancePhotoCard extends StatelessWidget {
   const _CompliancePhotoCard({
     required this.photo,
-    required this.onPicked,
+    required this.processing,
+    required this.onPick,
     required this.onRemove,
   });
 
   final AttachmentModel? photo;
-  final Future<void> Function(String path) onPicked;
+  final bool processing;
+  final VoidCallback onPick;
   final Future<void> Function() onRemove;
 
   @override
-  State<_CompliancePhotoCard> createState() => _CompliancePhotoCardState();
-}
-
-class _CompliancePhotoCardState extends State<_CompliancePhotoCard> {
-  bool _processing = false;
-
-  Future<void> _pickImage() async {
-    if (_processing) return;
-    setState(() => _processing = true);
-    try {
-      final path = await ImagePickerHelper.pickAndCompressImage(
-        context,
-        prefix: 'sec_c',
-      );
-      if (path != null && mounted) {
-        await widget.onPicked(path);
-      }
-    } finally {
-      if (mounted) setState(() => _processing = false);
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final photo = widget.photo;
     return CommonCard(
       color: Colors.white,
       child: Column(
@@ -203,10 +181,10 @@ class _CompliancePhotoCardState extends State<_CompliancePhotoCard> {
             Align(
               alignment: Alignment.centerLeft,
               child: CommonButton(
-                label: _processing ? 'Compressing...' : 'Add image',
+                label: processing ? 'Compressing...' : 'Add image',
                 icon: Iconsax.gallery_add,
                 secondary: true,
-                onPressed: _processing ? null : _pickImage,
+                onPressed: processing ? null : onPick,
               ),
             )
           else
@@ -214,8 +192,9 @@ class _CompliancePhotoCardState extends State<_CompliancePhotoCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ImagePreviewWidget(
-                  path: photo.path,
+                  path: photo!.path,
                   height: 160,
+                  fit: BoxFit.cover,
                   placeholderText: 'No image',
                 ),
                 const SizedBox(height: 10),
@@ -225,16 +204,16 @@ class _CompliancePhotoCardState extends State<_CompliancePhotoCard> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     CommonButton(
-                      label: _processing ? 'Compressing...' : 'Replace image',
+                      label: processing ? 'Compressing...' : 'Replace image',
                       icon: Iconsax.gallery_edit,
                       secondary: true,
-                      onPressed: _processing ? null : _pickImage,
+                      onPressed: processing ? null : onPick,
                     ),
                     CommonButton(
                       label: 'Remove',
                       icon: Iconsax.trash,
                       secondary: true,
-                      onPressed: _processing ? null : widget.onRemove,
+                      onPressed: processing ? null : onRemove,
                     ),
                   ],
                 ),

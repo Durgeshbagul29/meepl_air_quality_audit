@@ -16,11 +16,13 @@ class ImagePreviewWidget extends StatelessWidget {
     this.height = 90,
     this.placeholderText = 'No image',
     this.whiteBackground = true,
+    this.fit = BoxFit.contain,
   });
   final String? path;
   final double height;
   final String placeholderText;
   final bool whiteBackground;
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +39,7 @@ class ImagePreviewWidget extends StatelessWidget {
       child: exists
           ? Image.file(
               File(path!),
-              fit: BoxFit.contain,
+              fit: fit,
               errorBuilder: (_, __, ___) => _placeholder('File unreadable'),
             )
           : _placeholder(path != null && path!.isNotEmpty ? 'File unavailable' : placeholderText),

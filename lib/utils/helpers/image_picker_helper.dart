@@ -19,6 +19,27 @@ class ImagePickerHelper {
 
   static final ImagePicker _picker = ImagePicker();
 
+  /// Shows a Camera / Gallery picker sheet and returns the raw picked file path.
+  /// Returns `null` if the user cancels or an error occurs.
+  static Future<String?> pickImagePath(BuildContext context) async {
+    final source = await showSourcePickerSheet(context);
+    if (source == null) return null;
+
+    try {
+      final XFile? picked = await _picker.pickImage(source: source);
+      return picked?.path;
+    } catch (e) {
+      Get.snackbar(
+        'Image Error',
+        'Could not select the image: $e',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: AppColors.error,
+        colorText: Colors.white,
+      );
+      return null;
+    }
+  }
+
   /// Shows a Camera / Gallery picker sheet, compresses the chosen image
   /// without visible quality loss, saves it locally, and returns the file path.
   /// Returns `null` if the user cancels or an error occurs.
@@ -28,16 +49,13 @@ class ImagePickerHelper {
     int maxDimension = 1920,
     int quality = 88,
   }) async {
-    final source = await showSourcePickerSheet(context);
-    if (source == null) return null;
+    final pickedPath = await pickImagePath(context);
+    if (pickedPath == null) return null;
 
     try {
-      final XFile? picked = await _picker.pickImage(source: source);
-      if (picked == null) return null;
-
       final compressor = Get.find<ImageCompressionService>();
       return await compressor.compressAndSaveFile(
-        picked.path,
+        pickedPath,
         prefix: prefix,
         maxDimension: maxDimension,
         quality: quality,

@@ -9,6 +9,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
+import 'package:meepl_air_quality_audit/models/sh_observation_model.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/common/widgets/buttons/common_button.dart';
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
@@ -94,38 +95,120 @@ class SectionHSiteObservations extends StatelessWidget {
             },
           ),
           const SubHeading('Attachments'),
-          const InfoBanner('UI-only phase: photo attachments are placeholders (no camera / gallery access). Real image files would be stored as files and paths, never as encoded text.'),
-          const SizedBox(height: 10),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: CommonButton(label: 'Add photo placeholder', icon: Iconsax.gallery_add, secondary: true, onPressed: c.addPlaceholderPhoto),
-          ),
-          const SizedBox(height: 10),
-          if (o.attachments.isEmpty)
-            const Text('No attachments added.', style: TextStyle(color: AppColors.textSecondary))
-          else
-            Wrap(spacing: 10, runSpacing: 10, children: [
-              for (final a in o.attachments)
-                SizedBox(
-                  width: 150,
-                  child: CommonCard(
-                    padding: const EdgeInsets.all(8),
-                    child: Column(children: [
-                      const ImagePreviewWidget(path: null, height: 70, placeholderText: 'Mock preview'),
-                      const SizedBox(height: 6),
-                      Text(a.label, style: AppTextStyles.caption, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
-                      IconButton(
-                        tooltip: 'Remove',
-                        onPressed: () => c.removeAttachment(a.id),
-                        icon: const Icon(Iconsax.trash, color: AppColors.error),
-                      ),
-                    ]),
+          CommonCard(
+            color: Colors.white,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Attach supporting site observation photographs (e.g., site conditions, dust control measures, or equipment setup).',
+                  style: TextStyle(fontSize: 14, height: 1.35),
+                ),
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: CommonButton(
+                    label: c.isCompressingObservationPhoto &&
+                            c.replacingObservationAttachmentId == null
+                        ? 'Compressing...'
+                        : 'Add image',
+                    icon: Iconsax.gallery_add,
+                    secondary: true,
+                    onPressed: c.isCompressingObservationPhoto
+                        ? null
+                        : () => c.pickObservationPhoto(context),
                   ),
                 ),
-            ]),
+                if (o.attachments.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  for (var idx = 0; idx < o.attachments.length; idx++) ...[
+                    if (idx > 0) const SizedBox(height: 12),
+                    _ObservationAttachmentItem(
+                      attachment: o.attachments[idx],
+                      isProcessing: c.isCompressingObservationPhoto,
+                      isReplacingThis: c.isCompressingObservationPhoto &&
+                          c.replacingObservationAttachmentId ==
+                              o.attachments[idx].id,
+                      onReplace: () => c.pickObservationPhoto(
+                        context,
+                        replaceAttachmentId: o.attachments[idx].id,
+                      ),
+                      onRemove: () =>
+                          c.removeAttachment(o.attachments[idx].id),
+                    ),
+                  ],
+                ],
+              ],
+            ),
+          ),
           const SizedBox(height: 24),
         ]);
       },
+    );
+  }
+}
+
+class _ObservationAttachmentItem extends StatelessWidget {
+  const _ObservationAttachmentItem({
+    required this.attachment,
+    required this.isProcessing,
+    required this.isReplacingThis,
+    required this.onReplace,
+    required this.onRemove,
+  });
+
+  final AttachmentModel attachment;
+  final bool isProcessing;
+  final bool isReplacingThis;
+  final VoidCallback onReplace;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            attachment.label,
+            style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 8),
+          ImagePreviewWidget(
+            path: attachment.path,
+            height: 160,
+            fit: BoxFit.cover,
+            placeholderText:
+                attachment.isPlaceholder ? 'Placeholder' : 'No image',
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              CommonButton(
+                label: isReplacingThis ? 'Compressing...' : 'Replace image',
+                icon: Iconsax.gallery_edit,
+                secondary: true,
+                onPressed: isProcessing ? null : onReplace,
+              ),
+              CommonButton(
+                label: 'Remove',
+                icon: Iconsax.trash,
+                secondary: true,
+                onPressed: isProcessing ? null : onRemove,
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

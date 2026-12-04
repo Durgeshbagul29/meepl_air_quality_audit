@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/audit_sync_controller.dart';
 import 'package:meepl_air_quality_audit/data/repositories/audit_repository.dart';
+import 'package:meepl_air_quality_audit/data/services/image_compression_service.dart';
 import 'package:meepl_air_quality_audit/data/services/local_file_service.dart';
 import 'package:meepl_air_quality_audit/data/services/validation_service.dart';
 import 'package:meepl_air_quality_audit/models/audit_model.dart';
@@ -14,6 +15,7 @@ import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/utils/constants/audit_status.dart';
 import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
 import 'package:meepl_air_quality_audit/utils/helpers/app_helpers.dart';
+import 'package:meepl_air_quality_audit/utils/helpers/image_picker_helper.dart';
 
 /// State for the ten-section Daily Datasheet form (Format D-01).
 ///
@@ -23,6 +25,7 @@ class DailyDatasheetController extends GetxController {
   final AuditRepository _repo = Get.find<AuditRepository>();
   final ValidationService validation = Get.find<ValidationService>();
   final LocalFileService _files = Get.find<LocalFileService>();
+  final ImageCompressionService _compressor = Get.find<ImageCompressionService>();
 
   AuditModel? _audit;
   AuditModel get audit => _audit!;
@@ -33,6 +36,10 @@ class DailyDatasheetController extends GetxController {
   final syncStatus = SyncStatus.pending.key.obs;
   final sectionCompletion = <String, bool>{}.obs;
   final sectionSyncStatus = <String, String>{}.obs;
+
+  bool isCompressingCompliancePhoto = false;
+  bool isCompressingObservationPhoto = false;
+  String? replacingObservationAttachmentId;
 
   final ScrollController scroll = ScrollController();
   final ScrollController tabScroll = ScrollController();
@@ -59,9 +66,16 @@ class DailyDatasheetController extends GetxController {
     }
   }
 
+  void _resetCompressionState() {
+    isCompressingCompliancePhoto = false;
+    isCompressingObservationPhoto = false;
+    replacingObservationAttachmentId = null;
+  }
+
   void startNew(AuditModel a) {
     _debounceTimer?.cancel();
     _pendingSectionIndex = null;
+    _resetCompressionState();
     _audit = a;
     _isPersisted = false;
     dirty = false;
@@ -75,6 +89,7 @@ class DailyDatasheetController extends GetxController {
   void open(AuditModel a) {
     _debounceTimer?.cancel();
     _pendingSectionIndex = null;
+    _resetCompressionState();
     _audit = a;
     _isPersisted = true;
     dirty = false;
@@ -107,12 +122,16 @@ class DailyDatasheetController extends GetxController {
 
   /// Structural / computed change: refreshes progress + section body, and
   /// persists the current section immediately to SQLite for saved drafts.
-  void changed() {
+  void changed() => _changedForSection(currentSection.value);
+
+  /// Marks [sectionIndex] as changed and flushes that specific section to SQLite
+  /// even if the user has already switched to another tab.
+  void _changedForSection(int sectionIndex) {
     dirty = true;
     _refreshReactiveSectionMaps();
     update(['progress', 'section']);
     if (_isPersisted) {
-      _flushSectionSave(currentSection.value);
+      _flushSectionSave(sectionIndex);
     }
   }
 
@@ -131,15 +150,19 @@ class DailyDatasheetController extends GetxController {
 
   Future<void> _flushSectionSave(int sectionIndex) async {
     if (!hasAudit || !_isPersisted) return;
-    _debounceTimer?.cancel();
-    _pendingSectionIndex = null;
+    if (_pendingSectionIndex == sectionIndex) {
+      _debounceTimer?.cancel();
+      _pendingSectionIndex = null;
+    }
 
     isSaving.value = true;
     try {
       _updateDraftLifecycleStatus();
       await _repo.saveSection(audit, sectionIndex, enqueueSync: true);
       syncStatus.value = audit.syncStatus;
-      dirty = false;
+      if (_pendingSectionIndex == null) {
+        dirty = false;
+      }
       _refreshReactiveSectionMaps();
       await _audits.reload();
       if (Get.isRegistered<AuditSyncController>()) {
@@ -214,7 +237,71 @@ class DailyDatasheetController extends GetxController {
     changed();
   }
 
+  /// Compresses [rawPath] in a background isolate and invokes [onSaved] only if
+  /// [targetAudit] is still the active audit when compression completes.
+  Future<void> _compressAndAttach({
+    required AuditModel targetAudit,
+    required String rawPath,
+    required String prefix,
+    required Future<void> Function(String savedPath) onSaved,
+  }) async {
+    try {
+      final savedPath = await _compressor.compressAndSaveFile(
+        rawPath,
+        prefix: prefix,
+      );
+      if (!hasAudit || !identical(_audit, targetAudit)) {
+        await _files.deleteIfExists(savedPath);
+        return;
+      }
+      await onSaved(savedPath);
+    } catch (e) {
+      Get.snackbar(
+        'Image Error',
+        'Could not process the selected image: $e',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    }
+  }
+
   // ---- Section C -----------------------------------------------------------
+
+  Future<void> pickCompliancePhoto(BuildContext context) async {
+    if (isCompressingCompliancePhoto || !hasAudit) return;
+    final targetAudit = audit;
+    final rawPath = await ImagePickerHelper.pickImagePath(context);
+    if (rawPath == null || !hasAudit || !identical(_audit, targetAudit)) return;
+
+    isCompressingCompliancePhoto = true;
+    update(['section']);
+    try {
+      await _compressAndAttach(
+        targetAudit: targetAudit,
+        rawPath: rawPath,
+        prefix: 'sec_c',
+        onSaved: (savedPath) async {
+          final old = targetAudit.compliancePhoto?.path;
+          targetAudit.compliancePhoto = AttachmentModel(
+            id: 'sc-att-${DateTime.now().microsecondsSinceEpoch}',
+            label: 'Compliance Supporting Photo',
+            path: savedPath,
+            isPlaceholder: false,
+          );
+          _changedForSection(2);
+          if (old != null && old != savedPath) {
+            await _files.deleteIfExists(old);
+          }
+        },
+      );
+    } finally {
+      if (identical(_audit, targetAudit)) {
+        isCompressingCompliancePhoto = false;
+        update(['section']);
+      }
+    }
+  }
 
   Future<void> setCompliancePhoto(String filePath) async {
     final old = audit.compliancePhoto?.path;
@@ -224,7 +311,7 @@ class DailyDatasheetController extends GetxController {
       path: filePath,
       isPlaceholder: false,
     );
-    changed();
+    _changedForSection(2);
     if (old != null && old != filePath) {
       await _files.deleteIfExists(old);
     }
@@ -233,26 +320,78 @@ class DailyDatasheetController extends GetxController {
   Future<void> removeCompliancePhoto() async {
     final old = audit.compliancePhoto?.path;
     audit.compliancePhoto = null;
-    changed();
+    _changedForSection(2);
     await _files.deleteIfExists(old);
   }
 
   // ---- Section H -----------------------------------------------------------
 
-  void addPlaceholderPhoto() {
-    final n = audit.observation.attachments.length + 1;
-    audit.observation.attachments.add(
-      AttachmentModel(
-        id: 'att-${DateTime.now().microsecondsSinceEpoch}',
-        label: 'Photo $n (placeholder)',
-      ),
-    );
-    changed();
+  Future<void> pickObservationPhoto(
+    BuildContext context, {
+    String? replaceAttachmentId,
+  }) async {
+    if (isCompressingObservationPhoto || !hasAudit) return;
+    final targetAudit = audit;
+    final rawPath = await ImagePickerHelper.pickImagePath(context);
+    if (rawPath == null || !hasAudit || !identical(_audit, targetAudit)) return;
+
+    isCompressingObservationPhoto = true;
+    replacingObservationAttachmentId = replaceAttachmentId;
+    update(['section']);
+    try {
+      await _compressAndAttach(
+        targetAudit: targetAudit,
+        rawPath: rawPath,
+        prefix: 'sec_h',
+        onSaved: (savedPath) async {
+          final attachments = targetAudit.observation.attachments;
+          if (replaceAttachmentId != null) {
+            final idx = attachments.indexWhere((a) => a.id == replaceAttachmentId);
+            if (idx != -1) {
+              final existing = attachments[idx];
+              final old = existing.isPlaceholder ? null : existing.path;
+              attachments[idx] = AttachmentModel(
+                id: existing.id,
+                label: existing.label,
+                path: savedPath,
+                isPlaceholder: false,
+              );
+              _changedForSection(7);
+              if (old != null && old != savedPath) {
+                await _files.deleteIfExists(old);
+              }
+              return;
+            }
+          }
+          final n = attachments.length + 1;
+          attachments.add(
+            AttachmentModel(
+              id: 'att-${DateTime.now().microsecondsSinceEpoch}',
+              label: 'Site Photo $n',
+              path: savedPath,
+              isPlaceholder: false,
+            ),
+          );
+          _changedForSection(7);
+        },
+      );
+    } finally {
+      if (identical(_audit, targetAudit)) {
+        isCompressingObservationPhoto = false;
+        replacingObservationAttachmentId = null;
+        update(['section']);
+      }
+    }
   }
 
-  void removeAttachment(String id) {
-    audit.observation.attachments.removeWhere((a) => a.id == id);
-    changed();
+  Future<void> removeAttachment(String id) async {
+    final idx = audit.observation.attachments.indexWhere((a) => a.id == id);
+    if (idx == -1) return;
+    final removed = audit.observation.attachments.removeAt(idx);
+    _changedForSection(7);
+    if (!removed.isPlaceholder) {
+      await _files.deleteIfExists(removed.path);
+    }
   }
 
   // ---- Section J (signatures) ----------------------------------------------
@@ -334,6 +473,13 @@ class DailyDatasheetController extends GetxController {
 
   Future<void> resetForm() async {
     final old = audit;
+    _resetCompressionState();
+    await _files.deleteIfExists(old.compliancePhoto?.path);
+    for (final att in old.observation.attachments) {
+      if (!att.isPlaceholder) {
+        await _files.deleteIfExists(att.path);
+      }
+    }
     for (final s in old.signoffs) {
       await _files.deleteIfExists(s.signatureImagePath);
     }
@@ -358,10 +504,12 @@ class DailyDatasheetController extends GetxController {
     if (!hasAudit) return;
     _debounceTimer?.cancel();
     _pendingSectionIndex = null;
+    _resetCompressionState();
     final a = audit;
     if (_isPersisted) {
       await _audits.deleteDraft(a);
     } else {
+      await _files.deleteIfExists(a.compliancePhoto?.path);
       for (final s in a.signoffs) {
         await _files.deleteIfExists(s.signatureImagePath);
       }

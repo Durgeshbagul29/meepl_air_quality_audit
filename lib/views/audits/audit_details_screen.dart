@@ -98,6 +98,7 @@ class AuditDetailsScreen extends StatelessWidget {
               ImagePreviewWidget(
                 path: a.compliancePhoto!.path,
                 height: 160,
+                fit: BoxFit.cover,
                 placeholderText: 'No image',
               ),
             ] else
@@ -119,10 +120,30 @@ class AuditDetailsScreen extends StatelessWidget {
             for (final r in a.meteorological.rows)
               _kv(r.parameter, 'min ${_d(r.min)} • max ${_d(r.max)} • avg ${_d(r.avg)}'),
           ])),
-          _card('Section H – Site observations', Column(children: [
+          _card('Section H – Site observations', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _kv('Activities', _d(a.observation.activities)),
             _kv('Dust control', a.observation.dustControls.isEmpty ? '—' : a.observation.dustControls.join(', ')),
             _kv('Photographs', _d(a.observation.photoNumbers)),
+            if (a.observation.attachments.any((att) => !att.isPlaceholder && att.path != null && att.path!.isNotEmpty)) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Attached photographs',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              ),
+              const SizedBox(height: 6),
+              for (final att in a.observation.attachments)
+                if (!att.isPlaceholder && att.path != null && att.path!.isNotEmpty) ...[
+                  Text(att.label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 4),
+                  ImagePreviewWidget(
+                    path: att.path,
+                    height: 160,
+                    fit: BoxFit.cover,
+                    placeholderText: 'No image',
+                  ),
+                  const SizedBox(height: 8),
+                ],
+            ],
           ])),
           _card('Section I – Conclusion', Column(children: [
             _kv('Classification', a.conclusion.selected == AppConstants.cProvisional

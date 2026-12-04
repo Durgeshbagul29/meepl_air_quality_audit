@@ -248,13 +248,11 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
         const SizedBox(height: 10),
         const Text('Supporting Photograph:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
-        SizedBox(
-          width: 240,
-          child: ImagePreviewWidget(
-            path: a.compliancePhoto!.path,
-            height: 140,
-            placeholderText: 'No image',
-          ),
+        ImagePreviewWidget(
+          path: a.compliancePhoto!.path,
+          height: 180,
+          fit: BoxFit.contain,
+          placeholderText: 'No image',
         ),
       ],
     ]);
@@ -371,6 +369,23 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
         ['Raw data file name', o.rawDataFile],
         ['Any other observation', o.other],
       ]),
+      if (o.attachments.any((att) => !att.isPlaceholder && att.path != null && att.path!.isNotEmpty)) ...[
+        const SizedBox(height: 10),
+        const Text('Attached Photographs:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        for (final att in o.attachments)
+          if (!att.isPlaceholder && att.path != null && att.path!.isNotEmpty) ...[
+            Text(att.label, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 4),
+            ImagePreviewWidget(
+              path: att.path,
+              height: 180,
+              fit: BoxFit.contain,
+              placeholderText: 'No image',
+            ),
+            const SizedBox(height: 8),
+          ],
+      ],
       _h(8),
       Text(sel == null ? 'Conclusion not selected.' : (sel == AppConstants.cProvisional ? AppConstants.provisionalText : sel),
           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
