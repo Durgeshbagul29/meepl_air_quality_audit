@@ -217,21 +217,6 @@ class DailyDatasheetController extends GetxController {
     changed();
   }
 
-  // ---- Section I -----------------------------------------------------------
-
-  void selectConclusion(String option) {
-    final c = audit.conclusion;
-    c.selected = option;
-    // Convenience prefill from Section A (never from invented data).
-    if (AppConstants.conclusionTemplates[option]?.labels.containsKey('site') ??
-        false) {
-      if (c.valueOf(option, 'site').isEmpty && audit.site.siteId.isNotEmpty) {
-        c.setValue(option, 'site', audit.site.siteId);
-      }
-    }
-    changed();
-  }
-
   // ---- Section J (signatures) ----------------------------------------------
 
   Future<void> setSignature(int index, String newPath) async {

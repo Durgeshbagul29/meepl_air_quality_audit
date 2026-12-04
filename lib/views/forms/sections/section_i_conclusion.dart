@@ -48,8 +48,8 @@ class SectionIConclusion extends StatelessWidget {
           FormSectionHeader(index: 8, complete: c.isComplete(8)),
           InfoBanner(
             adv == null
-                ? 'Incomplete data: Section C and the R² values in Section F are needed before an indicative classification can be shown. Choose the conclusion that applies.'
-                : 'Indicative check from entered data (per classification rules): $adv. The final selection is yours.',
+                ? 'Incomplete data: Section C and the R² values in Section F are needed before an indicative classification can be shown. Conclusion classification is fetched from the backend (read-only).'
+                : 'Indicative check from entered data (per classification rules): $adv. Final classification is fetched from the backend (read-only).',
             color: adv == null ? AppColors.warning : AppColors.primary,
             icon: adv == null ? Iconsax.warning_2 : Iconsax.lamp_on,
           ),
@@ -113,60 +113,55 @@ class _OptionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Get.find<DailyDatasheetController>();
     final con = c.audit.conclusion;
-    final selected = con.selected == option;
     final tpl = AppConstants.conclusionTemplates[option];
     final isProv = option == AppConstants.cProvisional;
-    final palette = AppColors.of(context);
-    return Container(
+    return CommonCard(
       margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: selected ? palette.primary : AppColors.border, width: selected ? 2 : 1),
-      ),
-      child: CommonCard(
-        color: selected ? palette.primaryLight : Colors.white,
-        onTap: () => c.selectConclusion(option),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Icon(selected ? Iconsax.record_circle5 : Iconsax.record,
-                color: selected ? palette.primary : AppColors.textSecondary),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(isProv ? AppConstants.provisionalText : option, style: AppTextStyles.h3),
+      color: Colors.white,
+      borderColor: AppColors.border,
+      borderWidth: 1,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(
+          isProv ? AppConstants.provisionalText : option,
+          style: AppTextStyles.h3.copyWith(color: Colors.black),
+        ),
+        if (isProv)
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text(
+              'Source classification only – no additional paragraph is defined for this option.',
+              style: TextStyle(fontSize: 12.5, color: Colors.black87),
             ),
-          ]),
-          if (isProv)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text('Source classification only – no additional paragraph is defined for this option.',
-                  style: AppTextStyles.caption),
-            )
-          else if (tpl != null) ...[
-            const SizedBox(height: 10),
-            Text(SectionIConclusion.render(option, con.values[option] ?? {}),
-                style: const TextStyle(fontSize: 13.5, height: 1.45)),
-            if (selected) ...[
-              const SizedBox(height: 12),
-              FieldGrid(children: [
-                for (final e in tpl.labels.entries)
-                  FormTextField(
-                    key: ValueKey('c_${option}_${e.key}_${c.formVersion}'),
-                    label: e.value,
-                    initialValue: con.valueOf(option, e.key),
-                    onChanged: (x) {
-                      con.setValue(option, e.key, x);
-                      c.changed();
-                    },
-                  ),
-              ]),
-            ] else
-              const Padding(
-                padding: EdgeInsets.only(top: 6),
-                child: Text('Tap to select and edit values', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          )
+        else if (tpl != null) ...[
+          const SizedBox(height: 10),
+          Text.rich(
+            TextSpan(
+              style: const TextStyle(
+                fontSize: 13.5,
+                height: 1.5,
+                color: Colors.black,
               ),
-          ],
-        ]),
-      ),
+              children: [
+                for (final s in tpl.segments)
+                  if (s.startsWith('{') && s.endsWith('}'))
+                    TextSpan(
+                      text: () {
+                        final v = (con.values[option]?[s.substring(1, s.length - 1)] ?? '').trim();
+                        return v.isEmpty ? '______' : v;
+                      }(),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: Colors.black,
+                      ),
+                    )
+                  else
+                    TextSpan(text: s),
+              ],
+            ),
+          ),
+        ],
+      ]),
     );
   }
 }
