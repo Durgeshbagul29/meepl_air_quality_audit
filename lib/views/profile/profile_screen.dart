@@ -51,7 +51,7 @@ class ProfileScreen extends StatelessWidget {
               child: Text(
                 AppConstants.production,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.caption.copyWith(color: AppColors.primary),
+                style: AppTextStyles.caption.copyWith(color: AppColors.black),
               ),
             ),
           ],
