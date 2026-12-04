@@ -112,14 +112,12 @@ class AuditController extends GetxController {
     await reload();
   }
 
-  /// Creates a new local-first draft audit in SQLite and opens the form.
+  /// Opens the form with a new in-memory audit; it is persisted as a draft
+  /// only when the user explicitly saves it.
   void createNewAudit({bool fromMainMenu = false}) {
     final draft = _repo.buildNewDraft();
-    audits.insert(0, draft);
-    version.value++;
     final ds = Get.find<DailyDatasheetController>();
     ds.startNew(draft);
-    unawaited(_repo.persistNewDraft(draft).then((_) => reload()));
     Get.toNamed(
       RouteNames.datasheet,
       arguments: fromMainMenu

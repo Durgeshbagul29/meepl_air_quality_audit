@@ -36,6 +36,7 @@ class DailyDatasheetController extends GetxController {
 
   final ScrollController scroll = ScrollController();
   bool dirty = false;
+  bool _isPersisted = false;
   int formVersion = 0;
 
   Timer? _debounceTimer;
@@ -47,6 +48,7 @@ class DailyDatasheetController extends GetxController {
     _debounceTimer?.cancel();
     _pendingSectionIndex = null;
     _audit = a;
+    _isPersisted = false;
     dirty = false;
     currentSection.value = 0;
     syncStatus.value = a.syncStatus;
@@ -59,6 +61,7 @@ class DailyDatasheetController extends GetxController {
     _debounceTimer?.cancel();
     _pendingSectionIndex = null;
     _audit = a;
+    _isPersisted = true;
     dirty = false;
     currentSection.value = 0;
     syncStatus.value = a.syncStatus;
@@ -88,16 +91,18 @@ class DailyDatasheetController extends GetxController {
   }
 
   /// Structural / computed change: refreshes progress + section body, and
-  /// persists the current section immediately to SQLite.
+  /// persists the current section immediately to SQLite for saved drafts.
   void changed() {
     dirty = true;
     _refreshReactiveSectionMaps();
     update(['progress', 'section']);
-    _flushSectionSave(currentSection.value);
+    if (_isPersisted) {
+      _flushSectionSave(currentSection.value);
+    }
   }
 
   void _scheduleSectionAutoSave(int sectionIndex) {
-    if (!hasAudit) return;
+    if (!hasAudit || !_isPersisted) return;
     _pendingSectionIndex = sectionIndex;
     _debounceTimer?.cancel();
     _debounceTimer = Timer(const Duration(milliseconds: 500), () {
@@ -110,7 +115,7 @@ class DailyDatasheetController extends GetxController {
   }
 
   Future<void> _flushSectionSave(int sectionIndex) async {
-    if (!hasAudit) return;
+    if (!hasAudit || !_isPersisted) return;
     _debounceTimer?.cancel();
     _pendingSectionIndex = null;
 
@@ -149,7 +154,9 @@ class DailyDatasheetController extends GetxController {
   void goTo(int i) {
     if (i < 0 || i >= sectionCount) return;
     final previous = currentSection.value;
-    if (hasAudit && (dirty || _debounceTimer?.isActive == true)) {
+    if (hasAudit &&
+        _isPersisted &&
+        (dirty || _debounceTimer?.isActive == true)) {
       unawaited(_flushSectionSave(previous));
     }
     currentSection.value = i;
@@ -261,8 +268,13 @@ class DailyDatasheetController extends GetxController {
     isSaving.value = true;
     try {
       final a = audit;
+      final isFirstSave = !_isPersisted;
       a.saveCount++;
       _updateDraftLifecycleStatus();
+      if (isFirstSave) {
+        await _repo.persistNewDraft(a);
+        _isPersisted = true;
+      }
       await _repo.saveAllSections(a, enqueueSync: true);
       syncStatus.value = a.syncStatus;
       dirty = false;
@@ -288,9 +300,10 @@ class DailyDatasheetController extends GetxController {
     }
   }
 
-  /// Called when the form screen closes; flushes any pending section edits to SQLite.
+  /// Called when the form screen closes; flushes any pending section edits to SQLite
+  /// for drafts that have already been saved.
   void persistOnExit() {
-    if (!hasAudit) return;
+    if (!hasAudit || !_isPersisted) return;
     if (dirty || _debounceTimer?.isActive == true) {
       unawaited(_flushSectionSave(currentSection.value));
     }
@@ -302,14 +315,20 @@ class DailyDatasheetController extends GetxController {
       await _files.deleteIfExists(s.signatureImagePath);
     }
     _audit = AuditModel(id: old.id, isSample: old.isSample);
-    dirty = true;
     formVersion++;
     currentSection.value = 0;
-    await _repo.saveAllSections(audit, enqueueSync: true);
+    if (_isPersisted) {
+      dirty = true;
+      await _repo.saveAllSections(audit, enqueueSync: true);
+      await _audits.reload();
+    } else {
+      dirty = false;
+    }
     _refreshReactiveSectionMaps();
-    await _audits.reload();
     update(['progress', 'section']);
-    AppHelpers.info('Form reset and saved locally.');
+    AppHelpers.info(
+      _isPersisted ? 'Form reset and saved locally.' : 'Form reset.',
+    );
   }
 
   Future<void> discard() async {
@@ -317,8 +336,20 @@ class DailyDatasheetController extends GetxController {
     _debounceTimer?.cancel();
     _pendingSectionIndex = null;
     final a = audit;
-    await _audits.deleteDraft(a);
+    if (_isPersisted) {
+      await _audits.deleteDraft(a);
+    } else {
+      for (final s in a.signoffs) {
+        await _files.deleteIfExists(s.signatureImagePath);
+      }
+      for (final att in a.observation.attachments) {
+        if (!att.isPlaceholder) {
+          await _files.deleteIfExists(att.path);
+        }
+      }
+    }
     dirty = false;
+    _isPersisted = false;
     _audit = null;
   }
 
