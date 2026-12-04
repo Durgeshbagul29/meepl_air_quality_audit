@@ -35,6 +35,7 @@ class DailyDatasheetController extends GetxController {
   final sectionSyncStatus = <String, String>{}.obs;
 
   final ScrollController scroll = ScrollController();
+  final ScrollController tabScroll = ScrollController();
   bool dirty = false;
   bool _isPersisted = false;
   int formVersion = 0;
@@ -44,13 +45,27 @@ class DailyDatasheetController extends GetxController {
 
   int get sectionCount => AppConstants.sections.length;
 
+  void _resetScrollPositions() {
+    if (scroll.hasClients) scroll.jumpTo(0);
+    if (tabScroll.hasClients) tabScroll.jumpTo(0);
+  }
+
+  /// Resets the active section to Tab A (index 0) and scrolls to the start.
+  void resetToFirstSection({bool notify = false}) {
+    currentSection.value = 0;
+    _resetScrollPositions();
+    if (notify) {
+      update(['progress', 'section']);
+    }
+  }
+
   void startNew(AuditModel a) {
     _debounceTimer?.cancel();
     _pendingSectionIndex = null;
     _audit = a;
     _isPersisted = false;
     dirty = false;
-    currentSection.value = 0;
+    resetToFirstSection();
     syncStatus.value = a.syncStatus;
     _refreshReactiveSectionMaps();
     formVersion++;
@@ -63,7 +78,7 @@ class DailyDatasheetController extends GetxController {
     _audit = a;
     _isPersisted = true;
     dirty = false;
-    currentSection.value = 0;
+    resetToFirstSection();
     syncStatus.value = a.syncStatus;
     _refreshReactiveSectionMaps();
     formVersion++;
@@ -301,7 +316,7 @@ class DailyDatasheetController extends GetxController {
     }
     _audit = AuditModel(id: old.id, isSample: old.isSample);
     formVersion++;
-    currentSection.value = 0;
+    resetToFirstSection();
     if (_isPersisted) {
       dirty = true;
       await _repo.saveAllSections(audit, enqueueSync: true);
@@ -342,6 +357,7 @@ class DailyDatasheetController extends GetxController {
   void onClose() {
     _debounceTimer?.cancel();
     scroll.dispose();
+    tabScroll.dispose();
     super.onClose();
   }
 }

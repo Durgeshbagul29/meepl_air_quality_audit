@@ -53,6 +53,7 @@ class _DailyDatasheetScreenState extends State<DailyDatasheetScreen> {
     super.initState();
     final args = Get.arguments;
     _fromMainMenu = args is Map && args['fromMainMenu'] == true;
+    c.resetToFirstSection();
   }
 
   @override
@@ -219,6 +220,7 @@ class _ProgressHeader extends StatelessWidget {
         SizedBox(
           height: 40,
           child: ListView.separated(
+            controller: c.tabScroll,
             scrollDirection: Axis.horizontal,
             itemCount: c.sectionCount,
             separatorBuilder: (_, __) => const SizedBox(width: 8),
