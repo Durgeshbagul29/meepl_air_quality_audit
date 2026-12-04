@@ -53,37 +53,77 @@ class DashboardScreen extends StatelessWidget {
                     label: const Text('Report'),
                   ),
                 ]),
-                const SizedBox(height: 6),
-                LayoutBuilder(builder: (context, c) {
-                  final cols = c.maxWidth >= 700 ? 4 : 2;
-                  const gap = 12.0;
-                  final w = (c.maxWidth - gap * (cols - 1)) / cols;
-                  Widget box(Widget child) => SizedBox(width: w, child: child);
-                  return Wrap(spacing: gap, runSpacing: gap, children: [
-                    box(StatisticsCard(label: 'Total Audits', value: st.total, icon: Iconsax.clipboard_text, color: palette.primary, onTap: () => Get.toNamed(RouteNames.auditReport, arguments: 'all'))),
-                    box(StatisticsCard(label: 'Completed Audits', value: st.completed, icon: Iconsax.clipboard_tick, color: AppColors.successLight, onTap: () => Get.toNamed(RouteNames.auditReport, arguments: 'completed'))),
-                    box(StatisticsCard(label: 'Draft Audits', value: st.draft, icon: Iconsax.note_2, color: AppColors.textSecondary, onTap: () => Get.toNamed(RouteNames.auditReport, arguments: 'draft'))),
-                    box(StatisticsCard(label: 'Pending Audits', value: st.pending, icon: Iconsax.clock, color: AppColors.warning, onTap: () => Get.toNamed(RouteNames.auditReport, arguments: 'pending'))),
-                  ]);
-                }),
+                const SizedBox(height: 10),
+                _DashboardCardGrid(
+                  children: [
+                    StatisticsCard(
+                      label: 'Total Audits',
+                      value: st.total,
+                      icon: Iconsax.clipboard_text,
+                      color: palette.primary,
+                      onTap: () => Get.toNamed(RouteNames.auditReport, arguments: 'all'),
+                    ),
+                    StatisticsCard(
+                      label: 'Completed Audits',
+                      value: st.completed,
+                      icon: Iconsax.clipboard_tick,
+                      color: AppColors.success,
+                      onTap: () => Get.toNamed(RouteNames.auditReport, arguments: 'completed'),
+                    ),
+                    StatisticsCard(
+                      label: 'Draft Audits',
+                      value: st.draft,
+                      icon: Iconsax.note_2,
+                      color: AppColors.textSecondary,
+                      onTap: () => Get.toNamed(RouteNames.auditReport, arguments: 'draft'),
+                    ),
+                    StatisticsCard(
+                      label: 'Pending Audits',
+                      value: st.pending,
+                      icon: Iconsax.clock,
+                      color: AppColors.warning,
+                      onTap: () => Get.toNamed(RouteNames.auditReport, arguments: 'pending'),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 22),
                 Text('Quick actions', style: AppTextStyles.h2),
                 const SizedBox(height: 10),
-                LayoutBuilder(builder: (context, c) {
-                  final cols = c.maxWidth >= 700 ? 4 : 2;
-                  const gap = 12.0;
-                  final w = (c.maxWidth - gap * (cols - 1)) / cols;
-                  Widget box(Widget child) => SizedBox(width: w, child: child);
-                  return Wrap(spacing: gap, runSpacing: gap, children: [
-                    box(QuickActionCard(label: 'Create New Audit', icon: Iconsax.note_add, onTap: audits.createNewAudit)),
-                    box(QuickActionCard(label: 'View All Audits', icon: Iconsax.task_square, onTap: () {
-                      audits.clearFilters();
-                      nav.goToAudits();
-                    })),
-                    box(QuickActionCard(label: 'Continue Draft', icon: Iconsax.play_circle, onTap: () => Get.toNamed(RouteNames.draftAudits))),
-                    box(QuickActionCard(label: 'Completed Reports', icon: Iconsax.document_text, onTap: audits.showCompleted)),
-                  ]);
-                }),
+                _DashboardCardGrid(
+                  children: [
+                    QuickActionCard(
+                      label: 'Create New Audit',
+                      subtitle: 'Start field inspection',
+                      icon: Iconsax.note_add,
+                      color: palette.primary,
+                      onTap: audits.createNewAudit,
+                    ),
+                    QuickActionCard(
+                      label: 'View All Audits',
+                      subtitle: 'Browse & filter records',
+                      icon: Iconsax.task_square,
+                      color: AppColors.info,
+                      onTap: () {
+                        audits.clearFilters();
+                        nav.goToAudits();
+                      },
+                    ),
+                    QuickActionCard(
+                      label: 'Continue Draft',
+                      subtitle: 'Resume saved work',
+                      icon: Iconsax.play_circle,
+                      color: AppColors.warning,
+                      onTap: () => Get.toNamed(RouteNames.draftAudits),
+                    ),
+                    QuickActionCard(
+                      label: 'Completed Reports',
+                      subtitle: 'Review & export PDFs',
+                      icon: Iconsax.document_text,
+                      color: AppColors.success,
+                      onTap: audits.showCompleted,
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 22),
                 Row(children: [
                   Text('Recent audits', style: AppTextStyles.h2),
@@ -124,6 +164,48 @@ class DashboardScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Responsive 2-column (mobile) / 4-column (tablet+) grid with equal-height rows.
+class _DashboardCardGrid extends StatelessWidget {
+  const _DashboardCardGrid({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cols = constraints.maxWidth >= 700 ? 4 : 2;
+        const gap = 12.0;
+        final rows = <Widget>[];
+
+        for (var i = 0; i < children.length; i += cols) {
+          if (i > 0) rows.add(const SizedBox(height: gap));
+          final rowItems = <Widget>[];
+          for (var j = 0; j < cols; j++) {
+            if (j > 0) rowItems.add(const SizedBox(width: gap));
+            final idx = i + j;
+            rowItems.add(
+              Expanded(
+                child: idx < children.length ? children[idx] : const SizedBox.shrink(),
+              ),
+            );
+          }
+          rows.add(
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: rowItems,
+              ),
+            ),
+          );
+        }
+
+        return Column(children: rows);
+      },
     );
   }
 }
