@@ -194,28 +194,32 @@ class _CompliancePhotoCard extends StatelessWidget {
                 ImagePreviewWidget(
                   path: photo!.path,
                   height: 160,
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain,
                   placeholderText: 'No image',
                 ),
                 const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    CommonButton(
-                      label: processing ? 'Compressing...' : 'Replace image',
-                      icon: Iconsax.gallery_edit,
-                      secondary: true,
-                      onPressed: processing ? null : onPick,
-                    ),
-                    CommonButton(
-                      label: 'Remove',
-                      icon: Iconsax.trash,
-                      secondary: true,
-                      onPressed: processing ? null : onRemove,
-                    ),
-                  ],
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      CommonButton(
+                        label: processing ? 'Compressing...' : 'Replace image',
+                        icon: Iconsax.gallery_edit,
+                        secondary: true,
+                        onPressed: processing ? null : onPick,
+                      ),
+                      CommonButton(
+                        label: 'Remove',
+                        icon: Iconsax.trash,
+                        secondary: true,
+                        onPressed: processing ? null : onRemove,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

@@ -183,29 +183,33 @@ class _ObservationAttachmentItem extends StatelessWidget {
           ImagePreviewWidget(
             path: attachment.path,
             height: 160,
-            fit: BoxFit.cover,
+            fit: BoxFit.contain,
             placeholderText:
                 attachment.isPlaceholder ? 'Placeholder' : 'No image',
           ),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              CommonButton(
-                label: isReplacingThis ? 'Compressing...' : 'Replace image',
-                icon: Iconsax.gallery_edit,
-                secondary: true,
-                onPressed: isProcessing ? null : onReplace,
-              ),
-              CommonButton(
-                label: 'Remove',
-                icon: Iconsax.trash,
-                secondary: true,
-                onPressed: isProcessing ? null : onRemove,
-              ),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                CommonButton(
+                  label: isReplacingThis ? 'Compressing...' : 'Replace image',
+                  icon: Iconsax.gallery_edit,
+                  secondary: true,
+                  onPressed: isProcessing ? null : onReplace,
+                ),
+                CommonButton(
+                  label: 'Remove',
+                  icon: Iconsax.trash,
+                  secondary: true,
+                  onPressed: isProcessing ? null : onRemove,
+                ),
+              ],
+            ),
           ),
         ],
       ),

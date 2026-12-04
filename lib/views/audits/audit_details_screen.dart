@@ -98,7 +98,7 @@ class AuditDetailsScreen extends StatelessWidget {
               ImagePreviewWidget(
                 path: a.compliancePhoto!.path,
                 height: 160,
-                fit: BoxFit.cover,
+                fit: BoxFit.contain,
                 placeholderText: 'No image',
               ),
             ] else
@@ -138,7 +138,7 @@ class AuditDetailsScreen extends StatelessWidget {
                   ImagePreviewWidget(
                     path: att.path,
                     height: 160,
-                    fit: BoxFit.cover,
+                    fit: BoxFit.contain,
                     placeholderText: 'No image',
                   ),
                   const SizedBox(height: 8),
