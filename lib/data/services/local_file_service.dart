@@ -22,6 +22,23 @@ class LocalFileService {
     return file.path;
   }
 
+  Future<Directory> imagesDir() async {
+    final base = await getApplicationDocumentsDirectory();
+    final dir = Directory('${base.path}${Platform.pathSeparator}audit_images');
+    if (!await dir.exists()) {
+      await dir.create(recursive: true);
+    }
+    return dir;
+  }
+
+  /// Writes [bytes] to [fileName] inside the audit images directory and returns the path.
+  Future<String> saveImageBytes(String fileName, Uint8List bytes) async {
+    final dir = await imagesDir();
+    final file = File('${dir.path}${Platform.pathSeparator}$fileName');
+    await file.writeAsBytes(bytes, flush: true);
+    return file.path;
+  }
+
   bool existsSync(String? path) {
     if (path == null || path.isEmpty) return false;
     try {

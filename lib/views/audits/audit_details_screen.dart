@@ -17,6 +17,7 @@ import 'package:meepl_air_quality_audit/common/widgets/states/empty_state_widget
 import 'package:meepl_air_quality_audit/common/widgets/states/status_badge.dart';
 import 'package:meepl_air_quality_audit/utils/helpers/app_helpers.dart';
 import 'package:meepl_air_quality_audit/utils/popups/loaders.dart';
+import 'package:meepl_air_quality_audit/views/forms/widgets/image_preview_widget.dart';
 
 class AuditDetailsScreen extends StatelessWidget {
   const AuditDetailsScreen({super.key});
@@ -84,9 +85,23 @@ class AuditDetailsScreen extends StatelessWidget {
                 ),
               ),
           ])),
-          _card('Section C – Compliance', Column(children: [
+          _card('Section C – Compliance', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _kv('Deficiencies', '${a.deficiencyCount}'),
             _kv('Unanswered checks', '${a.unansweredChecks}'),
+            if (a.compliancePhoto?.path != null && a.compliancePhoto!.path!.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Supporting photograph',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              ),
+              const SizedBox(height: 6),
+              ImagePreviewWidget(
+                path: a.compliancePhoto!.path,
+                height: 160,
+                placeholderText: 'No image',
+              ),
+            ] else
+              _kv('Supporting photograph', 'None'),
           ])),
           _card('Section D – Hourly comparison', Column(children: [
             _kv('Hourly rows', '${s.hourCount}'),

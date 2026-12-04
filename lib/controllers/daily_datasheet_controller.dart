@@ -214,6 +214,29 @@ class DailyDatasheetController extends GetxController {
     changed();
   }
 
+  // ---- Section C -----------------------------------------------------------
+
+  Future<void> setCompliancePhoto(String filePath) async {
+    final old = audit.compliancePhoto?.path;
+    audit.compliancePhoto = AttachmentModel(
+      id: 'sc-att-${DateTime.now().microsecondsSinceEpoch}',
+      label: 'Compliance Supporting Photo',
+      path: filePath,
+      isPlaceholder: false,
+    );
+    changed();
+    if (old != null && old != filePath) {
+      await _files.deleteIfExists(old);
+    }
+  }
+
+  Future<void> removeCompliancePhoto() async {
+    final old = audit.compliancePhoto?.path;
+    audit.compliancePhoto = null;
+    changed();
+    await _files.deleteIfExists(old);
+  }
+
   // ---- Section H -----------------------------------------------------------
 
   void addPlaceholderPhoto() {

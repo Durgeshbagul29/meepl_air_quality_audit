@@ -244,6 +244,19 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
       const SizedBox(height: 6),
       Text('Deficiencies: ${a.deficiencyCount}   |   Unanswered: ${a.unansweredChecks}',
           style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+      if (a.compliancePhoto?.path != null && a.compliancePhoto!.path!.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        const Text('Supporting Photograph:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        SizedBox(
+          width: 240,
+          child: ImagePreviewWidget(
+            path: a.compliancePhoto!.path,
+            height: 140,
+            placeholderText: 'No image',
+          ),
+        ),
+      ],
     ]);
   }
 

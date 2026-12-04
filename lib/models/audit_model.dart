@@ -27,6 +27,7 @@ class AuditModel {
   SiteModel site;
   List<InstrumentModel> instruments;
   List<ComplianceModel> compliance;
+  AttachmentModel? compliancePhoto;
   List<HourlyReadingModel> hourly;
   GravimetricModel gravimetric;
   StatisticalModel statistical;
@@ -74,7 +75,10 @@ class AuditModel {
       case AuditSectionKeys.sb:
         return {'instruments': instruments.map((e) => e.toJson()).toList()};
       case AuditSectionKeys.sc:
-        return {'compliance': compliance.map((e) => e.toJson()).toList()};
+        return {
+          'compliance': compliance.map((e) => e.toJson()).toList(),
+          'compliancePhoto': compliancePhoto?.toJson(),
+        };
       case AuditSectionKeys.sd:
         return {'hourly': hourly.map((e) => e.toJson()).toList()};
       case AuditSectionKeys.se:
@@ -113,6 +117,10 @@ class AuditModel {
             .map(ComplianceModel.fromJson)
             .toList();
         if (list.isNotEmpty) compliance = list;
+        final photoJson = json['compliancePhoto'];
+        compliancePhoto = photoJson is Map<String, dynamic>
+            ? AttachmentModel.fromJson(photoJson)
+            : null;
         break;
       case AuditSectionKeys.sd:
         final list = (json['hourly'] as List<dynamic>? ?? const [])

@@ -4,16 +4,21 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/helpers/image_picker_helper.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
 import 'package:meepl_air_quality_audit/models/sc_compliance_model.dart';
+import 'package:meepl_air_quality_audit/models/sh_observation_model.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
+import 'package:meepl_air_quality_audit/common/widgets/buttons/common_button.dart';
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_radio_group.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_section_header.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_text_field.dart';
+import 'package:meepl_air_quality_audit/views/forms/widgets/image_preview_widget.dart';
 
 class SectionCComplianceChecks extends StatelessWidget {
   const SectionCComplianceChecks({super.key});
@@ -25,21 +30,22 @@ class SectionCComplianceChecks extends StatelessWidget {
       id: 'section',
       builder: (_) {
         final a = c.audit;
-        final def = a.deficiencyCount;
         final un = a.unansweredChecks;
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           FormSectionHeader(index: 2, complete: c.isComplete(2)),
           const SizedBox(height: 12),
           Text(AppConstants.complianceTitle, style: AppTextStyles.h3),
           const SizedBox(height: 10),
-          Row(children: [
-            Expanded(child: _Counter(label: 'Deficiencies', value: '$def', color: def > 0 ? AppColors.error : AppColors.success)),
-            const SizedBox(width: 10),
-            Expanded(child: _Counter(label: 'Unanswered', value: '$un', color: un > 0 ? AppColors.warning : AppColors.success)),
-          ]),
+          _Counter(label: 'Unanswered', value: '$un', color: un > 0 ? AppColors.warning : AppColors.success),
           const InfoBanner('Counting rule: "No" in C1–C7 is one deficiency each; "Yes" in C8 is one deficiency. Unanswered checks are not counted as deficiencies.'),
           const SizedBox(height: 12),
           for (final k in a.compliance) _CheckCard(check: k, version: c.formVersion),
+          const SubHeading('Compliance Supporting Photograph'),
+          _CompliancePhotoCard(
+            photo: a.compliancePhoto,
+            onPicked: c.setCompliancePhoto,
+            onRemove: c.removeCompliancePhoto,
+          ),
           const SizedBox(height: 12),
         ]);
       },
@@ -141,6 +147,100 @@ class _CheckCard extends StatelessWidget {
             ),
           ]),
         ]),
+      ),
+    );
+  }
+}
+
+class _CompliancePhotoCard extends StatefulWidget {
+  const _CompliancePhotoCard({
+    required this.photo,
+    required this.onPicked,
+    required this.onRemove,
+  });
+
+  final AttachmentModel? photo;
+  final Future<void> Function(String path) onPicked;
+  final Future<void> Function() onRemove;
+
+  @override
+  State<_CompliancePhotoCard> createState() => _CompliancePhotoCardState();
+}
+
+class _CompliancePhotoCardState extends State<_CompliancePhotoCard> {
+  bool _processing = false;
+
+  Future<void> _pickImage() async {
+    if (_processing) return;
+    setState(() => _processing = true);
+    try {
+      final path = await ImagePickerHelper.pickAndCompressImage(
+        context,
+        prefix: 'sec_c',
+      );
+      if (path != null && mounted) {
+        await widget.onPicked(path);
+      }
+    } finally {
+      if (mounted) setState(() => _processing = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final photo = widget.photo;
+    return CommonCard(
+      color: Colors.white,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Attach a supporting photograph for Section C compliance checks (e.g., LED display, SIM/internet setup, or monitor location)?',
+            style: TextStyle(fontSize: 14, height: 1.35),
+          ),
+          const SizedBox(height: 12),
+          if (photo == null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: CommonButton(
+                label: _processing ? 'Compressing...' : 'Add image',
+                icon: Iconsax.gallery_add,
+                secondary: true,
+                onPressed: _processing ? null : _pickImage,
+              ),
+            )
+          else
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ImagePreviewWidget(
+                  path: photo.path,
+                  height: 160,
+                  placeholderText: 'No image',
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    CommonButton(
+                      label: _processing ? 'Compressing...' : 'Replace image',
+                      icon: Iconsax.gallery_edit,
+                      secondary: true,
+                      onPressed: _processing ? null : _pickImage,
+                    ),
+                    CommonButton(
+                      label: 'Remove',
+                      icon: Iconsax.trash,
+                      secondary: true,
+                      onPressed: _processing ? null : widget.onRemove,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+        ],
       ),
     );
   }

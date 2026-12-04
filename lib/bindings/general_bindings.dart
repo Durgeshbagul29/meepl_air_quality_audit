@@ -9,6 +9,7 @@ import 'package:meepl_air_quality_audit/controllers/site_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/theme_controller.dart';
 import 'package:meepl_air_quality_audit/data/repositories/audit_repository.dart';
 import 'package:meepl_air_quality_audit/data/services/api/audit_api_service.dart';
+import 'package:meepl_air_quality_audit/data/services/image_compression_service.dart';
 import 'package:meepl_air_quality_audit/data/services/local_file_service.dart';
 import 'package:meepl_air_quality_audit/data/services/mock_data_service.dart';
 import 'package:meepl_air_quality_audit/data/services/signature_image_service.dart';
@@ -36,6 +37,13 @@ class GeneralBindings extends Bindings {
     if (!Get.isRegistered<SignatureImageService>()) {
       Get.put<SignatureImageService>(
         SignatureImageService(files),
+        permanent: true,
+      );
+    }
+
+    if (!Get.isRegistered<ImageCompressionService>()) {
+      Get.put<ImageCompressionService>(
+        ImageCompressionService(files),
         permanent: true,
       );
     }
