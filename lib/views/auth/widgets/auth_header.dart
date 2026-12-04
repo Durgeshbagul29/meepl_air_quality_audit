@@ -19,23 +19,23 @@ class AuthHeader extends StatelessWidget {
     return Column(
       children: [
         Container(
-          width: AppSizes.imgMd + AppSizes.sm,
-          height: AppSizes.imgMd + AppSizes.sm,
-          padding: const EdgeInsets.all(AppSizes.md),
+          width: AppSizes.imgMd + AppSizes.md,
+          height: AppSizes.imgMd + AppSizes.md,
+          padding: const EdgeInsets.all(AppSizes.sm),
           decoration: BoxDecoration(
             color: theme.colorScheme.surface,
             borderRadius: BorderRadius.circular(AppSizes.borderRadiusXXl),
-            border: Border.all(
-              color: AppColors.tint(palette.primary, 0.18),
-              width: 1.5,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.tint(palette.primaryDark, 0.08),
-                blurRadius: AppSizes.md,
-                offset: const Offset(0, AppSizes.xs),
-              ),
-            ],
+            // border: Border.all(
+            //   color: AppColors.tint(palette.primary, 0.18),
+            //   width: 1.5,
+            // ),
+            // boxShadow: [
+            //   BoxShadow(
+            //     color: AppColors.tint(palette.primaryDark, 0.08),
+            //     blurRadius: AppSizes.md,
+            //     offset: const Offset(0, AppSizes.xs),
+            //   ),
+            // ],
           ),
           child: SvgPicture.asset(
             AppImages.meeplLogo,
