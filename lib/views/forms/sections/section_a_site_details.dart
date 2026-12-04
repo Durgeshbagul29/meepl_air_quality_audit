@@ -353,12 +353,23 @@ class SectionASiteDetails extends StatelessWidget {
           ]),
           const SizedBox(height: 14),
           FormRadioGroup(
-            label: 'Height of the inlet of sensor-based/BAM equipment from ground',
+            label: 'Height of the inlet of sensor-based equipment from ground',
             required: true,
             options: AppConstants.inletHeights,
-            value: s.inletHeight,
+            value: s.sensorInletHeight,
             onChanged: (v) {
-              s.inletHeight = v;
+              s.sensorInletHeight = v;
+              c.changed();
+            },
+          ),
+          const SizedBox(height: 12),
+          FormRadioGroup(
+            label: 'Height of the inlet of BAM equipment from ground',
+            required: true,
+            options: AppConstants.inletHeights,
+            value: s.bamInletHeight,
+            onChanged: (v) {
+              s.bamInletHeight = v;
               c.changed();
             },
           ),

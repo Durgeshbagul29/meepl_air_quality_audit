@@ -32,7 +32,8 @@ class SiteModel {
   String fieldAssistant;
   String driver;
   String inletDistance;
-  String inletHeight;
+  String sensorInletHeight;
+  String bamInletHeight;
 
   SiteModel({
     this.monitoringDate,
@@ -65,7 +66,8 @@ class SiteModel {
     this.fieldAssistant = '',
     this.driver = '',
     this.inletDistance = '',
-    this.inletHeight = '',
+    this.sensorInletHeight = '',
+    this.bamInletHeight = '',
   });
 
   String get reportNo => '${AppConstants.reportNoPrefix}$reportNoSuffix';
@@ -108,7 +110,8 @@ class SiteModel {
         'fieldAssistant': fieldAssistant,
         'driver': driver,
         'inletDistance': inletDistance,
-        'inletHeight': inletHeight,
+        'sensorInletHeight': sensorInletHeight,
+        'bamInletHeight': bamInletHeight,
       };
 
   factory SiteModel.fromJson(Map<String, dynamic> json) => SiteModel(
@@ -146,6 +149,7 @@ class SiteModel {
         fieldAssistant: (json['fieldAssistant'] ?? '') as String,
         driver: (json['driver'] ?? '') as String,
         inletDistance: (json['inletDistance'] ?? '') as String,
-        inletHeight: (json['inletHeight'] ?? '') as String,
+        sensorInletHeight: (json['sensorInletHeight'] ?? '') as String,
+        bamInletHeight: (json['bamInletHeight'] ?? '') as String,
       );
 }

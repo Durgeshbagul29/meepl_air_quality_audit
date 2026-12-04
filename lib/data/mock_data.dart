@@ -47,7 +47,8 @@ class MockData {
     s.fieldAssistant = 'Sample Field Assistant';
     s.driver = 'Sample Driver';
     s.inletDistance = '2.5';
-    s.inletHeight = AppConstants.heightAbove;
+    s.sensorInletHeight = AppConstants.heightAbove;
+    s.bamInletHeight = AppConstants.heightAbove;
     return a;
   }
 

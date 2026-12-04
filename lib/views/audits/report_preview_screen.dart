@@ -205,7 +205,8 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
         ['Field Assistant', s.fieldAssistant],
         ['Driver', s.driver],
         ['Reference inlet to sensor/BAM inlet distance (m)', s.inletDistance],
-        ['Height of the inlet from ground', s.inletHeight],
+        ['Height of the sensor-based inlet from ground', s.sensorInletHeight],
+        ['Height of the BAM inlet from ground', s.bamInletHeight],
       ]),
     ]);
   }

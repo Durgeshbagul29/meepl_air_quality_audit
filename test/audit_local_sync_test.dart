@@ -194,7 +194,8 @@ void main() {
     s.fieldAssistant = 'Asst B';
     s.driver = 'Driver C';
     s.inletDistance = '2.5';
-    s.inletHeight = AppConstants.heightAbove;
+    s.sensorInletHeight = AppConstants.heightAbove;
+    s.bamInletHeight = AppConstants.heightAbove;
 
     for (final i in a.instruments) {
       i.makeModel = 'Ref-1';

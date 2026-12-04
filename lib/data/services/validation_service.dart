@@ -137,7 +137,8 @@ class ValidationService {
         req(t(s.fieldAssistant), 'Field Assistant');
         req(t(s.driver), 'Driver');
         req(double.tryParse(s.inletDistance.trim()) != null, 'Reference inlet distance (m)');
-        req(t(s.inletHeight), 'Inlet height from ground');
+        req(t(s.sensorInletHeight), 'Sensor-based inlet height from ground');
+        req(t(s.bamInletHeight), 'BAM inlet height from ground');
         break;
       case 1:
         for (final i in a.instruments) {
