@@ -16,6 +16,7 @@ import 'package:meepl_air_quality_audit/common/widgets/dialogs/confirmation_dial
 import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_button.dart';
 import 'package:meepl_air_quality_audit/common/widgets/states/empty_state_widget.dart';
 import 'package:meepl_air_quality_audit/common/widgets/states/status_badge.dart';
+import 'package:meepl_air_quality_audit/common/widgets/states/sync_status_badge.dart';
 import 'package:meepl_air_quality_audit/utils/helpers/app_helpers.dart';
 import 'package:meepl_air_quality_audit/utils/popups/loaders.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/image_preview_widget.dart';

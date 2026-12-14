@@ -8,6 +8,7 @@ import 'package:meepl_air_quality_audit/common/widgets/dialogs/confirmation_dial
 import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_button.dart';
 import 'package:meepl_air_quality_audit/common/widgets/states/empty_state_widget.dart';
 import 'package:meepl_air_quality_audit/common/widgets/states/status_badge.dart';
+import 'package:meepl_air_quality_audit/common/widgets/states/sync_status_badge.dart';
 import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/audit_sync_controller.dart';
 import 'package:meepl_air_quality_audit/models/audit_model.dart';

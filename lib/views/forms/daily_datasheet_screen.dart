@@ -7,7 +7,7 @@ import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/controllers/audit_sync_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
-import 'package:meepl_air_quality_audit/common/widgets/states/status_badge.dart';
+import 'package:meepl_air_quality_audit/common/widgets/states/sync_status_badge.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/common/widgets/dialogs/confirmation_dialog.dart';
 import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_button.dart';

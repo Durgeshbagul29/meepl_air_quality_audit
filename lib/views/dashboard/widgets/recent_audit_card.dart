@@ -8,6 +8,7 @@ import 'package:meepl_air_quality_audit/models/audit_model.dart';
 import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
 import 'package:meepl_air_quality_audit/common/widgets/states/status_badge.dart';
+import 'package:meepl_air_quality_audit/common/widgets/states/sync_status_badge.dart';
 
 /// Audit summary card used on the dashboard and in the audit list.
 class RecentAuditCard extends StatelessWidget {
