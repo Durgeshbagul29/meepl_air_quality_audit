@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
@@ -18,17 +19,19 @@ class ImagePreviewWidget extends StatelessWidget {
     this.placeholderText = 'No image',
     this.whiteBackground = true,
     this.fit = BoxFit.contain,
+    this.enableFullScreenPreview = true,
   });
   final String? path;
   final double height;
   final String placeholderText;
   final bool whiteBackground;
   final BoxFit fit;
+  final bool enableFullScreenPreview;
 
   @override
   Widget build(BuildContext context) {
     final exists = Get.find<LocalFileService>().existsSync(path);
-    return Container(
+    final preview = Container(
       height: height,
       width: double.infinity,
       decoration: BoxDecoration(
@@ -38,12 +41,52 @@ class ImagePreviewWidget extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: exists
-          ? Image.file(
-              File(path!),
-              fit: fit,
-              errorBuilder: (_, __, ___) => _placeholder('File unreadable'),
+          ? Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.file(
+                  File(path!),
+                  fit: fit,
+                  errorBuilder: (_, __, ___) => _placeholder('File unreadable'),
+                ),
+                if (enableFullScreenPreview)
+                  Positioned(
+                    right: AppSizes.xsSm,
+                    bottom: AppSizes.xsSm,
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: Colors.black54,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Icon(
+                        Iconsax.maximize_4,
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+              ],
             )
-          : _placeholder(path != null && path!.isNotEmpty ? 'File unavailable' : placeholderText),
+          : _placeholder(
+              path != null && path!.isNotEmpty ? 'File unavailable' : placeholderText,
+            ),
+    );
+
+    if (!exists || !enableFullScreenPreview) return preview;
+
+    return GestureDetector(
+      onTap: () => _openFullScreenPreview(context, path!),
+      child: preview,
+    );
+  }
+
+  void _openFullScreenPreview(BuildContext context, String imagePath) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => _FullScreenImageViewer(imagePath: imagePath),
+      ),
     );
   }
 
@@ -51,7 +94,67 @@ class ImagePreviewWidget extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Iconsax.gallery, color: AppColors.textSecondary),
           const SizedBox(height: AppSizes.xs),
-          Text(text, style: const TextStyle(fontSize: AppSizes.fontSizeXs, color: AppColors.textSecondary)),
+          Text(
+            text,
+            style: const TextStyle(
+              fontSize: AppSizes.fontSizeXs,
+              color: AppColors.textSecondary,
+            ),
+          ),
         ]),
       );
+}
+
+class _FullScreenImageViewer extends StatelessWidget {
+  const _FullScreenImageViewer({required this.imagePath});
+
+  final String imagePath;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            InteractiveViewer(
+              minScale: 0.8,
+              maxScale: 5.0,
+              child: Image.file(
+                File(imagePath),
+                width: double.infinity,
+                height: double.infinity,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const Center(
+                  child: Text(
+                    'Unable to display image',
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                ),
+              ),
+            ),
+            SafeArea(
+              child: Align(
+                alignment: Alignment.topRight,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSizes.smMd),
+                  child: Material(
+                    color: Colors.black54,
+                    shape: const CircleBorder(),
+                    child: IconButton(
+                      icon: const Icon(Icons.close, color: Colors.white),
+                      tooltip: 'Close',
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

@@ -70,7 +70,8 @@ class AuditDetailsScreen extends StatelessWidget {
               _kv('Developer / Contractor', s.developer),
               _kv('Audit type', s.auditType),
               _kv('Monitoring window', '${DateTimeUtils.displayTime(s.windowFrom)} – ${DateTimeUtils.displayTime(s.windowTo)}'),
-              _kv('Audit Engineer', s.auditEngineer),
+              _kv('Name of Team Member 1', s.teamMember1),
+              _kv('Name of Team Member 2', s.teamMember2),
               if (a.isSample)
                 const Padding(
                   padding: EdgeInsets.only(top: AppSizes.xsSm),

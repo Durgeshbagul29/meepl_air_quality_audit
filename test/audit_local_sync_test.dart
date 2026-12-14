@@ -178,7 +178,6 @@ void main() {
     s.monitorVendor = 'AeroSense';
     s.makeModel = 'AS-100';
     s.deviceId = 'DEV-1';
-    s.installationDate = DateTime(2026, 1, 1);
     s.regLat = '19.11';
     s.regLng = '72.88';
     s.obsLat = '19.11';
@@ -191,10 +190,9 @@ void main() {
     s.windowFrom = '09:00';
     s.windowTo = '13:00';
     s.vanNumber = 'MH-01-AA-0001';
-    s.auditEngineer = 'Eng A';
-    s.fieldAssistant = 'Asst B';
-    s.driver = 'Driver C';
-    s.inletDistance = '2.5';
+    s.teamMember1 = 'Member 1';
+    s.teamMember2 = 'Member 2';
+    s.inletDistance = '3';
     s.sensorInletHeight = AppConstants.heightAbove;
     s.bamInletHeight = AppConstants.heightAbove;
 

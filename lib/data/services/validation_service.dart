@@ -123,7 +123,6 @@ class ValidationService {
         req(t(s.monitorVendor), 'Monitor vendor');
         req(t(s.makeModel), 'Make / Model');
         req(t(s.deviceId), 'Device ID');
-        req(s.installationDate != null, 'Date of installation');
         req(double.tryParse(s.regLat.trim()) != null && double.tryParse(s.regLng.trim()) != null, 'Registered GPS');
         req(double.tryParse(s.obsLat.trim()) != null && double.tryParse(s.obsLng.trim()) != null, 'Observed GPS');
         req(t(s.weather), 'Weather at start');
@@ -133,10 +132,9 @@ class ValidationService {
         req(t(s.auditType), 'Audit type');
         req(t(s.windowFrom) && t(s.windowTo), 'Monitoring window (From / To)');
         req(t(s.vanNumber), 'Van number');
-        req(t(s.auditEngineer), 'Audit Engineer');
-        req(t(s.fieldAssistant), 'Field Assistant');
-        req(t(s.driver), 'Driver');
-        req(double.tryParse(s.inletDistance.trim()) != null, 'Reference inlet distance (m)');
+        req(t(s.teamMember1), 'Name of Team Member 1');
+        req(t(s.teamMember2), 'Name of Team Member 2');
+        req(double.tryParse(s.inletDistance.trim()) != null, 'Ref. inlet to sensor/BAM INLET distance (m)');
         req(t(s.sensorInletHeight), 'Sensor-based inlet height from ground');
         req(t(s.bamInletHeight), 'BAM inlet height from ground');
         break;

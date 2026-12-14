@@ -30,7 +30,6 @@ class MockData {
     s.monitorVendor = 'Sample Monitor Systems';
     s.makeModel = 'Sample Model X1';
     s.deviceId = 'DEV-DEMO-${id.substring(id.length - 3)}';
-    s.installationDate = DateTime(2026, 1, 15);
     s.regLat = '19.0760';
     s.regLng = '72.8777';
     s.obsLat = '19.0761';
@@ -43,10 +42,9 @@ class MockData {
     s.windowFrom = '09:00';
     s.windowTo = type == AppConstants.type4h ? '13:00' : '17:00';
     s.vanNumber = 'MH-00-DEMO-0000';
-    s.auditEngineer = 'Sample Audit Engineer';
-    s.fieldAssistant = 'Sample Field Assistant';
-    s.driver = 'Sample Driver';
-    s.inletDistance = '2.5';
+    s.teamMember1 = 'Sample Team Member 1';
+    s.teamMember2 = 'Sample Team Member 2';
+    s.inletDistance = '3';
     s.sensorInletHeight = AppConstants.heightAbove;
     s.bamInletHeight = AppConstants.heightAbove;
     return a;

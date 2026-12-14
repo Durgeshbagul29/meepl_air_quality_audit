@@ -4,8 +4,12 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
+import 'package:meepl_air_quality_audit/common/widgets/buttons/common_button.dart';
+import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
+import 'package:meepl_air_quality_audit/models/sf_observation_model.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/validators/validators.dart';
@@ -15,6 +19,7 @@ import 'package:meepl_air_quality_audit/views/forms/widgets/form_radio_group.dar
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_section_header.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_text_field.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_time_picker.dart';
+import 'package:meepl_air_quality_audit/views/forms/widgets/image_preview_widget.dart';
 
 class SectionASiteDetails extends StatelessWidget {
   const SectionASiteDetails({super.key});
@@ -166,15 +171,6 @@ class SectionASiteDetails extends StatelessWidget {
                 c.touch();
               },
             ),
-            FormDatePicker(
-              label: 'Date of installation',
-              required: true,
-              value: s.installationDate,
-              onChanged: (d) {
-                s.installationDate = d;
-                c.changed();
-              },
-            ),
           ]),
           const SubHeading('GPS'),
           FieldGrid(children: [
@@ -315,40 +311,34 @@ class SectionASiteDetails extends StatelessWidget {
               },
             ),
             FormTextField(
-              label: 'Audit Engineer',
+              label: 'Name of Team Member 1',
               required: true,
-              initialValue: s.auditEngineer,
+              initialValue: s.teamMember1,
               onChanged: (v) {
-                s.auditEngineer = v;
+                s.teamMember1 = v;
                 c.touch();
               },
             ),
             FormTextField(
-              label: 'Field Assistant',
+              label: 'Name of Team Member 2',
               required: true,
-              initialValue: s.fieldAssistant,
+              initialValue: s.teamMember2,
               onChanged: (v) {
-                s.fieldAssistant = v;
+                s.teamMember2 = v;
                 c.touch();
               },
             ),
-            FormTextField(
-              label: 'Driver',
+            FormDropdown(
+              label: 'Ref. inlet to sensor/BAM INLET distance (m)',
               required: true,
-              initialValue: s.driver,
-              onChanged: (v) {
-                s.driver = v;
-                c.touch();
+              items: AppConstants.inletDistances,
+              labels: {
+                for (final d in AppConstants.inletDistances) d: '$d m',
               },
-            ),
-            FormTextField.numeric(
-              label: 'Reference inlet to sensor/BAM inlet distance',
-              required: true,
-              suffixText: 'm',
-              initialValue: s.inletDistance,
+              value: s.inletDistance,
               onChanged: (v) {
                 s.inletDistance = v;
-                c.touch();
+                c.changed();
               },
             ),
           ]),
@@ -363,6 +353,14 @@ class SectionASiteDetails extends StatelessWidget {
               c.changed();
             },
           ),
+          const SizedBox(height: AppSizes.sm),
+          _InletPhotoAttachment(
+            title: 'Geo-tagged photo – Sensor-based equipment inlet height',
+            photo: s.sensorInletPhoto,
+            processing: c.isProcessingSensorInletPhoto,
+            onPick: () => c.pickSensorInletPhoto(context),
+            onRemove: c.removeSensorInletPhoto,
+          ),
           const SizedBox(height: AppSizes.smMd),
           FormRadioGroup(
             label: 'Height of the inlet of BAM equipment from ground',
@@ -374,9 +372,107 @@ class SectionASiteDetails extends StatelessWidget {
               c.changed();
             },
           ),
+          const SizedBox(height: AppSizes.sm),
+          _InletPhotoAttachment(
+            title: 'Geo-tagged photo – BAM equipment inlet height',
+            photo: s.bamInletPhoto,
+            processing: c.isProcessingBamInletPhoto,
+            onPick: () => c.pickBamInletPhoto(context),
+            onRemove: c.removeBamInletPhoto,
+          ),
           const SizedBox(height: AppSizes.lg),
         ]);
       },
+    );
+  }
+}
+
+class _InletPhotoAttachment extends StatelessWidget {
+  const _InletPhotoAttachment({
+    required this.title,
+    required this.photo,
+    required this.processing,
+    required this.onPick,
+    required this.onRemove,
+  });
+
+  final String title;
+  final AttachmentModel? photo;
+  final bool processing;
+  final VoidCallback onPick;
+  final Future<void> Function() onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return CommonCard(
+      color: Colors.white,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: AppSizes.fontSizeSm,
+              fontWeight: FontWeight.w600,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: AppSizes.xs),
+          const Text(
+            'Photo will be geo-tagged with current location & date/time and compressed without quality loss.',
+            style: TextStyle(fontSize: AppSizes.fontSizeXs, height: 1.3),
+          ),
+          const SizedBox(height: AppSizes.smMd),
+          if (photo == null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: CommonButton(
+                label: processing ? 'Geo-tagging & compressing...' : 'Add image',
+                icon: Iconsax.gallery_add,
+                secondary: true,
+                onPressed: processing ? null : onPick,
+              ),
+            )
+          else
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ImagePreviewWidget(
+                  path: photo!.path,
+                  height: AppSizes.imgXl,
+                  fit: BoxFit.contain,
+                  placeholderText: 'No image',
+                ),
+                const SizedBox(height: AppSizes.cardRadiusSm),
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: AppSizes.sm,
+                    runSpacing: AppSizes.sm,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      CommonButton(
+                        label: processing
+                            ? 'Geo-tagging & compressing...'
+                            : 'Replace image',
+                        icon: Iconsax.gallery_edit,
+                        secondary: true,
+                        onPressed: processing ? null : onPick,
+                      ),
+                      CommonButton(
+                        label: 'Remove',
+                        icon: Iconsax.trash,
+                        secondary: true,
+                        onPressed: processing ? null : onRemove,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }

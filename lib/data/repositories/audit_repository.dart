@@ -329,7 +329,9 @@ class AuditRepository {
       ),
     );
 
-    if (sectionKey == AuditSectionKeys.sf) {
+    if (sectionKey == AuditSectionKeys.sa) {
+      await _syncSectionAAttachmentFileRecords(audit);
+    } else if (sectionKey == AuditSectionKeys.sf) {
       await _syncAttachmentFileRecords(audit);
     }
 
@@ -354,6 +356,25 @@ class AuditRepository {
     }
   }
 
+  Future<void> _syncSectionAAttachmentFileRecords(AuditModel audit) async {
+    for (final att in [
+      audit.site.sensorInletPhoto,
+      audit.site.bamInletPhoto,
+    ]) {
+      if (att != null &&
+          !att.isPlaceholder &&
+          att.path != null &&
+          att.path!.isNotEmpty) {
+        await _syncDao.upsertAuditFile(
+          auditId: audit.id,
+          sectionKey: AuditSectionKeys.sa,
+          roleOrKey: att.id,
+          localPath: att.path!,
+        );
+      }
+    }
+  }
+
   Future<void> _syncAttachmentFileRecords(AuditModel audit) async {
     for (final att in audit.observation.attachments) {
       if (!att.isPlaceholder && att.path != null && att.path!.isNotEmpty) {
@@ -369,6 +390,9 @@ class AuditRepository {
 
   /// Deletes a draft audit, its sections, sync queue items, and local attachment files.
   Future<void> deleteDraft(AuditModel audit) async {
+    await _files.deleteIfExists(audit.site.sensorInletPhoto?.path);
+    await _files.deleteIfExists(audit.site.bamInletPhoto?.path);
+    await _files.deleteIfExists(audit.compliancePhoto?.path);
     for (final att in audit.observation.attachments) {
       if (!att.isPlaceholder) {
         await _files.deleteIfExists(att.path);

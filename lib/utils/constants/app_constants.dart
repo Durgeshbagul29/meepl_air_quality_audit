@@ -47,6 +47,9 @@ class AppConstants {
   static const String heightAbove = 'Above 3m from ground';
   static const String heightBelow = 'Below 3m from ground';
   static const List<String> inletHeights = [heightAbove, heightBelow];
+  static const List<String> inletDistances = [
+    '1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
+  ];
 
   static const String complianceTitle =
       'Compliance Checks – BMC Circular DMC/Env. & CC/1184 dt. 30.12.2025';

@@ -7,6 +7,7 @@ import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/audit_sync_controller.dart';
 import 'package:meepl_air_quality_audit/data/repositories/audit_repository.dart';
 import 'package:meepl_air_quality_audit/data/services/image_compression_service.dart';
+import 'package:meepl_air_quality_audit/data/services/image_geo_tag_service.dart';
 import 'package:meepl_air_quality_audit/data/services/local_file_service.dart';
 import 'package:meepl_air_quality_audit/data/services/validation_service.dart';
 import 'package:meepl_air_quality_audit/models/audit_model.dart';
@@ -26,6 +27,7 @@ class DailyDatasheetController extends GetxController {
   final ValidationService validation = Get.find<ValidationService>();
   final LocalFileService _files = Get.find<LocalFileService>();
   final ImageCompressionService _compressor = Get.find<ImageCompressionService>();
+  final ImageGeoTagService _geoTagger = Get.find<ImageGeoTagService>();
 
   AuditModel? _audit;
   AuditModel get audit => _audit!;
@@ -37,6 +39,8 @@ class DailyDatasheetController extends GetxController {
   final sectionCompletion = <String, bool>{}.obs;
   final sectionSyncStatus = <String, String>{}.obs;
 
+  bool isProcessingSensorInletPhoto = false;
+  bool isProcessingBamInletPhoto = false;
   bool isCompressingCompliancePhoto = false;
   bool isCompressingObservationPhoto = false;
   String? replacingObservationAttachmentId;
@@ -67,6 +71,8 @@ class DailyDatasheetController extends GetxController {
   }
 
   void _resetCompressionState() {
+    isProcessingSensorInletPhoto = false;
+    isProcessingBamInletPhoto = false;
     isCompressingCompliancePhoto = false;
     isCompressingObservationPhoto = false;
     replacingObservationAttachmentId = null;
@@ -221,6 +227,111 @@ class DailyDatasheetController extends GetxController {
     changed();
   }
 
+  Future<void> pickSensorInletPhoto(BuildContext context) =>
+      _pickGeoTaggedInletPhoto(context, isSensor: true);
+
+  Future<void> pickBamInletPhoto(BuildContext context) =>
+      _pickGeoTaggedInletPhoto(context, isSensor: false);
+
+  Future<void> _pickGeoTaggedInletPhoto(
+    BuildContext context, {
+    required bool isSensor,
+  }) async {
+    if (!hasAudit) return;
+    if (isSensor ? isProcessingSensorInletPhoto : isProcessingBamInletPhoto) {
+      return;
+    }
+    final targetAudit = audit;
+    final locationReady = await _geoTagger.ensureLocationReady(context);
+    if (!locationReady ||
+        !context.mounted ||
+        !hasAudit ||
+        !identical(_audit, targetAudit)) {
+      return;
+    }
+
+    final rawPath = await ImagePickerHelper.pickImagePath(context);
+    if (rawPath == null || !hasAudit || !identical(_audit, targetAudit)) return;
+
+    if (isSensor) {
+      isProcessingSensorInletPhoto = true;
+    } else {
+      isProcessingBamInletPhoto = true;
+    }
+    update(['section']);
+
+    try {
+      final result = await _geoTagger.geoTagCompressAndSaveFile(
+        rawPath,
+        prefix: isSensor ? 'sec_a_sensor' : 'sec_a_bam',
+      );
+      if (!hasAudit || !identical(_audit, targetAudit)) {
+        await _files.deleteIfExists(result.savedPath);
+        return;
+      }
+
+      if (result.locationWarning != null) {
+        AppHelpers.warning(result.locationWarning!);
+      }
+
+      final old = isSensor
+          ? targetAudit.site.sensorInletPhoto?.path
+          : targetAudit.site.bamInletPhoto?.path;
+      final attachment = AttachmentModel(
+        id: '${isSensor ? 'sa-sensor' : 'sa-bam'}-${DateTime.now().microsecondsSinceEpoch}',
+        label: isSensor
+            ? 'Sensor-based Equipment Inlet Height Photo'
+            : 'BAM Equipment Inlet Height Photo',
+        path: result.savedPath,
+        isPlaceholder: false,
+      );
+      if (isSensor) {
+        targetAudit.site.sensorInletPhoto = attachment;
+      } else {
+        targetAudit.site.bamInletPhoto = attachment;
+      }
+      _changedForSection(0);
+      if (old != null && old != result.savedPath) {
+        await _files.deleteIfExists(old);
+      }
+    } catch (e) {
+      Get.snackbar(
+        'Image Error',
+        'Could not process the selected image: $e',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } finally {
+      if (identical(_audit, targetAudit)) {
+        if (isSensor) {
+          isProcessingSensorInletPhoto = false;
+        } else {
+          isProcessingBamInletPhoto = false;
+        }
+        update(['section']);
+      }
+    }
+  }
+
+  Future<void> removeSensorInletPhoto() => _removeInletPhoto(isSensor: true);
+
+  Future<void> removeBamInletPhoto() => _removeInletPhoto(isSensor: false);
+
+  Future<void> _removeInletPhoto({required bool isSensor}) async {
+    if (!hasAudit) return;
+    final old = isSensor
+        ? audit.site.sensorInletPhoto?.path
+        : audit.site.bamInletPhoto?.path;
+    if (isSensor) {
+      audit.site.sensorInletPhoto = null;
+    } else {
+      audit.site.bamInletPhoto = null;
+    }
+    _changedForSection(0);
+    await _files.deleteIfExists(old);
+  }
+
   // ---- Section C -----------------------------------------------------------
 
   void fillTimeSlots() {
@@ -271,6 +382,14 @@ class DailyDatasheetController extends GetxController {
   Future<void> pickCompliancePhoto(BuildContext context) async {
     if (isCompressingCompliancePhoto || !hasAudit) return;
     final targetAudit = audit;
+    final locationReady = await _geoTagger.ensureLocationReady(context);
+    if (!locationReady ||
+        !context.mounted ||
+        !hasAudit ||
+        !identical(_audit, targetAudit)) {
+      return;
+    }
+
     final rawPath = await ImagePickerHelper.pickImagePath(context);
     if (rawPath == null || !hasAudit || !identical(_audit, targetAudit)) return;
 
@@ -332,6 +451,14 @@ class DailyDatasheetController extends GetxController {
   }) async {
     if (isCompressingObservationPhoto || !hasAudit) return;
     final targetAudit = audit;
+    final locationReady = await _geoTagger.ensureLocationReady(context);
+    if (!locationReady ||
+        !context.mounted ||
+        !hasAudit ||
+        !identical(_audit, targetAudit)) {
+      return;
+    }
+
     final rawPath = await ImagePickerHelper.pickImagePath(context);
     if (rawPath == null || !hasAudit || !identical(_audit, targetAudit)) return;
 
@@ -448,6 +575,8 @@ class DailyDatasheetController extends GetxController {
   Future<void> resetForm() async {
     final old = audit;
     _resetCompressionState();
+    await _files.deleteIfExists(old.site.sensorInletPhoto?.path);
+    await _files.deleteIfExists(old.site.bamInletPhoto?.path);
     await _files.deleteIfExists(old.compliancePhoto?.path);
     for (final att in old.observation.attachments) {
       if (!att.isPlaceholder) {
@@ -480,6 +609,8 @@ class DailyDatasheetController extends GetxController {
     if (_isPersisted) {
       await _audits.deleteDraft(a);
     } else {
+      await _files.deleteIfExists(a.site.sensorInletPhoto?.path);
+      await _files.deleteIfExists(a.site.bamInletPhoto?.path);
       await _files.deleteIfExists(a.compliancePhoto?.path);
       for (final att in a.observation.attachments) {
         if (!att.isPlaceholder) {

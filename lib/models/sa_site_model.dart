@@ -1,3 +1,4 @@
+import 'package:meepl_air_quality_audit/models/sf_observation_model.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 
 /// SECTION A data – Site and Monitoring Details.
@@ -15,7 +16,6 @@ class SiteModel {
   String monitorVendor;
   String makeModel;
   String deviceId;
-  DateTime? installationDate;
   String regLat;
   String regLng;
   String obsLat;
@@ -28,12 +28,13 @@ class SiteModel {
   String windowFrom; // HH:mm
   String windowTo; // HH:mm
   String vanNumber;
-  String auditEngineer;
-  String fieldAssistant;
-  String driver;
+  String teamMember1;
+  String teamMember2;
   String inletDistance;
   String sensorInletHeight;
+  AttachmentModel? sensorInletPhoto;
   String bamInletHeight;
+  AttachmentModel? bamInletPhoto;
 
   SiteModel({
     this.monitoringDate,
@@ -49,7 +50,6 @@ class SiteModel {
     this.monitorVendor = '',
     this.makeModel = '',
     this.deviceId = '',
-    this.installationDate,
     this.regLat = '',
     this.regLng = '',
     this.obsLat = '',
@@ -62,12 +62,13 @@ class SiteModel {
     this.windowFrom = '',
     this.windowTo = '',
     this.vanNumber = '',
-    this.auditEngineer = '',
-    this.fieldAssistant = '',
-    this.driver = '',
+    this.teamMember1 = '',
+    this.teamMember2 = '',
     this.inletDistance = '',
     this.sensorInletHeight = '',
+    this.sensorInletPhoto,
     this.bamInletHeight = '',
+    this.bamInletPhoto,
   });
 
   String get reportNo => '${AppConstants.reportNoPrefix}$reportNoSuffix';
@@ -93,7 +94,6 @@ class SiteModel {
         'monitorVendor': monitorVendor,
         'makeModel': makeModel,
         'deviceId': deviceId,
-        'installationDate': installationDate?.toIso8601String(),
         'regLat': regLat,
         'regLng': regLng,
         'obsLat': obsLat,
@@ -106,50 +106,57 @@ class SiteModel {
         'windowFrom': windowFrom,
         'windowTo': windowTo,
         'vanNumber': vanNumber,
-        'auditEngineer': auditEngineer,
-        'fieldAssistant': fieldAssistant,
-        'driver': driver,
+        'teamMember1': teamMember1,
+        'teamMember2': teamMember2,
         'inletDistance': inletDistance,
         'sensorInletHeight': sensorInletHeight,
+        'sensorInletPhoto': sensorInletPhoto?.toJson(),
         'bamInletHeight': bamInletHeight,
+        'bamInletPhoto': bamInletPhoto?.toJson(),
       };
 
-  factory SiteModel.fromJson(Map<String, dynamic> json) => SiteModel(
-        monitoringDate: json['monitoringDate'] == null
-            ? null
-            : DateTime.tryParse(json['monitoringDate'] as String),
-        reportNoSuffix: (json['reportNoSuffix'] ?? '') as String,
-        siteId: (json['siteId'] ?? '') as String,
-        ward: (json['ward'] ?? '') as String,
-        developer: (json['developer'] ?? '') as String,
-        projectName: (json['projectName'] ?? '') as String,
-        address: (json['address'] ?? '') as String,
-        contactName: (json['contactName'] ?? '') as String,
-        contactMobile: (json['contactMobile'] ?? '') as String,
-        costCategory: (json['costCategory'] ?? '') as String,
-        monitorVendor: (json['monitorVendor'] ?? '') as String,
-        makeModel: (json['makeModel'] ?? '') as String,
-        deviceId: (json['deviceId'] ?? '') as String,
-        installationDate: json['installationDate'] == null
-            ? null
-            : DateTime.tryParse(json['installationDate'] as String),
-        regLat: (json['regLat'] ?? '') as String,
-        regLng: (json['regLng'] ?? '') as String,
-        obsLat: (json['obsLat'] ?? '') as String,
-        obsLng: (json['obsLng'] ?? '') as String,
-        weather: (json['weather'] ?? '') as String,
-        siteStatus: (json['siteStatus'] ?? '') as String,
-        sensorStatus: (json['sensorStatus'] ?? '') as String,
-        bamStatus: (json['bamStatus'] ?? '') as String,
-        auditType: (json['auditType'] ?? '') as String,
-        windowFrom: (json['windowFrom'] ?? '') as String,
-        windowTo: (json['windowTo'] ?? '') as String,
-        vanNumber: (json['vanNumber'] ?? '') as String,
-        auditEngineer: (json['auditEngineer'] ?? '') as String,
-        fieldAssistant: (json['fieldAssistant'] ?? '') as String,
-        driver: (json['driver'] ?? '') as String,
-        inletDistance: (json['inletDistance'] ?? '') as String,
-        sensorInletHeight: (json['sensorInletHeight'] ?? '') as String,
-        bamInletHeight: (json['bamInletHeight'] ?? '') as String,
-      );
+  factory SiteModel.fromJson(Map<String, dynamic> json) {
+    final sensorPhotoJson = json['sensorInletPhoto'];
+    final bamPhotoJson = json['bamInletPhoto'];
+    return SiteModel(
+      monitoringDate: json['monitoringDate'] == null
+          ? null
+          : DateTime.tryParse(json['monitoringDate'] as String),
+      reportNoSuffix: (json['reportNoSuffix'] ?? '') as String,
+      siteId: (json['siteId'] ?? '') as String,
+      ward: (json['ward'] ?? '') as String,
+      developer: (json['developer'] ?? '') as String,
+      projectName: (json['projectName'] ?? '') as String,
+      address: (json['address'] ?? '') as String,
+      contactName: (json['contactName'] ?? '') as String,
+      contactMobile: (json['contactMobile'] ?? '') as String,
+      costCategory: (json['costCategory'] ?? '') as String,
+      monitorVendor: (json['monitorVendor'] ?? '') as String,
+      makeModel: (json['makeModel'] ?? '') as String,
+      deviceId: (json['deviceId'] ?? '') as String,
+      regLat: (json['regLat'] ?? '') as String,
+      regLng: (json['regLng'] ?? '') as String,
+      obsLat: (json['obsLat'] ?? '') as String,
+      obsLng: (json['obsLng'] ?? '') as String,
+      weather: (json['weather'] ?? '') as String,
+      siteStatus: (json['siteStatus'] ?? '') as String,
+      sensorStatus: (json['sensorStatus'] ?? '') as String,
+      bamStatus: (json['bamStatus'] ?? '') as String,
+      auditType: (json['auditType'] ?? '') as String,
+      windowFrom: (json['windowFrom'] ?? '') as String,
+      windowTo: (json['windowTo'] ?? '') as String,
+      vanNumber: (json['vanNumber'] ?? '') as String,
+      teamMember1: (json['teamMember1'] ?? json['auditEngineer'] ?? '') as String,
+      teamMember2: (json['teamMember2'] ?? json['fieldAssistant'] ?? '') as String,
+      inletDistance: (json['inletDistance'] ?? '') as String,
+      sensorInletHeight: (json['sensorInletHeight'] ?? '') as String,
+      sensorInletPhoto: sensorPhotoJson is Map<String, dynamic>
+          ? AttachmentModel.fromJson(sensorPhotoJson)
+          : null,
+      bamInletHeight: (json['bamInletHeight'] ?? '') as String,
+      bamInletPhoto: bamPhotoJson is Map<String, dynamic>
+          ? AttachmentModel.fromJson(bamPhotoJson)
+          : null,
+    );
+  }
 }
