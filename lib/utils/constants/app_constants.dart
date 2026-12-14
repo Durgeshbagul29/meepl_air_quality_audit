@@ -1,4 +1,4 @@
-import 'package:meepl_air_quality_audit/models/si_conclusion_template_model.dart';
+import 'package:meepl_air_quality_audit/models/sg_conclusion_template_model.dart';
 import 'package:meepl_air_quality_audit/models/section_info_model.dart';
 
 /// Constants taken from Format D-01 (Daily Site Monitoring Datasheet).
@@ -47,10 +47,6 @@ class AppConstants {
   static const String heightAbove = 'Above 3m from ground';
   static const String heightBelow = 'Below 3m from ground';
   static const List<String> inletHeights = [heightAbove, heightBelow];
-
-  static const List<String> instrumentNames = [
-    'BAM analyser', 'RDS (PM10)', 'FPS (PM2.5)', 'Weather station'
-  ];
 
   static const String complianceTitle =
       'Compliance Checks – BMC Circular DMC/Env. & CC/1184 dt. 30.12.2025';
@@ -135,17 +131,9 @@ class AppConstants {
     ['b5', 'Any other corrective action.'],
   ];
 
-  static const List<String> signoffRoles = [
-    'Audit Engineer, MEEPL',
-    'Site Representative (developer / contractor)',
-    'Reviewed by Sr. Environmental Engineer, MEEPL',
-    "Received by Engineer's Representative, BMC",
-  ];
-  static const String signoffNote =
-      'Signatures of site / vendor representatives confirm attendance and recorded facts only.';
   static const List<String> classificationRules = [
     'Non-Functional – monitor not working or no data.',
-    'Non-Compliant – R² ≤ 0.70 for PM10 or PM2.5, or any deficiency in Section C.',
+    'Non-Compliant – R² ≤ 0.70 for PM10 or PM2.5, or any deficiency in Section B.',
     'Compliant – R² > 0.70 for both and no deficiency.',
     'Recheck – deviation > 50% in ≥ 75% of hours on an 8-hour audit (tender scope 3(v)).',
   ];
@@ -153,21 +141,16 @@ class AppConstants {
   static const List<SectionInfo> sections = [
     SectionInfo('A', 'Site and Monitoring Details',
         'Site identity, monitor details, weather, audit type, monitoring window and team.'),
-    SectionInfo('B', 'Reference Instruments Used',
-        'Reference instruments with make / model, serial number and last calibration date.'),
-    SectionInfo('C', 'Compliance Checks',
+    SectionInfo('B', 'Compliance Checks',
         'Checks against BMC Circular DMC/Env. & CC/1184 dt. 30.12.2025.'),
-    SectionInfo('D', 'Hourly Comparison – Micro CAAQMS vs BAM, with Meteorology',
+    SectionInfo('C', 'Hourly Comparison – Micro CAAQMS vs BAM, with Meteorology',
         'Hour-by-hour sensor vs BAM readings, deviation and meteorology.'),
-    SectionInfo('E', '8-Hour Comparison with Gravimetric Reference',
+    SectionInfo('D', '8-Hour Comparison with Gravimetric Reference',
         'Applies to 8-hour audits only: sensor and BAM against gravimetric (NABL).'),
-    SectionInfo('F', 'Statistical Summary',
+    SectionInfo('E', 'Statistical Summary',
         'Statistical Summary (paired hourly values) against the documented criteria.'),
-    SectionInfo('G', 'Meteorological Summary', 'Temperature and relative humidity summary.'),
-    SectionInfo('H', 'Site Observations',
+    SectionInfo('F', 'Site Observations',
         'Construction activities, dust control, interruptions, photographs and other observations.'),
-    SectionInfo('I', 'Conclusion', 'Classification, recheck recommendation and corrective actions.'),
-    SectionInfo('J', 'Sign-Off and Submission',
-        'Signatures of the four roles and classification rules.'),
+    SectionInfo('G', 'Conclusion', 'Classification, recheck recommendation and corrective actions.'),
   ];
 }

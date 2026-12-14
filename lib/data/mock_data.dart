@@ -1,5 +1,5 @@
 import 'package:meepl_air_quality_audit/models/audit_model.dart';
-import 'package:meepl_air_quality_audit/models/sh_observation_model.dart';
+import 'package:meepl_air_quality_audit/models/sf_observation_model.dart';
 import 'package:meepl_air_quality_audit/models/user_model.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 
@@ -53,21 +53,13 @@ class MockData {
   }
 
   static void _fillB(AuditModel a) {
-    for (final i in a.instruments) {
-      i.makeModel = 'Sample ${i.instrument} Model';
-      i.serialNo = 'SN-DEMO-${i.instrument.length}';
-      i.lastCalibration = DateTime(2026, 2, 1);
-    }
-  }
-
-  static void _fillC(AuditModel a) {
     for (final c in a.compliance) {
       c.answerYes = !c.isTamperCheck;
       c.photoNo = c.code.substring(1);
     }
   }
 
-  static void _fillD(AuditModel a) {
+  static void _fillC(AuditModel a) {
     final n = a.site.hourCount;
     for (var i = 0; i < n; i++) {
       final r = a.hourly[i];
@@ -84,7 +76,7 @@ class MockData {
     }
   }
 
-  static void _fillE(AuditModel a) {
+  static void _fillD(AuditModel a) {
     if (!a.site.is8h) return;
     final g = a.gravimetric;
     g.nablReportNo = 'NABL-DEMO-001';
@@ -101,7 +93,7 @@ class MockData {
     g.pm25.bamVsGravPct = '-2.1';
   }
 
-  static void _fillF(AuditModel a) {
+  static void _fillE(AuditModel a) {
     final f = a.statistical;
     final n = a.site.hourCount.toString();
     f.nPm10 = n;
@@ -114,18 +106,7 @@ class MockData {
     f.rmsePm25 = '2.2';
   }
 
-  static void _fillG(AuditModel a) {
-    a.meteorological.temperature
-      ..min = '29'
-      ..max = '34'
-      ..avg = '31.5';
-    a.meteorological.humidity
-      ..min = '52'
-      ..max = '65'
-      ..avg = '58';
-  }
-
-  static void _fillH(AuditModel a) {
+  static void _fillF(AuditModel a) {
     final o = a.observation;
     o.activities = 'Sample: excavation and material handling (demo data).';
     o.dustControls.addAll(['Sprinkling', 'Barricading']);
@@ -135,7 +116,7 @@ class MockData {
     o.attachments.add(AttachmentModel(id: 'att-${a.id}', label: 'Sample photo placeholder'));
   }
 
-  static void _fillI(AuditModel a) {
+  static void _fillG(AuditModel a) {
     a.conclusion.selected = AppConstants.cCompliant;
     a.conclusion.recheck = AppConstants.recheckNo;
     final v = <String, String>{
@@ -150,19 +131,10 @@ class MockData {
     a.conclusion.values[AppConstants.cCompliant] = v;
   }
 
-  static void _fillJ(AuditModel a) {
-    for (final s in a.signoffs) {
-      s.name = 'Sample ${s.role.split(',').first}';
-      s.signedDate = a.site.monitoringDate;
-      s.signedTime = '17:30';
-      s.isSigned = true; // sample record: no PNG file exists for demo data
-    }
-  }
-
-  /// Fills the first [sections] sections (0–10) of [a].
+  /// Fills the first [sections] sections (0–7) of [a].
   static void _fill(AuditModel a, int sections) {
     final fns = <void Function(AuditModel)>[
-      (_) {}, _fillB, _fillC, _fillD, _fillE, _fillF, _fillG, _fillH, _fillI, _fillJ,
+      (_) {}, _fillB, _fillC, _fillD, _fillE, _fillF, _fillG,
     ];
     for (var i = 0; i < sections && i < fns.length; i++) {
       fns[i](a);
@@ -173,19 +145,19 @@ class MockData {
     final list = <AuditModel>[];
 
     final a1 = _base('AUD-SAMPLE-001', 2, AppConstants.type8h, 'K/East', 'BMC-MCGM-001', 'Construction Site Audit');
-    _fill(a1, 10);
+    _fill(a1, 7);
     a1.status = AppConstants.stCompleted;
     a1.saveCount = 2;
     list.add(a1);
 
     final a2 = _base('AUD-SAMPLE-002', 5, AppConstants.type4h, 'H/West', 'BMC-MCGM-014', 'Sample Residential Tower');
-    _fill(a2, 10);
+    _fill(a2, 7);
     a2.status = AppConstants.stSubmitted;
     a2.saveCount = 3;
     list.add(a2);
 
     final a3 = _base('AUD-SAMPLE-003', 1, AppConstants.type8h, 'P/North', 'BMC-MCGM-027', 'Sample Metro Depot Works');
-    _fill(a3, 5);
+    _fill(a3, 4);
     a3.status = AppConstants.stInProgress;
     a3.saveCount = 2;
     list.add(a3);
@@ -197,7 +169,7 @@ class MockData {
     list.add(a4);
 
     final a5 = _base('AUD-SAMPLE-005', 9, AppConstants.type4h, 'M/East', 'BMC-MCGM-041', 'Sample Road Widening Project');
-    _fill(a5, 7);
+    _fill(a5, 5);
     a5.status = AppConstants.stInProgress;
     a5.saveCount = 2;
     list.add(a5);

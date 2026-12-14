@@ -1,5 +1,5 @@
-/// SECTION I – CONCLUSION
-/// Digital implementation of Format D-01, Section I.
+/// SECTION G – CONCLUSION
+/// Digital implementation of Format D-01, Section G.
 library;
 
 import 'package:flutter/material.dart';
@@ -17,8 +17,8 @@ import 'package:meepl_air_quality_audit/views/forms/widgets/form_radio_group.dar
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_section_header.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_text_field.dart';
 
-class SectionIConclusion extends StatelessWidget {
-  const SectionIConclusion({super.key});
+class SectionGConclusion extends StatelessWidget {
+  const SectionGConclusion({super.key});
 
   /// Fills the template with entered values; blanks stay as ______.
   static String render(String option, Map<String, String> values) {
@@ -46,10 +46,10 @@ class SectionIConclusion extends StatelessWidget {
         final con = a.conclusion;
         final adv = c.validation.advisoryClassification(a);
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          FormSectionHeader(index: 8, complete: c.isComplete(8)),
+          FormSectionHeader(index: 6, complete: c.isComplete(6)),
           InfoBanner(
             adv == null
-                ? 'Incomplete data: Section C and the R² values in Section F are needed before an indicative classification can be shown. Conclusion classification is fetched from the backend (read-only).'
+                ? 'Incomplete data: Section B and the R² values in Section E are needed before an indicative classification can be shown. Conclusion classification is fetched from the backend (read-only).'
                 : 'Indicative check from entered data (per classification rules): $adv. Final classification is fetched from the backend (read-only).',
             color: adv == null ? AppColors.warning : AppColors.primary,
             icon: adv == null ? Iconsax.warning_2 : Iconsax.lamp_on,

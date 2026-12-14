@@ -1,5 +1,5 @@
-/// SECTION C – COMPLIANCE CHECKS
-/// Digital implementation of Format D-01, Section C.
+/// SECTION B – COMPLIANCE CHECKS
+/// Digital implementation of Format D-01, Section B.
 library;
 
 import 'package:flutter/material.dart';
@@ -10,8 +10,8 @@ import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
-import 'package:meepl_air_quality_audit/models/sc_compliance_model.dart';
-import 'package:meepl_air_quality_audit/models/sh_observation_model.dart';
+import 'package:meepl_air_quality_audit/models/sb_compliance_model.dart';
+import 'package:meepl_air_quality_audit/models/sf_observation_model.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/common/widgets/buttons/common_button.dart';
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
@@ -20,8 +20,8 @@ import 'package:meepl_air_quality_audit/views/forms/widgets/form_section_header.
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_text_field.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/image_preview_widget.dart';
 
-class SectionCComplianceChecks extends StatelessWidget {
-  const SectionCComplianceChecks({super.key});
+class SectionBComplianceChecks extends StatelessWidget {
+  const SectionBComplianceChecks({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +32,7 @@ class SectionCComplianceChecks extends StatelessWidget {
         final a = c.audit;
         final un = a.unansweredChecks;
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          FormSectionHeader(index: 2, complete: c.isComplete(2)),
+          FormSectionHeader(index: 1, complete: c.isComplete(1)),
           const SizedBox(height: AppSizes.smMd),
           Text(AppConstants.complianceTitle, style: AppTextStyles.h3),
           const SizedBox(height: AppSizes.cardRadiusSm),

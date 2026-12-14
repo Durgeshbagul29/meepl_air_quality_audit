@@ -12,7 +12,6 @@ import 'package:meepl_air_quality_audit/data/services/api/audit_api_service.dart
 import 'package:meepl_air_quality_audit/data/services/image_compression_service.dart';
 import 'package:meepl_air_quality_audit/data/services/local_file_service.dart';
 import 'package:meepl_air_quality_audit/data/services/mock_data_service.dart';
-import 'package:meepl_air_quality_audit/data/services/signature_image_service.dart';
 import 'package:meepl_air_quality_audit/data/services/validation_service.dart';
 import 'package:meepl_air_quality_audit/utils/helpers/network_manager.dart';
 import 'package:meepl_air_quality_audit/utils/local_storage/local_database.dart';
@@ -33,13 +32,6 @@ class GeneralBindings extends Bindings {
     final files = Get.isRegistered<LocalFileService>()
         ? Get.find<LocalFileService>()
         : Get.put<LocalFileService>(LocalFileService(), permanent: true);
-
-    if (!Get.isRegistered<SignatureImageService>()) {
-      Get.put<SignatureImageService>(
-        SignatureImageService(files),
-        permanent: true,
-      );
-    }
 
     if (!Get.isRegistered<ImageCompressionService>()) {
       Get.put<ImageCompressionService>(

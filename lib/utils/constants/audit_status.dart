@@ -44,7 +44,7 @@ enum SyncStatus {
   }
 }
 
-/// Canonical section identifiers SA–SJ mapped to 0-based form indices.
+/// Canonical section identifiers SA–SG mapped to 0-based form indices.
 class AuditSectionKeys {
   AuditSectionKeys._();
 
@@ -55,11 +55,8 @@ class AuditSectionKeys {
   static const String se = 'SE';
   static const String sf = 'SF';
   static const String sg = 'SG';
-  static const String sh = 'SH';
-  static const String si = 'SI';
-  static const String sj = 'SJ';
 
-  static const List<String> all = [sa, sb, sc, sd, se, sf, sg, sh, si, sj];
+  static const List<String> all = [sa, sb, sc, sd, se, sf, sg];
 
   static String fromIndex(int index) {
     if (index < 0 || index >= all.length) {

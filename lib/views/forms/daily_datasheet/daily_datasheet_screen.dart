@@ -11,18 +11,15 @@ import 'package:meepl_air_quality_audit/common/widgets/dialogs/confirmation_dial
 import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_button.dart';
 import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_scope.dart';
 import 'package:meepl_air_quality_audit/views/forms/sections/section_a_site_details.dart';
-import 'package:meepl_air_quality_audit/views/forms/sections/section_b_reference_instruments.dart';
-import 'package:meepl_air_quality_audit/views/forms/sections/section_c_compliance_checks.dart';
-import 'package:meepl_air_quality_audit/views/forms/sections/section_d_hourly_comparison.dart';
-import 'package:meepl_air_quality_audit/views/forms/sections/section_e_gravimetric_comparison.dart';
-import 'package:meepl_air_quality_audit/views/forms/sections/section_f_statistical_summary.dart';
-import 'package:meepl_air_quality_audit/views/forms/sections/section_g_meteorological_summary.dart';
-import 'package:meepl_air_quality_audit/views/forms/sections/section_h_site_observations.dart';
-import 'package:meepl_air_quality_audit/views/forms/sections/section_i_conclusion.dart';
-import 'package:meepl_air_quality_audit/views/forms/sections/section_j_signoff.dart';
+import 'package:meepl_air_quality_audit/views/forms/sections/section_b_compliance_checks.dart';
+import 'package:meepl_air_quality_audit/views/forms/sections/section_c_hourly_comparison.dart';
+import 'package:meepl_air_quality_audit/views/forms/sections/section_d_gravimetric_comparison.dart';
+import 'package:meepl_air_quality_audit/views/forms/sections/section_e_statistical_summary.dart';
+import 'package:meepl_air_quality_audit/views/forms/sections/section_f_site_observations.dart';
+import 'package:meepl_air_quality_audit/views/forms/sections/section_g_conclusion.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_navigation_bar.dart';
 
-/// Step-based Format D-01 form hosting sections A–J.
+/// Step-based Format D-01 form hosting sections A–G.
 class DailyDatasheetScreen extends StatefulWidget {
   const DailyDatasheetScreen({super.key});
 
@@ -36,15 +33,12 @@ class _DailyDatasheetScreenState extends State<DailyDatasheetScreen> {
 
   static const List<Widget> _sections = [
     SectionASiteDetails(),
-    SectionBReferenceInstruments(),
-    SectionCComplianceChecks(),
-    SectionDHourlyComparison(),
-    SectionEGravimetricComparison(),
-    SectionFStatisticalSummary(),
-    SectionGMeteorologicalSummary(),
-    SectionHSiteObservations(),
-    SectionIConclusion(),
-    SectionJSignoff(),
+    SectionBComplianceChecks(),
+    SectionCHourlyComparison(),
+    SectionDGravimetricComparison(),
+    SectionEStatisticalSummary(),
+    SectionFSiteObservations(),
+    SectionGConclusion(),
   ];
 
   @override
@@ -143,7 +137,7 @@ class _DailyDatasheetScreenState extends State<DailyDatasheetScreen> {
       case 'reset':
         if (await ConfirmationDialog.show(
           title: 'Reset form?',
-          message: 'All entered values (and saved signature images) in this audit will be cleared.',
+          message: 'All entered values in this audit will be cleared.',
           confirmLabel: 'Reset',
           destructive: true,
         )) {

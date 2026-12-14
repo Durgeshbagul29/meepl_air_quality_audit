@@ -1,5 +1,5 @@
-/// SECTION H – SITE OBSERVATIONS
-/// Digital implementation of Format D-01, Section H.
+/// SECTION F – SITE OBSERVATIONS
+/// Digital implementation of Format D-01, Section F.
 library;
 
 import 'package:flutter/material.dart';
@@ -10,7 +10,7 @@ import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
-import 'package:meepl_air_quality_audit/models/sh_observation_model.dart';
+import 'package:meepl_air_quality_audit/models/sf_observation_model.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/common/widgets/buttons/common_button.dart';
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
@@ -19,8 +19,8 @@ import 'package:meepl_air_quality_audit/views/forms/widgets/form_section_header.
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_text_field.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/image_preview_widget.dart';
 
-class SectionHSiteObservations extends StatelessWidget {
-  const SectionHSiteObservations({super.key});
+class SectionFSiteObservations extends StatelessWidget {
+  const SectionFSiteObservations({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +30,7 @@ class SectionHSiteObservations extends StatelessWidget {
       builder: (_) {
         final o = c.audit.observation;
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          FormSectionHeader(index: 7, complete: c.isComplete(7)),
+          FormSectionHeader(index: 5, complete: c.isComplete(5)),
           const SizedBox(height: AppSizes.borderRadiusXl),
           FormTextField(
             label: 'Construction activities during monitoring',

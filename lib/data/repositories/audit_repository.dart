@@ -329,9 +329,7 @@ class AuditRepository {
       ),
     );
 
-    if (sectionKey == AuditSectionKeys.sj) {
-      await _syncSignatureFileRecords(audit);
-    } else if (sectionKey == AuditSectionKeys.sh) {
+    if (sectionKey == AuditSectionKeys.sf) {
       await _syncAttachmentFileRecords(audit);
     }
 
@@ -346,7 +344,7 @@ class AuditRepository {
     }
   }
 
-  /// Saves all 10 sections (`SA`–`SJ`) locally in SQLite.
+  /// Saves all sections (`SA`–`SG`) locally in SQLite.
   Future<void> saveAllSections(
     AuditModel audit, {
     bool enqueueSync = true,
@@ -356,33 +354,12 @@ class AuditRepository {
     }
   }
 
-  Future<void> _syncSignatureFileRecords(AuditModel audit) async {
-    for (var i = 0; i < audit.signoffs.length; i++) {
-      final roleKey = 'role${i + 1}';
-      final path = audit.signoffs[i].signatureImagePath;
-      if (path != null && path.isNotEmpty) {
-        await _syncDao.upsertAuditFile(
-          auditId: audit.id,
-          sectionKey: AuditSectionKeys.sj,
-          roleOrKey: roleKey,
-          localPath: path,
-        );
-      } else {
-        await _syncDao.deleteFileRecord(
-          audit.id,
-          AuditSectionKeys.sj,
-          roleKey,
-        );
-      }
-    }
-  }
-
   Future<void> _syncAttachmentFileRecords(AuditModel audit) async {
     for (final att in audit.observation.attachments) {
       if (!att.isPlaceholder && att.path != null && att.path!.isNotEmpty) {
         await _syncDao.upsertAuditFile(
           auditId: audit.id,
-          sectionKey: AuditSectionKeys.sh,
+          sectionKey: AuditSectionKeys.sf,
           roleOrKey: att.id,
           localPath: att.path!,
         );
@@ -390,11 +367,8 @@ class AuditRepository {
     }
   }
 
-  /// Deletes a draft audit, its sections, sync queue items, and local signature files.
+  /// Deletes a draft audit, its sections, sync queue items, and local attachment files.
   Future<void> deleteDraft(AuditModel audit) async {
-    for (final s in audit.signoffs) {
-      await _files.deleteIfExists(s.signatureImagePath);
-    }
     for (final att in audit.observation.attachments) {
       if (!att.isPlaceholder) {
         await _files.deleteIfExists(att.path);
@@ -652,8 +626,8 @@ class AuditRepository {
 
   // ---- Final Submission Workflow -------------------------------------------
 
-  /// Validates Sections A–J + signature files, saves locally, syncs all pending
-  /// sections & multipart PNG signatures, and submits to the backend.
+  /// Validates all sections, saves locally, syncs all pending
+  /// sections & attachments, and submits to the backend.
   Future<SubmissionResult> submitAudit(
     AuditModel audit, {
     required bool isOnline,
@@ -667,7 +641,7 @@ class AuditRepository {
       );
     }
 
-    // 1. Validate all required sections A–J
+    // 1. Validate all required sections
     final done = _validation.completedSections(audit);
     if (done < AppConstants.sections.length) {
       return SubmissionResult.failure(
@@ -675,25 +649,10 @@ class AuditRepository {
       );
     }
 
-    // 2. Validate signature PNG files exist on disk for all signed roles
-    for (final signoff in audit.signoffs) {
-      if (!signoff.isSigned) {
-        return SubmissionResult.failure(
-          'Missing signature for ${signoff.role}.',
-        );
-      }
-      final path = signoff.signatureImagePath;
-      if (path == null || path.isEmpty || !_files.existsSync(path)) {
-        return SubmissionResult.failure(
-          'Signature PNG file is missing for ${signoff.role}. Please re-capture it.',
-        );
-      }
-    }
-
-    // 3. Always save latest local data before checking network
+    // 2. Always save latest local data before checking network
     await saveAllSections(audit, enqueueSync: true);
 
-    // 4. Require internet connectivity for final submission
+    // 3. Require internet connectivity for final submission
     if (!isOnline) {
       return SubmissionResult.offline();
     }
@@ -705,16 +664,16 @@ class AuditRepository {
 
     _inFlightSubmissions.add(audit.id);
     try {
-      // 5. Sync all pending sections and upload signature PNGs
+      // 4. Sync all pending sections and upload attachments
       final syncResult = await syncAudit(audit.id, isOnline: isOnline);
       if (syncResult.failedCount > 0) {
         return SubmissionResult.failure(
           syncResult.lastError ??
-              'Could not synchronize all sections and signatures. Please retry.',
+              'Could not synchronize all sections and attachments. Please retry.',
         );
       }
 
-      // 6. Send final submit request with idempotency key
+      // 5. Send final submit request with idempotency key
       final res = await _api.submitAudit(
         auditId: audit.id,
         idempotencyKey: 'submit_${audit.id}',

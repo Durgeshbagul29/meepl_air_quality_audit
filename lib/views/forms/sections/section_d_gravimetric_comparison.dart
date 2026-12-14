@@ -1,5 +1,5 @@
-/// SECTION E – 8-HOUR COMPARISON WITH GRAVIMETRIC REFERENCE
-/// Digital implementation of Format D-01, Section E.
+/// SECTION D – 8-HOUR COMPARISON WITH GRAVIMETRIC REFERENCE
+/// Digital implementation of Format D-01, Section D.
 library;
 
 import 'package:flutter/material.dart';
@@ -16,8 +16,8 @@ import 'package:meepl_air_quality_audit/views/forms/widgets/form_section_header.
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_table.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_text_field.dart';
 
-class SectionEGravimetricComparison extends StatelessWidget {
-  const SectionEGravimetricComparison({super.key});
+class SectionDGravimetricComparison extends StatelessWidget {
+  const SectionDGravimetricComparison({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +29,7 @@ class SectionEGravimetricComparison extends StatelessWidget {
         final g = a.gravimetric;
         final applicable = a.site.is8h;
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          FormSectionHeader(index: 4, complete: c.isComplete(4), trailingNote: applicable ? null : 'Not Applicable for this audit type'),
+          FormSectionHeader(index: 3, complete: c.isComplete(3), trailingNote: applicable ? null : 'Not Applicable for this audit type'),
           const SizedBox(height: AppSizes.borderRadiusXl),
           if (!applicable)
             CommonCard(

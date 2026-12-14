@@ -97,7 +97,7 @@ class AuditDetailsScreen extends StatelessWidget {
                 ),
               ),
           ])),
-          _card('Section C – Compliance', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _card('Section B – Compliance', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _kv('Deficiencies', '${a.deficiencyCount}'),
             _kv('Unanswered checks', '${a.unansweredChecks}'),
             if (a.compliancePhoto?.path != null && a.compliancePhoto!.path!.isNotEmpty) ...[
@@ -119,23 +119,19 @@ class AuditDetailsScreen extends StatelessWidget {
             ] else
               _kv('Supporting photograph', 'None'),
           ])),
-          _card('Section D – Hourly comparison', Column(children: [
+          _card('Section C – Hourly comparison', Column(children: [
             _kv('Hourly rows', '${s.hourCount}'),
             _kv('Valid pairs PM10 / PM2.5', '${v.validPairs(a, pm10: true)} / ${v.validPairs(a, pm10: false)}'),
             _kv('Avg. deviation PM10 (%)', f(v.averageDeviation(a, pm10: true))),
             _kv('Avg. deviation PM2.5 (%)', f(v.averageDeviation(a, pm10: false))),
           ])),
-          _card('Section F – Statistical summary', Column(children: [
+          _card('Section E – Statistical summary', Column(children: [
             _kv('Valid paired hours PM10 / PM2.5', '${_d(a.statistical.nPm10)} / ${_d(a.statistical.nPm25)}'),
             _kv('R² PM10 / PM2.5', '${_d(a.statistical.r2Pm10)} / ${_d(a.statistical.r2Pm25)}'),
             _kv('Mean bias PM10 / PM2.5', '${_d(a.statistical.biasPm10)} / ${_d(a.statistical.biasPm25)}'),
             _kv('RMSE PM10 / PM2.5', '${_d(a.statistical.rmsePm10)} / ${_d(a.statistical.rmsePm25)}'),
           ])),
-          _card('Section G – Meteorological summary', Column(children: [
-            for (final r in a.meteorological.rows)
-              _kv(r.parameter, 'min ${_d(r.min)} • max ${_d(r.max)} • avg ${_d(r.avg)}'),
-          ])),
-          _card('Section H – Site observations', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _card('Section F – Site observations', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _kv('Activities', _d(a.observation.activities)),
             _kv('Dust control', a.observation.dustControls.isEmpty ? '—' : a.observation.dustControls.join(', ')),
             _kv('Photographs', _d(a.observation.photoNumbers)),
@@ -169,21 +165,11 @@ class AuditDetailsScreen extends StatelessWidget {
                 ],
             ],
           ])),
-          _card('Section I – Conclusion', Column(children: [
+          _card('Section G – Conclusion', Column(children: [
             _kv('Classification', a.conclusion.selected == AppConstants.cProvisional
                 ? AppConstants.provisionalText
                 : (a.conclusion.selected ?? 'Not selected')),
             _kv('Recheck recommended', _d(a.conclusion.recheck)),
-          ])),
-          _card('Section J – Sign-off status', Column(children: [
-            for (final so in a.signoffs)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSizes.xs),
-                child: Row(children: [
-                  Expanded(child: Text(so.role, style: AppTextStyles.body)),
-                  StatusBadge(so.isSigned ? 'Signed' : 'Pending'),
-                ]),
-              ),
           ])),
           const SizedBox(height: AppSizes.sm),
           Wrap(spacing: AppSizes.cardRadiusSm, runSpacing: AppSizes.cardRadiusSm, children: [
@@ -221,7 +207,7 @@ class AuditDetailsScreen extends StatelessWidget {
     final ok = await ConfirmationDialog.show(
       title: 'Submit audit?',
       message:
-          'This will synchronize all sections and signature PNGs with the server and mark the audit Submitted.',
+          'This will synchronize all sections with the server and mark the audit Submitted.',
       confirmLabel: 'Submit',
     );
     if (!ok) return;

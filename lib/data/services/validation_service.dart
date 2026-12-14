@@ -141,19 +141,11 @@ class ValidationService {
         req(t(s.bamInletHeight), 'BAM inlet height from ground');
         break;
       case 1:
-        for (final i in a.instruments) {
-          final needed = i.instrument == 'BAM analyser' ||
-              i.instrument == 'Weather station' ||
-              a.site.is8h;
-          if (needed && !i.isFilled) m.add('${i.instrument}: make/model, serial no., calibration date');
-        }
-        break;
-      case 2:
         for (final c in a.compliance) {
           if (!c.isAnswered) m.add('${c.code} not answered');
         }
         break;
-      case 3:
+      case 2:
         for (final r in a.hourly.take(a.site.hourCount)) {
           if (r.invalid) continue;
           final ok = [r.sensorPm10, r.bamPm10, r.sensorPm25, r.bamPm25]
@@ -161,7 +153,7 @@ class ValidationService {
           if (!ok) m.add('Hour ${r.hour}: PM10/PM2.5 sensor & BAM values (or mark INV)');
         }
         break;
-      case 4:
+      case 3:
         if (!a.site.is8h) break;
         final g = a.gravimetric;
         if (g.provisional) break;
@@ -169,7 +161,7 @@ class ValidationService {
         req(g.resultsEntered, 'Results entered (or mark PROVISIONAL)');
         req(g.rows.every((r) => r.isFilled), 'All gravimetric comparison values');
         break;
-      case 5:
+      case 4:
         final f = a.statistical;
         for (final v in [
           f.nPm10, f.nPm25, f.r2Pm10, f.r2Pm25, f.biasPm10, f.biasPm25, f.rmsePm10, f.rmsePm25
@@ -180,24 +172,13 @@ class ValidationService {
           }
         }
         break;
-      case 6:
-        for (final r in a.meteorological.rows) {
-          if (!r.isFilled) m.add('${r.parameter}: minimum, maximum, average');
-        }
-        break;
-      case 7:
+      case 5:
         req(t(a.observation.activities), 'Construction activities');
         req(t(a.observation.photoNumbers), 'Photographs taken (numbers)');
         break;
-      case 8:
+      case 6:
         req(a.conclusion.selected != null, 'Conclusion selection');
         req(t(a.conclusion.recheck), 'Recheck recommended');
-        break;
-      case 9:
-        for (final s in a.signoffs) {
-          if (s.name.trim().isEmpty) m.add('${s.role}: name');
-          if (!s.isSigned) m.add('${s.role}: signature');
-        }
         break;
     }
     return m;

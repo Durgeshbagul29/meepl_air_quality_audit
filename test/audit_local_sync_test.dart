@@ -10,6 +10,7 @@ import 'package:meepl_air_quality_audit/data/services/api/audit_api_service.dart
 import 'package:meepl_air_quality_audit/data/services/local_file_service.dart';
 import 'package:meepl_air_quality_audit/data/services/validation_service.dart';
 import 'package:meepl_air_quality_audit/models/audit_model.dart';
+import 'package:meepl_air_quality_audit/models/sf_observation_model.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/utils/constants/audit_status.dart';
 import 'package:meepl_air_quality_audit/utils/local_storage/local_database.dart';
@@ -162,7 +163,7 @@ void main() {
     return file.path;
   }
 
-  void fillCompleteAudit(AuditModel a, List<String> signaturePaths) {
+  void fillCompleteAudit(AuditModel a) {
     final s = a.site;
     s.monitoringDate = DateTime(2026, 5, 1);
     s.reportNoSuffix = '2026/001';
@@ -197,11 +198,6 @@ void main() {
     s.sensorInletHeight = AppConstants.heightAbove;
     s.bamInletHeight = AppConstants.heightAbove;
 
-    for (final i in a.instruments) {
-      i.makeModel = 'Ref-1';
-      i.serialNo = 'SN-1';
-      i.lastCalibration = DateTime(2026, 2, 1);
-    }
     for (final c in a.compliance) {
       c.answerYes = !c.isTamperCheck;
     }
@@ -221,29 +217,12 @@ void main() {
       ..biasPm25 = '2.0'
       ..rmsePm10 = '4.5'
       ..rmsePm25 = '3.2';
-    a.meteorological.temperature
-      ..min = '28'
-      ..max = '34'
-      ..avg = '31';
-    a.meteorological.humidity
-      ..min = '55'
-      ..max = '72'
-      ..avg = '64';
     a.observation
       ..activities = 'Excavation'
       ..photoNumbers = '1, 2';
     a.conclusion
       ..selected = AppConstants.cCompliant
       ..recheck = AppConstants.recheckNo;
-
-    for (var i = 0; i < a.signoffs.length; i++) {
-      a.signoffs[i]
-        ..name = 'Signer ${i + 1}'
-        ..isSigned = true
-        ..signatureImagePath = signaturePaths[i]
-        ..signedDate = DateTime(2026, 5, 1)
-        ..signedTime = '13:15';
-    }
   }
 
   test('Offline draft creation, section-wise save, restart restoration, and sync', () async {
@@ -257,10 +236,10 @@ void main() {
     created.site.projectName = 'Offline Site';
     await repo.saveSection(created, 0);
 
-    created.instruments.first.makeModel = 'BAM-Pro';
+    created.compliance.first.answerYes = true;
     await repo.saveSection(created, 1);
 
-    created.compliance.first.answerYes = true;
+    created.hourly.first.sensorPm10 = '102';
     await repo.saveSection(created, 2);
 
     // Sync while offline does nothing and preserves pending queue
@@ -281,8 +260,8 @@ void main() {
     expect(restored.id, created.id);
     expect(restored.site.siteId, 'BMC-101');
     expect(restored.site.projectName, 'Offline Site');
-    expect(restored.instruments.first.makeModel, 'BAM-Pro');
     expect(restored.compliance.first.answerYes, true);
+    expect(restored.hourly.first.sensorPm10, '102');
 
     // 4. Connect to internet -> pending sections sync
     final onlineSync = await restartedRepo.syncAllPending(isOnline: true);
@@ -351,12 +330,18 @@ void main() {
     expect(finalStatuses[AuditSectionKeys.sa], SyncStatus.synced.key);
   });
 
-  test('Final submit requires internet, uploads signature PNGs, and prevents duplicates', () async {
+  test('Final submit requires internet, uploads attachments, and prevents duplicates', () async {
     final draft = await repo.createNewDraft();
-    final sigPaths = <String>[
-      for (var i = 1; i <= 4; i++) await createDummyPng('sig_role$i'),
-    ];
-    fillCompleteAudit(draft, sigPaths);
+    final photoPath = await createDummyPng('obs_photo1');
+    fillCompleteAudit(draft);
+    draft.observation.attachments.add(
+      AttachmentModel(
+        id: 'att-1',
+        label: 'Site Photo 1',
+        path: photoPath,
+        isPlaceholder: false,
+      ),
+    );
     await repo.saveAllSections(draft);
 
     // Offline submit fails safely without marking Submitted
@@ -365,11 +350,11 @@ void main() {
     expect(offlineResult.isOffline, true);
     expect(draft.status, isNot(AppConstants.stSubmitted));
 
-    // Online submit syncs sections, uploads 4 PNGs, and marks Submitted
+    // Online submit syncs sections, uploads attachment PNG, and marks Submitted
     final onlineResult = await repo.submitAudit(draft, isOnline: true);
     expect(onlineResult.success, true);
     expect(draft.status, AppConstants.stSubmitted);
-    expect(api.fileUploadCalls, 4);
+    expect(api.fileUploadCalls, 1);
     expect(api.submitCalls, 1);
 
     // Duplicate submission is blocked
@@ -377,11 +362,9 @@ void main() {
     expect(dupResult.success, false);
     expect(api.submitCalls, 1);
 
-    // Delete draft removes DB records and local PNG files
+    // Delete draft removes DB records and local attachment files
     await repo.deleteDraft(draft);
     expect(await repo.loadAuditById(draft.id), isNull);
-    for (final p in sigPaths) {
-      expect(File(p).existsSync(), false);
-    }
+    expect(File(photoPath).existsSync(), false);
   });
 }

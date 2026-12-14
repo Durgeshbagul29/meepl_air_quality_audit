@@ -10,14 +10,14 @@ import 'package:meepl_air_quality_audit/data/services/image_compression_service.
 import 'package:meepl_air_quality_audit/data/services/local_file_service.dart';
 import 'package:meepl_air_quality_audit/data/services/validation_service.dart';
 import 'package:meepl_air_quality_audit/models/audit_model.dart';
-import 'package:meepl_air_quality_audit/models/sh_observation_model.dart';
+import 'package:meepl_air_quality_audit/models/sf_observation_model.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/utils/constants/audit_status.dart';
 import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
 import 'package:meepl_air_quality_audit/utils/helpers/app_helpers.dart';
 import 'package:meepl_air_quality_audit/utils/helpers/image_picker_helper.dart';
 
-/// State for the ten-section Daily Datasheet form (Format D-01).
+/// State for the seven-section Daily Datasheet form (Format D-01).
 ///
 /// GetBuilder ids: 'progress' (header chips / bars) and 'section' (section body).
 class DailyDatasheetController extends GetxController {
@@ -221,7 +221,7 @@ class DailyDatasheetController extends GetxController {
     changed();
   }
 
-  // ---- Section D -----------------------------------------------------------
+  // ---- Section C -----------------------------------------------------------
 
   void fillTimeSlots() {
     final from = audit.site.windowFrom;
@@ -266,7 +266,7 @@ class DailyDatasheetController extends GetxController {
     }
   }
 
-  // ---- Section C -----------------------------------------------------------
+  // ---- Section B -----------------------------------------------------------
 
   Future<void> pickCompliancePhoto(BuildContext context) async {
     if (isCompressingCompliancePhoto || !hasAudit) return;
@@ -280,7 +280,7 @@ class DailyDatasheetController extends GetxController {
       await _compressAndAttach(
         targetAudit: targetAudit,
         rawPath: rawPath,
-        prefix: 'sec_c',
+        prefix: 'sec_b',
         onSaved: (savedPath) async {
           final old = targetAudit.compliancePhoto?.path;
           targetAudit.compliancePhoto = AttachmentModel(
@@ -289,7 +289,7 @@ class DailyDatasheetController extends GetxController {
             path: savedPath,
             isPlaceholder: false,
           );
-          _changedForSection(2);
+          _changedForSection(1);
           if (old != null && old != savedPath) {
             await _files.deleteIfExists(old);
           }
@@ -311,7 +311,7 @@ class DailyDatasheetController extends GetxController {
       path: filePath,
       isPlaceholder: false,
     );
-    _changedForSection(2);
+    _changedForSection(1);
     if (old != null && old != filePath) {
       await _files.deleteIfExists(old);
     }
@@ -320,11 +320,11 @@ class DailyDatasheetController extends GetxController {
   Future<void> removeCompliancePhoto() async {
     final old = audit.compliancePhoto?.path;
     audit.compliancePhoto = null;
-    _changedForSection(2);
+    _changedForSection(1);
     await _files.deleteIfExists(old);
   }
 
-  // ---- Section H -----------------------------------------------------------
+  // ---- Section F -----------------------------------------------------------
 
   Future<void> pickObservationPhoto(
     BuildContext context, {
@@ -342,7 +342,7 @@ class DailyDatasheetController extends GetxController {
       await _compressAndAttach(
         targetAudit: targetAudit,
         rawPath: rawPath,
-        prefix: 'sec_h',
+        prefix: 'sec_f',
         onSaved: (savedPath) async {
           final attachments = targetAudit.observation.attachments;
           if (replaceAttachmentId != null) {
@@ -356,7 +356,7 @@ class DailyDatasheetController extends GetxController {
                 path: savedPath,
                 isPlaceholder: false,
               );
-              _changedForSection(7);
+              _changedForSection(5);
               if (old != null && old != savedPath) {
                 await _files.deleteIfExists(old);
               }
@@ -372,7 +372,7 @@ class DailyDatasheetController extends GetxController {
               isPlaceholder: false,
             ),
           );
-          _changedForSection(7);
+          _changedForSection(5);
         },
       );
     } finally {
@@ -388,36 +388,10 @@ class DailyDatasheetController extends GetxController {
     final idx = audit.observation.attachments.indexWhere((a) => a.id == id);
     if (idx == -1) return;
     final removed = audit.observation.attachments.removeAt(idx);
-    _changedForSection(7);
+    _changedForSection(5);
     if (!removed.isPlaceholder) {
       await _files.deleteIfExists(removed.path);
     }
-  }
-
-  // ---- Section J (signatures) ----------------------------------------------
-
-  Future<void> setSignature(int index, String newPath) async {
-    final s = audit.signoffs[index];
-    final old = s.signatureImagePath;
-    s.signatureImagePath = newPath;
-    s.isSigned = true;
-    s.signedDate ??= DateTime.now();
-    if (s.signedTime.isEmpty) {
-      s.signedTime = DateTimeUtils.formatTimeOfDay(TimeOfDay.now());
-    }
-    if (old != null && old != newPath) {
-      await _files.deleteIfExists(old); // replaced signature file
-    }
-    changed();
-  }
-
-  Future<void> clearSignature(int index) async {
-    final s = audit.signoffs[index];
-    final old = s.signatureImagePath;
-    s.signatureImagePath = null;
-    s.isSigned = false;
-    await _files.deleteIfExists(old);
-    changed();
   }
 
   // ---- saving --------------------------------------------------------------
@@ -480,9 +454,6 @@ class DailyDatasheetController extends GetxController {
         await _files.deleteIfExists(att.path);
       }
     }
-    for (final s in old.signoffs) {
-      await _files.deleteIfExists(s.signatureImagePath);
-    }
     _audit = AuditModel(id: old.id, isSample: old.isSample);
     formVersion++;
     resetToFirstSection();
@@ -510,9 +481,6 @@ class DailyDatasheetController extends GetxController {
       await _audits.deleteDraft(a);
     } else {
       await _files.deleteIfExists(a.compliancePhoto?.path);
-      for (final s in a.signoffs) {
-        await _files.deleteIfExists(s.signatureImagePath);
-      }
       for (final att in a.observation.attachments) {
         if (!att.isPlaceholder) {
           await _files.deleteIfExists(att.path);

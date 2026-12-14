@@ -5,17 +5,17 @@ class AppText {
   static const String onBoardingBadge1 = 'FORMAT D-01 • BMC AUDIT';
   static const String onBoardingTitle1 = 'MEEPL Air Quality Audit';
   static const String onBoardingSubTitle1 =
-      'Capture daily construction site monitoring datasheets with structured sections A to J on the field.';
+      'Capture daily construction site monitoring datasheets with structured sections on the field.';
 
   static const String onBoardingBadge2 = 'CALIBRATION & COMPLIANCE';
   static const String onBoardingTitle2 = 'Sensor vs BAM & Compliance';
   static const String onBoardingSubTitle2 =
-      'Record hourly PM10 / PM2.5 readings, gravimetric results, meteorological summaries, and circular checks.';
+      'Record hourly PM10 / PM2.5 readings, gravimetric results, statistical summaries, and circular checks.';
 
-  static const String onBoardingBadge3 = 'SIGN-OFF & REPORT PREVIEW';
-  static const String onBoardingTitle3 = 'Verify, Sign & Preview Reports';
+  static const String onBoardingBadge3 = 'REVIEW & REPORT PREVIEW';
+  static const String onBoardingTitle3 = 'Verify & Preview Reports';
   static const String onBoardingSubTitle3 =
-      'Review pending items, capture stakeholder signatures, and preview the full 5-page Format D-01 datasheet.';
+      'Review pending items, verify all sections, and preview the full 5-page Format D-01 datasheet.';
 
   static const String skip = 'Skip';
   static const String getStarted = 'Get Started';

@@ -10,7 +10,7 @@ import 'package:meepl_air_quality_audit/views/forms/audit_review/widgets/audit_r
 import 'package:meepl_air_quality_audit/views/forms/audit_review/widgets/audit_review_section_tile.dart';
 import 'package:meepl_air_quality_audit/views/forms/audit_review/widgets/audit_review_summary_card.dart';
 
-/// Final review of sections A–J before mock submission.
+/// Final review of all audit sections before submission.
 class AuditReviewScreen extends StatelessWidget {
   const AuditReviewScreen({super.key});
 
@@ -37,7 +37,7 @@ class AuditReviewScreen extends StatelessWidget {
               for (var i = 0; i < c.sectionCount; i++) AuditReviewSectionTile(c: c, index: i),
               const SizedBox(height: AppSizes.sm),
               Text(
-                  'All sections are saved locally in SQLite. Final submission requires internet connectivity and uploads all signatures.',
+                  'All sections are saved locally in SQLite. Final submission requires internet connectivity.',
                   style: AppTextStyles.caption),
             ]),
           ),

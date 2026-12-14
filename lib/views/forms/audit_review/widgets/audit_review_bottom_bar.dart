@@ -71,7 +71,7 @@ class AuditReviewBottomBar extends StatelessWidget {
                           final ok = await ConfirmationDialog.show(
                             title: 'Submit audit?',
                             message:
-                                'This will synchronize all sections and signature PNGs with the server and mark the audit Submitted.',
+                                'This will synchronize all sections with the server and mark the audit Submitted.',
                             confirmLabel: 'Submit',
                           );
                           if (!ok) return;

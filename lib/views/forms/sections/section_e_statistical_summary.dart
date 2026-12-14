@@ -1,5 +1,5 @@
-/// SECTION F – STATISTICAL SUMMARY
-/// Digital implementation of Format D-01, Section F.
+/// SECTION E – STATISTICAL SUMMARY
+/// Digital implementation of Format D-01, Section E.
 library;
 
 import 'package:flutter/material.dart';
@@ -15,8 +15,8 @@ import 'package:meepl_air_quality_audit/views/forms/widgets/form_section_header.
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_table.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_text_field.dart';
 
-class SectionFStatisticalSummary extends StatelessWidget {
-  const SectionFStatisticalSummary({super.key});
+class SectionEStatisticalSummary extends StatelessWidget {
+  const SectionEStatisticalSummary({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +47,7 @@ class SectionFStatisticalSummary extends StatelessWidget {
             ]);
 
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          FormSectionHeader(index: 5, complete: c.isComplete(5)),
+          FormSectionHeader(index: 4, complete: c.isComplete(4)),
           const SizedBox(height: AppSizes.smMd),
           Text('Statistical Summary (paired hourly values)', style: AppTextStyles.h3),
           const SizedBox(height: AppSizes.cardRadiusSm),
@@ -95,7 +95,7 @@ class SectionFStatisticalSummary extends StatelessWidget {
           ]),
           const InfoBanner(AppConstants.rmseNote),
           InfoBanner(
-            'All values above are entered manually; nothing is calculated for you. For reference, Section D currently has $calc10 valid PM10 pair(s) and $calc25 valid PM2.5 pair(s) of $total hours (entered data, not INV).',
+            'All values above are entered manually; nothing is calculated for you. For reference, Section C currently has $calc10 valid PM10 pair(s) and $calc25 valid PM2.5 pair(s) of $total hours (entered data, not INV).',
             icon: Iconsax.note_2,
           ),
           const SizedBox(height: AppSizes.lg),

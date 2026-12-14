@@ -1,15 +1,12 @@
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/utils/constants/audit_status.dart';
-import 'package:meepl_air_quality_audit/models/sc_compliance_model.dart';
-import 'package:meepl_air_quality_audit/models/si_conclusion_model.dart';
-import 'package:meepl_air_quality_audit/models/se_gravimetric_model.dart';
-import 'package:meepl_air_quality_audit/models/sd_hourly_reading_model.dart';
-import 'package:meepl_air_quality_audit/models/sb_instrument_model.dart';
-import 'package:meepl_air_quality_audit/models/sg_meteorological_model.dart';
-import 'package:meepl_air_quality_audit/models/sh_observation_model.dart';
-import 'package:meepl_air_quality_audit/models/sj_signoff_model.dart';
+import 'package:meepl_air_quality_audit/models/sb_compliance_model.dart';
+import 'package:meepl_air_quality_audit/models/sg_conclusion_model.dart';
+import 'package:meepl_air_quality_audit/models/sd_gravimetric_model.dart';
+import 'package:meepl_air_quality_audit/models/sc_hourly_reading_model.dart';
+import 'package:meepl_air_quality_audit/models/sf_observation_model.dart';
 import 'package:meepl_air_quality_audit/models/sa_site_model.dart';
-import 'package:meepl_air_quality_audit/models/sf_statistical_model.dart';
+import 'package:meepl_air_quality_audit/models/se_statistical_model.dart';
 
 /// One complete Format D-01 audit record.
 class AuditModel {
@@ -25,16 +22,13 @@ class AuditModel {
   int version;
 
   SiteModel site;
-  List<InstrumentModel> instruments;
   List<ComplianceModel> compliance;
   AttachmentModel? compliancePhoto;
   List<HourlyReadingModel> hourly;
   GravimetricModel gravimetric;
   StatisticalModel statistical;
-  MeteorologicalModel meteorological;
   ObservationModel observation;
   ConclusionModel conclusion;
-  List<SignoffModel> signoffs;
 
   AuditModel({
     required this.id,
@@ -51,67 +45,51 @@ class AuditModel {
   })  : createdAt = createdAt ?? DateTime.now(),
         updatedAt = updatedAt ?? DateTime.now(),
         site = site ?? SiteModel(),
-        instruments = AppConstants.instrumentNames.map((n) => InstrumentModel(instrument: n)).toList(),
         compliance = AppConstants.complianceChecks
             .map((c) => ComplianceModel(code: c[0], text: c[1], clause: c[2]))
             .toList(),
         hourly = List.generate(8, (i) => HourlyReadingModel(hour: i + 1)),
         gravimetric = GravimetricModel(),
         statistical = StatisticalModel(),
-        meteorological = MeteorologicalModel(),
         observation = ObservationModel(),
-        conclusion = ConclusionModel(),
-        signoffs = AppConstants.signoffRoles.map((r) => SignoffModel(role: r)).toList();
+        conclusion = ConclusionModel();
 
   int get deficiencyCount => compliance.where((c) => c.isDeficiency).length;
   int get unansweredChecks => compliance.where((c) => !c.isAnswered).length;
   bool get isDraftLike => status == AppConstants.stDraft || status == AppConstants.stInProgress;
 
-  /// Serializes a single section [sectionKey] (`SA`..`SJ`) to a JSON-compatible map.
+  /// Serializes a single section [sectionKey] (`SA`–`SG`) to a JSON-compatible map.
   Map<String, dynamic> sectionToJson(String sectionKey) {
     switch (sectionKey) {
       case AuditSectionKeys.sa:
         return site.toJson();
       case AuditSectionKeys.sb:
-        return {'instruments': instruments.map((e) => e.toJson()).toList()};
-      case AuditSectionKeys.sc:
         return {
           'compliance': compliance.map((e) => e.toJson()).toList(),
           'compliancePhoto': compliancePhoto?.toJson(),
         };
-      case AuditSectionKeys.sd:
+      case AuditSectionKeys.sc:
         return {'hourly': hourly.map((e) => e.toJson()).toList()};
-      case AuditSectionKeys.se:
+      case AuditSectionKeys.sd:
         return gravimetric.toJson();
-      case AuditSectionKeys.sf:
+      case AuditSectionKeys.se:
         return statistical.toJson();
-      case AuditSectionKeys.sg:
-        return meteorological.toJson();
-      case AuditSectionKeys.sh:
+      case AuditSectionKeys.sf:
         return observation.toJson();
-      case AuditSectionKeys.si:
+      case AuditSectionKeys.sg:
         return conclusion.toJson();
-      case AuditSectionKeys.sj:
-        return {'signoffs': signoffs.map((e) => e.toMap()).toList()};
       default:
         throw ArgumentError.value(sectionKey, 'sectionKey', 'Unknown section key');
     }
   }
 
-  /// Restores a single section [sectionKey] (`SA`..`SJ`) from a JSON map.
+  /// Restores a single section [sectionKey] from a JSON map.
   void applySectionJson(String sectionKey, Map<String, dynamic> json) {
     switch (sectionKey) {
       case AuditSectionKeys.sa:
         site = SiteModel.fromJson(json);
         break;
       case AuditSectionKeys.sb:
-        final list = (json['instruments'] as List<dynamic>? ?? const [])
-            .whereType<Map<String, dynamic>>()
-            .map(InstrumentModel.fromJson)
-            .toList();
-        if (list.isNotEmpty) instruments = list;
-        break;
-      case AuditSectionKeys.sc:
         final list = (json['compliance'] as List<dynamic>? ?? const [])
             .whereType<Map<String, dynamic>>()
             .map(ComplianceModel.fromJson)
@@ -122,34 +100,29 @@ class AuditModel {
             ? AttachmentModel.fromJson(photoJson)
             : null;
         break;
-      case AuditSectionKeys.sd:
+      case AuditSectionKeys.sc:
         final list = (json['hourly'] as List<dynamic>? ?? const [])
             .whereType<Map<String, dynamic>>()
             .map(HourlyReadingModel.fromJson)
             .toList();
         if (list.isNotEmpty) hourly = list;
         break;
-      case AuditSectionKeys.se:
+      case AuditSectionKeys.sd:
         gravimetric = GravimetricModel.fromJson(json);
         break;
-      case AuditSectionKeys.sf:
+      case AuditSectionKeys.se:
         statistical = StatisticalModel.fromJson(json);
         break;
-      case AuditSectionKeys.sg:
-        meteorological = MeteorologicalModel.fromJson(json);
-        break;
-      case AuditSectionKeys.sh:
+      case AuditSectionKeys.sf:
         observation = ObservationModel.fromJson(json);
         break;
-      case AuditSectionKeys.si:
+      case AuditSectionKeys.sg:
         conclusion = ConclusionModel.fromJson(json);
         break;
-      case AuditSectionKeys.sj:
-        final list = (json['signoffs'] as List<dynamic>? ?? const [])
-            .whereType<Map<String, dynamic>>()
-            .map(SignoffModel.fromMap)
-            .toList();
-        if (list.isNotEmpty) signoffs = list;
+      case 'SH':
+      case 'SI':
+      case 'SJ':
+        // Legacy removed sections in existing local drafts are safely ignored.
         break;
       default:
         throw ArgumentError.value(sectionKey, 'sectionKey', 'Unknown section key');

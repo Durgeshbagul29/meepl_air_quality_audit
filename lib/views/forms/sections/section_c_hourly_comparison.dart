@@ -1,5 +1,5 @@
-/// SECTION D – HOURLY COMPARISON – MICRO CAAQMS VS BAM, WITH METEOROLOGY
-/// Digital implementation of Format D-01, Section D.
+/// SECTION C – HOURLY COMPARISON – MICRO CAAQMS VS BAM, WITH METEOROLOGY
+/// Digital implementation of Format D-01, Section C.
 library;
 
 import 'package:flutter/material.dart';
@@ -10,7 +10,7 @@ import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
-import 'package:meepl_air_quality_audit/models/sd_hourly_reading_model.dart';
+import 'package:meepl_air_quality_audit/models/sc_hourly_reading_model.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/common/widgets/buttons/common_button.dart';
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
@@ -19,8 +19,8 @@ import 'package:meepl_air_quality_audit/views/forms/widgets/form_section_header.
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_table.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_text_field.dart';
 
-class SectionDHourlyComparison extends StatelessWidget {
-  const SectionDHourlyComparison({super.key});
+class SectionCHourlyComparison extends StatelessWidget {
+  const SectionCHourlyComparison({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -36,8 +36,8 @@ class SectionDHourlyComparison extends StatelessWidget {
         String avg(String Function(dynamic) pick) => f(v.average(a, pick));
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           FormSectionHeader(
-            index: 3,
-            complete: c.isComplete(3),
+            index: 2,
+            complete: c.isComplete(2),
             trailingNote: a.site.auditType.isEmpty
                 ? 'Select the audit type in Section A (showing 8 rows)'
                 : '${a.site.auditType}: $n hourly rows',

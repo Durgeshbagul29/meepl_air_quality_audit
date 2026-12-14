@@ -11,7 +11,7 @@ import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
 import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_button.dart';
 import 'package:meepl_air_quality_audit/common/widgets/states/empty_state_widget.dart';
-import 'package:meepl_air_quality_audit/views/forms/sections/section_i_conclusion.dart';
+import 'package:meepl_air_quality_audit/views/forms/sections/section_g_conclusion.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_table.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/image_preview_widget.dart';
 
@@ -233,15 +233,6 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
   Widget _page2(AuditModel a) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _h(1),
-      FormTable(
-        headers: const ['Instrument', 'Make / Model', 'Serial No.', 'Last Calibration Date'],
-        widths: const [130, 160, 120, 140],
-        rows: [
-          for (final i in a.instruments)
-            [CellText(i.instrument, bold: true), CellText(_t(i.makeModel)), CellText(_t(i.serialNo)), CellText(_d(i.lastCalibration))],
-        ],
-      ),
-      _h(2),
       Text(AppConstants.complianceTitle, style: const TextStyle(fontSize: AppSizes.fontSizeCaptionSm, fontWeight: FontWeight.w600)),
       const SizedBox(height: AppSizes.xsSm),
       FormTable(
@@ -281,7 +272,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
     final rows = a.hourly.take(a.site.hourCount).toList();
     String f(double? d) => v.fmt(d);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _h(3),
+      _h(2),
       FormTable(
         headers: const ['Hour', 'Time slot', 'Sensor PM10', 'BAM PM10', 'Dev. PM10 (%)', 'Sensor PM2.5', 'BAM PM2.5', 'Dev. PM2.5 (%)', 'Temp (°C)', 'RH (%)', 'WS (m/s)', 'WD (from)', 'Site activity / remarks'],
         widths: const [44, 96, 74, 70, 80, 80, 74, 86, 66, 56, 62, 66, 150],
@@ -329,7 +320,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
     final g = a.gravimetric;
     final f = a.statistical;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _h(4),
+      _h(3),
       if (!a.site.is8h)
         const Text('Not Applicable (4-h BAM only audit).', style: TextStyle(fontSize: AppSizes.fontSizeCaptionSm, fontWeight: FontWeight.w600))
       else ...[
@@ -349,7 +340,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
           ['Not applicable (BAM-only)', g.notApplicable ? 'Yes' : 'No'],
         ]),
       ],
-      _h(5),
+      _h(4),
       FormTable(
         headers: const ['Statistic', 'PM10', 'PM2.5', 'Criterion'],
         widths: const [200, 80, 80, 150],
@@ -362,15 +353,6 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
       ),
       const SizedBox(height: AppSizes.xsSm),
       const Text(AppConstants.rmseNote, style: TextStyle(fontSize: AppSizes.fontSizeXxs, color: AppColors.textSecondary)),
-      _h(6),
-      FormTable(
-        headers: const ['Parameter', 'Minimum', 'Maximum', 'Average', 'Remarks'],
-        widths: const [140, 80, 80, 80, 150],
-        rows: [
-          for (final r in a.meteorological.rows)
-            [CellText(r.parameter, bold: true), CellText(_t(r.min)), CellText(_t(r.max)), CellText(_t(r.avg)), CellText(_t(r.remarks))],
-        ],
-      ),
     ]);
   }
 
@@ -379,7 +361,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
     final con = a.conclusion;
     final sel = con.selected;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _h(7),
+      _h(5),
       _kv([
         ['Construction activities during monitoring', o.activities],
         ['Dust control measures observed', o.dustControls.join(', ')],
@@ -405,13 +387,13 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
             const SizedBox(height: AppSizes.sm),
           ],
       ],
-      _h(8),
+      _h(6),
       Text(sel == null ? 'Conclusion not selected.' : (sel == AppConstants.cProvisional ? AppConstants.provisionalText : sel),
           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppSizes.fontSizeXs)),
       if (sel != null && sel != AppConstants.cProvisional)
         Padding(
           padding: const EdgeInsets.only(top: AppSizes.xs),
-          child: Text(SectionIConclusion.render(sel, con.values[sel] ?? {}), style: const TextStyle(fontSize: AppSizes.fontSizeCaptionSm, height: 1.4)),
+          child: Text(SectionGConclusion.render(sel, con.values[sel] ?? {}), style: const TextStyle(fontSize: AppSizes.fontSizeCaptionSm, height: 1.4)),
         ),
       const SizedBox(height: AppSizes.sm),
       Text('Recheck recommended: ${_t(con.recheck)}', style: const TextStyle(fontSize: AppSizes.fontSizeCaptionSm)),
@@ -421,25 +403,6 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
         if (con.corrective.contains(i[0]))
           Text('☑ ${i[1]}${i[0] == 'b5' && con.otherCorrective.isNotEmpty ? ' ${con.otherCorrective}' : ''}', style: const TextStyle(fontSize: AppSizes.fontSizeXxs)),
       if (con.corrective.isEmpty) const Text('None selected.', style: TextStyle(fontSize: AppSizes.fontSizeXxs)),
-      _h(9),
-      FormTable(
-        headers: const ['Role', 'Name', 'Signature', 'Date / Time'],
-        widths: const [170, 120, 130, 120],
-        rows: [
-          for (final s in a.signoffs)
-            [
-              CellText(s.role),
-              CellText(_t(s.name)),
-              SizedBox(
-                height: AppSizes.imgSm,
-                child: ImagePreviewWidget(path: s.signatureImagePath, height: AppSizes.imgSm, placeholderText: s.isSigned ? 'Sample' : 'Pending'),
-              ),
-              CellText('${_d(s.signedDate)} ${s.signedTime.isEmpty ? '' : DateTimeUtils.displayTime(s.signedTime)}'),
-            ],
-        ],
-      ),
-      const SizedBox(height: AppSizes.xsSm),
-      const Text(AppConstants.signoffNote, style: TextStyle(fontSize: AppSizes.fontSizeXxs, fontStyle: FontStyle.italic)),
       const SizedBox(height: AppSizes.xsSm),
       for (final r in AppConstants.classificationRules) Text('• $r', style: const TextStyle(fontSize: AppSizes.fontSizeXxs)),
     ]);
