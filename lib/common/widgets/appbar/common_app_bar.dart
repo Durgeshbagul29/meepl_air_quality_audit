@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_button.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 
 class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
   const CommonAppBar({
@@ -41,7 +42,14 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
         children: [
           Text(title, overflow: TextOverflow.ellipsis),
           if (subtitle != null)
-            Text(subtitle!, style: const TextStyle(fontSize: 11, color: Colors.white70), overflow: TextOverflow.ellipsis),
+            Text(
+              subtitle!,
+              style: const TextStyle(
+                fontSize: AppSizes.fontSizeCaptionSm,
+                color: Colors.white70,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
         ],
       ),
       actions: actions,

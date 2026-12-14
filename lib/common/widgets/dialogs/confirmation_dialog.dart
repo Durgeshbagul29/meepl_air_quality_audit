@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 
 class ConfirmationDialog {
   ConfirmationDialog._();
@@ -20,22 +21,39 @@ class ConfirmationDialog {
       AlertDialog(
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-        contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSizes.cardRadiusLg),
+        ),
+        titlePadding: const EdgeInsets.fromLTRB(
+          AppSizes.lg,
+          AppSizes.lg,
+          AppSizes.lg,
+          AppSizes.sm,
+        ),
+        contentPadding: const EdgeInsets.fromLTRB(
+          AppSizes.lg,
+          AppSizes.sm,
+          AppSizes.lg,
+          AppSizes.mdLg,
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(
+          AppSizes.md,
+          0,
+          AppSizes.md,
+          AppSizes.md,
+        ),
         title: Row(
           children: [
             if (icon != null) ...[
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(AppSizes.sm),
                 decoration: BoxDecoration(
                   color: AppColors.tint(accentColor, 0.1),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppSizes.cardRadiusSm),
                 ),
-                child: Icon(icon, size: 20, color: accentColor),
+                child: Icon(icon, size: AppSizes.iconMdSm, color: accentColor),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSizes.smMd),
             ],
             Expanded(child: Text(title)),
           ],
@@ -45,7 +63,10 @@ class ConfirmationDialog {
           TextButton(
             style: TextButton.styleFrom(
               foregroundColor: AppColors.textSecondary,
-              minimumSize: const Size(76, 42),
+              minimumSize: const Size(
+                AppSizes.buttonMinWidth,
+                AppSizes.buttonMinHeight,
+              ),
             ),
             onPressed: () => Get.back(result: false),
             child: Text(cancelLabel),
@@ -54,7 +75,10 @@ class ConfirmationDialog {
             style: ElevatedButton.styleFrom(
               backgroundColor: accentColor,
               foregroundColor: AppColors.white,
-              minimumSize: const Size(88, 42),
+              minimumSize: const Size(
+                AppSizes.buttonConfirmMinWidth,
+                AppSizes.buttonMinHeight,
+              ),
             ),
             onPressed: () => Get.back(result: true),
             child: Text(confirmLabel),

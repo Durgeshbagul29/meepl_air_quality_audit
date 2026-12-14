@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_section_header.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_table.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_text_field.dart';
@@ -22,7 +23,7 @@ class SectionGMeteorologicalSummary extends StatelessWidget {
         final m = c.audit.meteorological;
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           FormSectionHeader(index: 6, complete: c.isComplete(6)),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSizes.borderRadiusXl),
           FormTable(
             headers: const ['Parameter', 'Minimum', 'Maximum', 'Average', 'Remarks'],
             widths: const [170, 100, 100, 100, 200],
@@ -69,7 +70,7 @@ class SectionGMeteorologicalSummary extends StatelessWidget {
                 ],
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSizes.lg),
         ]);
       },
     );

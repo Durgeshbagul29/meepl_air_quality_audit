@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
+
 /// Dropdown built on InputDecorator so it works identically on all Flutter versions.
 class FormDropdown extends StatelessWidget {
   const FormDropdown({
@@ -26,7 +28,10 @@ class FormDropdown extends StatelessWidget {
       decoration: InputDecoration(
         labelText: required ? '$label *' : label,
         floatingLabelBehavior: FloatingLabelBehavior.always,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSizes.borderRadiusXl,
+          vertical: AppSizes.xsSm,
+        ),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(

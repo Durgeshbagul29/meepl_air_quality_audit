@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
 import 'package:meepl_air_quality_audit/models/sc_compliance_model.dart';
@@ -32,12 +33,12 @@ class SectionCComplianceChecks extends StatelessWidget {
         final un = a.unansweredChecks;
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           FormSectionHeader(index: 2, complete: c.isComplete(2)),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSizes.smMd),
           Text(AppConstants.complianceTitle, style: AppTextStyles.h3),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSizes.cardRadiusSm),
           _Counter(label: 'Unanswered', value: '$un', color: un > 0 ? AppColors.warning : AppColors.success),
           const InfoBanner('Counting rule: "No" in C1–C7 is one deficiency each; "Yes" in C8 is one deficiency. Unanswered checks are not counted as deficiencies.'),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSizes.smMd),
           for (final k in a.compliance) _CheckCard(check: k, version: c.formVersion),
           const SubHeading('Compliance Supporting Photograph'),
           _CompliancePhotoCard(
@@ -46,7 +47,7 @@ class SectionCComplianceChecks extends StatelessWidget {
             onPick: () => c.pickCompliancePhoto(context),
             onRemove: c.removeCompliancePhoto,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSizes.smMd),
         ]);
       },
     );
@@ -60,15 +61,15 @@ class _Counter extends StatelessWidget {
   final Color color;
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(AppSizes.smMd),
         decoration: BoxDecoration(
           color: AppColors.tint(color, 0.1),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
           border: Border.all(color: AppColors.tint(color, 0.35)),
         ),
         child: Row(children: [
-          Text(value, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: color)),
-          const SizedBox(width: 10),
+          Text(value, style: TextStyle(fontSize: AppSizes.fontSizeXXl, fontWeight: FontWeight.w700, color: color)),
+          const SizedBox(width: AppSizes.cardRadiusSm),
           Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600))),
         ]),
       );
@@ -86,25 +87,25 @@ class _CheckCard extends StatelessWidget {
     final bad = check.isDeficiency;
     final border = bad ? AppColors.error : (answered ? AppColors.success : AppColors.border);
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppSizes.smMd),
       child: CommonCard(
         color: Colors.white,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: AppSizes.sm, vertical: AppSizes.xs),
               decoration: BoxDecoration(
                 color: AppColors.tint(border, 0.12),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppSizes.borderRadiusMd),
               ),
               child: Text(check.code, style: TextStyle(fontWeight: FontWeight.w700, color: bad ? AppColors.error : AppColors.of(context).primaryDark)),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSizes.cardRadiusSm),
             Expanded(
-              child: Text('${check.text} – ${check.clause}', style: const TextStyle(fontSize: 14, height: 1.35)),
+              child: Text('${check.text} – ${check.clause}', style: const TextStyle(fontSize: AppSizes.fontSizeSm, height: 1.35)),
             ),
           ]),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSizes.cardRadiusSm),
           FormRadioGroup(
             label: 'Answer',
             options: const ['Yes', 'No'],
@@ -116,15 +117,15 @@ class _CheckCard extends StatelessWidget {
           ),
           if (!answered)
             const Padding(
-              padding: EdgeInsets.only(top: 6),
-              child: Text('Unanswered', style: TextStyle(fontSize: 12, color: AppColors.warning, fontWeight: FontWeight.w600)),
+              padding: EdgeInsets.only(top: AppSizes.xsSm),
+              child: Text('Unanswered', style: TextStyle(fontSize: AppSizes.fontSizeXs, color: AppColors.warning, fontWeight: FontWeight.w600)),
             ),
           if (bad)
             const Padding(
-              padding: EdgeInsets.only(top: 6),
-              child: Text('Counts as a deficiency', style: TextStyle(fontSize: 12, color: AppColors.error, fontWeight: FontWeight.w600)),
+              padding: EdgeInsets.only(top: AppSizes.xsSm),
+              child: Text('Counts as a deficiency', style: TextStyle(fontSize: AppSizes.fontSizeXs, color: AppColors.error, fontWeight: FontWeight.w600)),
             ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSizes.cardRadiusSm),
           FieldGrid(columns: 1, children: [
             FormTextField(
               key: ValueKey('ph_${check.code}_$version'),
@@ -174,9 +175,9 @@ class _CompliancePhotoCard extends StatelessWidget {
         children: [
           const Text(
             'Attach a supporting photograph for Section C compliance checks (e.g., LED display, SIM/internet setup, or monitor location)?',
-            style: TextStyle(fontSize: 14, height: 1.35),
+            style: TextStyle(fontSize: AppSizes.fontSizeSm, height: 1.35),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSizes.smMd),
           if (photo == null)
             Align(
               alignment: Alignment.centerLeft,
@@ -193,17 +194,17 @@ class _CompliancePhotoCard extends StatelessWidget {
               children: [
                 ImagePreviewWidget(
                   path: photo!.path,
-                  height: 160,
+                  height: AppSizes.imgXl,
                   fit: BoxFit.contain,
                   placeholderText: 'No image',
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSizes.cardRadiusSm),
                 SizedBox(
                   width: double.infinity,
                   child: Wrap(
                     alignment: WrapAlignment.center,
-                    spacing: 8,
-                    runSpacing: 8,
+                    spacing: AppSizes.sm,
+                    runSpacing: AppSizes.sm,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       CommonButton(

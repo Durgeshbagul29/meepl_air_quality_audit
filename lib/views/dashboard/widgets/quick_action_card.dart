@@ -3,6 +3,7 @@ import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 
 /// Action shortcut card displayed in the dashboard Quick Actions grid.
 class QuickActionCard extends StatelessWidget {
@@ -28,7 +29,7 @@ class QuickActionCard extends StatelessWidget {
 
     return CommonCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSizes.borderRadiusXl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -37,40 +38,40 @@ class QuickActionCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: AppSizes.xxl,
+                height: AppSizes.xxl,
                 decoration: BoxDecoration(
                   color: AppColors.tint(accent, 0.12),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
                 ),
-                child: Icon(icon, color: accent, size: 20),
+                child: Icon(icon, color: accent, size: AppSizes.iconMdSm),
               ),
               Icon(
                 Iconsax.arrow_right_3,
-                size: 16,
+                size: AppSizes.iconSm,
                 color: AppColors.textSecondary.withValues(alpha: 0.65),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSizes.borderRadiusXl),
           Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: AppSizes.fontSizeSm,
               fontWeight: FontWeight.w600,
               color: palette.textPrimary,
             ),
           ),
           if (subtitle != null && subtitle!.isNotEmpty) ...[
-            const SizedBox(height: 3),
+            const SizedBox(height: AppSizes.xxs),
             Text(
               subtitle!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 12,
+                fontSize: AppSizes.fontSizeXs,
                 fontWeight: FontWeight.w400,
                 color: AppColors.textSecondary,
               ),

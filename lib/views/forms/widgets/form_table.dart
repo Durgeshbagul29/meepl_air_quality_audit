@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 
 /// Horizontally scrollable table with a green header row. Cells are widgets.
 class FormTable extends StatelessWidget {
@@ -18,7 +19,7 @@ class FormTable extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
         color: Colors.white,
       ),
       clipBehavior: Clip.antiAlias,
@@ -37,9 +38,9 @@ class FormTable extends StatelessWidget {
               children: [
                 for (final h in headers)
                   Padding(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(AppSizes.cardRadiusSm),
                     child: Text(h,
-                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: palette.primaryDark)),
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppSizes.fontSizeXs, color: palette.primaryDark)),
                   ),
               ],
             ),
@@ -49,7 +50,7 @@ class FormTable extends StatelessWidget {
                     color: (highlightLast && r == rows.length - 1) ? palette.background : Colors.white),
                 children: [
                   for (final c in rows[r])
-                    Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8), child: c),
+                    Padding(padding: const EdgeInsets.symmetric(horizontal: AppSizes.sm, vertical: AppSizes.sm), child: c),
                 ],
               ),
           ],
@@ -67,5 +68,5 @@ class CellText extends StatelessWidget {
   final Color? color;
   @override
   Widget build(BuildContext context) => Text(text,
-      style: TextStyle(fontSize: 13, fontWeight: bold ? FontWeight.w600 : FontWeight.w400, color: color));
+      style: TextStyle(fontSize: AppSizes.fontSizeSm, fontWeight: bold ? FontWeight.w600 : FontWeight.w400, color: color));
 }

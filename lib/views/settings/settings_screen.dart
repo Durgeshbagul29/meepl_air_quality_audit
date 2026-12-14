@@ -8,6 +8,7 @@ import 'package:meepl_air_quality_audit/controllers/theme_controller.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/constants/enums.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/views/settings/widgets/font_option_tile.dart';
 import 'package:meepl_air_quality_audit/views/settings/widgets/theme_option_tile.dart';
@@ -30,7 +31,7 @@ class SettingsScreen extends StatelessWidget {
         ),
         body: SafeArea(
         top: false,
-        child: ListView(padding: const EdgeInsets.all(16), children: [
+        child: ListView(padding: const EdgeInsets.all(AppSizes.md), children: [
           CommonCard(
             child: Obx(() {
               final selectedTheme = themeCtrl.colorTheme.value;
@@ -48,14 +49,16 @@ class SettingsScreen extends StatelessWidget {
                         onPressed: isDefault ? null : themeCtrl.resetToDefault,
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
+                            horizontal: AppSizes.cardRadiusSm,
+                            vertical: AppSizes.xs,
+                          ),
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         child: Text(
                           isDefault ? 'Default active' : 'Reset to Default',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppSizes.fontSizeXs,
                             fontWeight: FontWeight.w600,
                             color: isDefault
                                 ? AppColors.textSecondary
@@ -65,18 +68,18 @@ class SettingsScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSizes.xs),
                   Text(
                     'Choose your preferred app colour theme and font. Default: Sky Blue + PT Sans.',
                     style: AppTextStyles.caption,
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSizes.borderRadiusXl),
                   Text('Theme Colour', style: AppTextStyles.bodyBold),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSizes.sm),
                   Row(
                     children: [
                       for (var i = 0; i < AppColorTheme.values.length; i++) ...[
-                        if (i > 0) const SizedBox(width: 10),
+                        if (i > 0) const SizedBox(width: AppSizes.cardRadiusSm),
                         Expanded(
                           child: ThemeOptionTile(
                             option: AppColorTheme.values[i],
@@ -90,12 +93,12 @@ class SettingsScreen extends StatelessWidget {
                       ],
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSizes.md),
                   Text('Font Family', style: AppTextStyles.bodyBold),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSizes.sm),
                   LayoutBuilder(
                     builder: (context, constraints) {
-                      const spacing = 10.0;
+                      const spacing = AppSizes.cardRadiusSm;
                       final tileWidth = (constraints.maxWidth - spacing) / 2;
                       return Wrap(
                         spacing: spacing,
@@ -121,17 +124,17 @@ class SettingsScreen extends StatelessWidget {
               );
             }),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSizes.smMd),
           CommonCard(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(AppConstants.appName, style: AppTextStyles.h2),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSizes.xs),
               Text('Version 1.0.0 (UI-only phase)',
                   style: AppTextStyles.caption),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSizes.smMd),
               Text(AppConstants.company, style: AppTextStyles.bodyBold),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSizes.xsSm),
               Text(AppConstants.projectTitle, style: AppTextStyles.body),
             ]),
           ),

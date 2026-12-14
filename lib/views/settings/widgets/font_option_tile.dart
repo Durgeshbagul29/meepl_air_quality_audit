@@ -3,6 +3,7 @@ import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/constants/enums.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 
 class FontOptionTile extends StatelessWidget {
   const FontOptionTile({
@@ -23,40 +24,43 @@ class FontOptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 58),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        constraints: const BoxConstraints(minHeight: AppSizes.appBarHeight + AppSizes.xxs),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSizes.smMd,
+          vertical: AppSizes.cardRadiusSm,
+        ),
         decoration: BoxDecoration(
           color: selected ? palette.primaryLight : Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
           border: Border.all(
             color: selected ? palette.primary : AppColors.border,
-            width: selected ? 1.8 : 1,
+            width: selected ? AppSizes.borderWidthBold : AppSizes.borderWidth,
           ),
         ),
         child: Row(
           children: [
             Container(
-              width: 28,
-              height: 28,
+              width: AppSizes.lg + AppSizes.xs,
+              height: AppSizes.lg + AppSizes.xs,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: selected ? palette.primary : AppColors.lightGrey,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppSizes.borderRadiusMd),
               ),
               child: Text(
                 'Aa',
                 style: TextStyle(
                   fontFamily: option.fontFamily,
-                  fontSize: 13,
+                  fontSize: AppSizes.fontSizeSm,
                   fontWeight: FontWeight.w700,
                   color: selected ? Colors.white : palette.textPrimary,
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSizes.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,19 +70,19 @@ class FontOptionTile extends StatelessWidget {
                     option.label,
                     style: TextStyle(
                       fontFamily: option.fontFamily,
-                      fontSize: 13.5,
+                      fontSize: AppSizes.fontSizeSm,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       color: palette.textPrimary,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
                   if (isDefault) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSizes.xxs),
                     Text(
                       'Default',
                       style: TextStyle(
                         fontFamily: option.fontFamily,
-                        fontSize: 10.5,
+                        fontSize: AppSizes.fontSizeXxs,
                         fontWeight: FontWeight.w600,
                         color: palette.primaryDark,
                       ),
@@ -88,7 +92,11 @@ class FontOptionTile extends StatelessWidget {
               ),
             ),
             if (selected)
-              Icon(Iconsax.tick_circle5, size: 18, color: palette.primary),
+              Icon(
+                Iconsax.tick_circle5,
+                size: AppSizes.iconSmMd,
+                color: palette.primary,
+              ),
           ],
         ),
       ),

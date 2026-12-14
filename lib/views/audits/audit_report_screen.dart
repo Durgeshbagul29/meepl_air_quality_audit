@@ -8,6 +8,7 @@ import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
 import 'package:meepl_air_quality_audit/models/audit_model.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/views/audits/widgets/report_charts.dart';
 import 'package:meepl_air_quality_audit/views/audits/widgets/report_kpi_grid.dart';
@@ -99,10 +100,10 @@ class _AuditReportScreenState extends State<AuditReportScreen> {
                           parent: AlwaysScrollableScrollPhysics(),
                         ),
                         cacheExtent: 600,
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(AppSizes.md),
                         children: [
                           ReportKpiGrid(audits: scoped, ctrl: ctrl),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSizes.md),
                           ReportSectionCard(
                             title: 'Audit Status Distribution',
                             subtitle:
@@ -114,7 +115,7 @@ class _AuditReportScreenState extends State<AuditReportScreen> {
                               slices: _statusSlices(scoped, palette),
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSizes.md),
                           ReportSectionCard(
                             title: 'Audit Types Breakdown',
                             subtitle:
@@ -124,10 +125,10 @@ class _AuditReportScreenState extends State<AuditReportScreen> {
                               groups: _auditTypeGroups(scoped),
                               primaryColor: palette.primary,
                               primaryLabel: 'Audits Count',
-                              height: 180,
+                              height: AppSizes.imgXl + AppSizes.mdLg,
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSizes.md),
                           ReportSectionCard(
                             title: 'PM10 & PM2.5 Average Comparison',
                             subtitle:
@@ -139,10 +140,10 @@ class _AuditReportScreenState extends State<AuditReportScreen> {
                               primaryLabel: 'Sensor Avg',
                               secondaryColor: AppColors.warning,
                               secondaryLabel: 'BAM Reference Avg',
-                              height: 190,
+                              height: AppSizes.imgXXl - AppSizes.cardRadiusSm,
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSizes.md),
                           ReportSectionCard(
                             title: 'Hourly PM Trend (H1 – H8)',
                             subtitle:
@@ -150,7 +151,7 @@ class _AuditReportScreenState extends State<AuditReportScreen> {
                             icon: Iconsax.trend_up,
                             child: _buildHourlyLineChart(scoped, palette),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSizes.md),
                           ReportSectionCard(
                             title: 'Compliance & Conclusion Summary',
                             subtitle:
@@ -164,12 +165,12 @@ class _AuditReportScreenState extends State<AuditReportScreen> {
                                   centerLabel: 'Compliant',
                                   slices: _conclusionSlices(scoped, palette),
                                 ),
-                                const SizedBox(height: 18),
+                                const SizedBox(height: AppSizes.mdLg),
                                 Text(
                                   'Top Wards / Zones',
                                   style: AppTextStyles.h3,
                                 ),
-                                const SizedBox(height: 10),
+                                const SizedBox(height: AppSizes.cardRadiusSm),
                                 ReportHorizontalBars(
                                   items: _wardBars(scoped, palette),
                                   suffix: ' audits',
@@ -177,7 +178,7 @@ class _AuditReportScreenState extends State<AuditReportScreen> {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: AppSizes.mdLg),
                         ],
                       ),
               ),

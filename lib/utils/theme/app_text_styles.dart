@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/constants/enums.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 
 class AppTextStyles {
   AppTextStyles._();
@@ -16,15 +17,20 @@ class AppTextStyles {
         color: c,
       );
 
-  static TextStyle get h1 => _base(24, FontWeight.w700, AppColors.textPrimary);
-  static TextStyle get h2 => _base(18, FontWeight.w700, AppColors.textPrimary);
-  static TextStyle get h3 => _base(15, FontWeight.w600, AppColors.textPrimary);
-  static TextStyle get body => _base(14, FontWeight.w400, AppColors.textPrimary);
+  static TextStyle get h1 =>
+      _base(AppSizes.fontSizeXXl, FontWeight.w700, AppColors.textPrimary);
+  static TextStyle get h2 =>
+      _base(AppSizes.fontSizeLg, FontWeight.w700, AppColors.textPrimary);
+  static TextStyle get h3 =>
+      _base(AppSizes.fontSizeSmMd, FontWeight.w600, AppColors.textPrimary);
+  static TextStyle get body =>
+      _base(AppSizes.fontSizeSm, FontWeight.w400, AppColors.textPrimary);
   static TextStyle get bodyBold =>
-      _base(14, FontWeight.w600, AppColors.textPrimary);
+      _base(AppSizes.fontSizeSm, FontWeight.w600, AppColors.textPrimary);
   static TextStyle get caption =>
-      _base(12, FontWeight.w400, AppColors.textSecondary);
+      _base(AppSizes.fontSizeXs, FontWeight.w400, AppColors.textSecondary);
   static TextStyle get captionBold =>
-      _base(12, FontWeight.w600, AppColors.textSecondary);
-  static TextStyle get button => _base(14, FontWeight.w600, Colors.white);
+      _base(AppSizes.fontSizeXs, FontWeight.w600, AppColors.textSecondary);
+  static TextStyle get button =>
+      _base(AppSizes.fontSizeSm, FontWeight.w600, Colors.white);
 }

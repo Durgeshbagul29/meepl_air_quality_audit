@@ -6,6 +6,7 @@ import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_scope
 import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/navigation_controller.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/views/audits/audit_list_screen.dart';
 import 'package:meepl_air_quality_audit/views/dashboard/dashboard_screen.dart';
 import 'package:meepl_air_quality_audit/views/profile/profile_screen.dart';
@@ -52,32 +53,32 @@ class NavigationMenu extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.white,
             borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(24),
+              top: Radius.circular(AppSizes.borderRadiusNav),
             ),
             boxShadow: [
               BoxShadow(
                 color: AppColors.tint(AppColors.black, 0.06),
-                blurRadius: 16,
-                offset: const Offset(0, -4),
+                blurRadius: AppSizes.md,
+                offset: const Offset(0, -AppSizes.xs),
               ),
             ],
           ),
           child: CustomPaint(
             foregroundPainter: const _TopCurveBorderPainter(
               color: AppColors.border,
-              radius: 24,
-              strokeWidth: 1.2,
+              radius: AppSizes.borderRadiusNav,
+              strokeWidth: AppSizes.borderWidthSm,
             ),
             child: ClipRRect(
               borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(24),
+                top: Radius.circular(AppSizes.borderRadiusNav),
               ),
               child: Obx(
                 () => NavigationBar(
                   backgroundColor: Colors.transparent,
                   surfaceTintColor: Colors.transparent,
                   elevation: 0,
-                  height: 70,
+                  height: AppSizes.navBarHeight,
                   selectedIndex:
                       controller.index.value.clamp(0, _screens.length - 1),
                   onDestinationSelected: controller.select,

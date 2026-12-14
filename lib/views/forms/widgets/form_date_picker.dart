@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
 
 class FormDatePicker extends StatelessWidget {
@@ -23,7 +24,7 @@ class FormDatePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppSizes.inputFieldRadius),
       onTap: () async {
         final now = DateTime.now();
         final picked = await showDatePicker(
@@ -38,7 +39,7 @@ class FormDatePicker extends StatelessWidget {
         decoration: InputDecoration(
           labelText: required ? '$label *' : label,
           floatingLabelBehavior: FloatingLabelBehavior.always,
-          suffixIcon: const Icon(Iconsax.calendar, size: 18),
+          suffixIcon: const Icon(Iconsax.calendar, size: AppSizes.iconSmMd),
         ),
         child: Text(value == null ? 'Select date' : DateTimeUtils.formatDate(value),
             style: TextStyle(color: value == null ? Colors.grey : null)),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 
 class FormNavigationBar extends StatelessWidget {
   const FormNavigationBar({
@@ -23,11 +24,16 @@ class FormNavigationBar extends StatelessWidget {
     final last = index == count - 1;
     return Material(
       color: Colors.white,
-      elevation: 8,
+      elevation: AppSizes.sm,
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          padding: const EdgeInsets.fromLTRB(
+            AppSizes.smMd,
+            AppSizes.sm,
+            AppSizes.smMd,
+            AppSizes.sm,
+          ),
           child: Row(children: [
             Expanded(
               child: OutlinedButton.icon(
@@ -36,13 +42,13 @@ class FormNavigationBar extends StatelessWidget {
                 label: const Text('Previous'),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSizes.sm),
             IconButton.outlined(
               tooltip: 'Save Draft',
               onPressed: onSaveDraft,
               icon: Icon(Iconsax.save_2, color: AppColors.of(context).primary),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSizes.sm),
             Expanded(
               child: ElevatedButton.icon(
                 onPressed: onNext,

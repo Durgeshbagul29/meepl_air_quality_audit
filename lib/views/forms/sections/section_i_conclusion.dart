@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
@@ -53,7 +54,7 @@ class SectionIConclusion extends StatelessWidget {
             color: adv == null ? AppColors.warning : AppColors.primary,
             icon: adv == null ? Iconsax.warning_2 : Iconsax.lamp_on,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSizes.smMd),
           for (final opt in AppConstants.conclusionOptions) _OptionCard(option: opt),
           const SubHeading('Recheck recommended'),
           FormRadioGroup(
@@ -70,11 +71,11 @@ class SectionIConclusion extends StatelessWidget {
           const SubHeading('Corrective action required'),
           Text('A. Monitor performance and data', style: AppTextStyles.bodyBold),
           for (final i in AppConstants.correctiveA) _corr(c, i[0], i[1]),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSizes.sm),
           Text('B. Installation and siting', style: AppTextStyles.bodyBold),
           for (final i in AppConstants.correctiveB) _corr(c, i[0], i[1]),
           if (con.corrective.contains('b5')) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSizes.sm),
             FormTextField(
               label: 'Other corrective action – details',
               maxLines: 3,
@@ -86,7 +87,7 @@ class SectionIConclusion extends StatelessWidget {
               },
             ),
           ],
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSizes.lg),
         ]);
       },
     );
@@ -116,10 +117,10 @@ class _OptionCard extends StatelessWidget {
     final tpl = AppConstants.conclusionTemplates[option];
     final isProv = option == AppConstants.cProvisional;
     return CommonCard(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppSizes.smMd),
       color: Colors.white,
       borderColor: AppColors.border,
-      borderWidth: 1,
+      borderWidth: AppSizes.borderWidth,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(
           isProv ? AppConstants.provisionalText : option,
@@ -127,18 +128,18 @@ class _OptionCard extends StatelessWidget {
         ),
         if (isProv)
           const Padding(
-            padding: EdgeInsets.only(top: 8),
+            padding: EdgeInsets.only(top: AppSizes.sm),
             child: Text(
               'Source classification only – no additional paragraph is defined for this option.',
-              style: TextStyle(fontSize: 12.5, color: Colors.black87),
+              style: TextStyle(fontSize: AppSizes.fontSizeXs, color: Colors.black87),
             ),
           )
         else if (tpl != null) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSizes.cardRadiusSm),
           Text.rich(
             TextSpan(
               style: const TextStyle(
-                fontSize: 13.5,
+                fontSize: AppSizes.fontSizeSm,
                 height: 1.5,
                 color: Colors.black,
               ),

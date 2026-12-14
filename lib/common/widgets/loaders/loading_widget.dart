@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 
 class LoadingWidget extends StatelessWidget {
   const LoadingWidget({super.key, this.message});
@@ -12,7 +13,10 @@ class LoadingWidget extends StatelessWidget {
     return Center(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         CircularProgressIndicator(color: palette.primary),
-        if (message != null) ...[const SizedBox(height: 12), Text(message!)],
+        if (message != null) ...[
+          const SizedBox(height: AppSizes.smMd),
+          Text(message!),
+        ],
       ]),
     );
   }

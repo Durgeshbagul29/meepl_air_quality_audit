@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 
 /// Data item for [ReportDonutChart] and [ReportHorizontalBars].
@@ -49,7 +50,7 @@ class ReportDonutChart extends StatelessWidget {
     final total = slices.fold<double>(0, (sum, s) => sum + s.value);
     if (total <= 0) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
+        padding: const EdgeInsets.symmetric(vertical: AppSizes.lg),
         child: Center(
           child: Text('No data available for chart', style: AppTextStyles.caption),
         ),
@@ -90,7 +91,7 @@ class ReportDonutChart extends StatelessWidget {
                       Text(
                         animatedCenter,
                         style: TextStyle(
-                          fontSize: 22,
+                          fontSize: AppSizes.fontSizeXXl,
                           fontWeight: FontWeight.w800,
                           color: AppColors.textPrimary,
                         ),
@@ -98,7 +99,7 @@ class ReportDonutChart extends StatelessWidget {
                       Text(
                         centerLabel,
                         style: const TextStyle(
-                          fontSize: 11,
+                          fontSize: AppSizes.fontSizeCaptionSm,
                           color: AppColors.textSecondary,
                         ),
                       ),
@@ -114,33 +115,33 @@ class ReportDonutChart extends StatelessWidget {
               children: [
                 for (final s in slices)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.only(bottom: AppSizes.sm),
                     child: Row(
                       children: [
                         Container(
-                          width: 10,
-                          height: 10,
+                          width: AppSizes.iconXxs,
+                          height: AppSizes.iconXxs,
                           decoration: BoxDecoration(
                             color: s.color,
-                            borderRadius: BorderRadius.circular(3),
+                            borderRadius: BorderRadius.circular(AppSizes.xxs),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSizes.sm),
                         Expanded(
                           child: Text(
                             s.label,
                             style: const TextStyle(
-                              fontSize: 12.5,
+                              fontSize: AppSizes.fontSizeXs,
                               fontWeight: FontWeight.w500,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSizes.sm),
                         Text(
                           '${(s.value * t).round()} (${(((s.value / total) * 100) * t).round()}%)',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppSizes.fontSizeXs,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
                           ),
@@ -155,7 +156,7 @@ class ReportDonutChart extends StatelessWidget {
               return Row(
                 children: [
                   chart,
-                  const SizedBox(width: 20),
+                  const SizedBox(width: AppSizes.mdLg),
                   Expanded(child: legend),
                 ],
               );
@@ -164,7 +165,7 @@ class ReportDonutChart extends StatelessWidget {
             return Column(
               children: [
                 chart,
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSizes.md),
                 legend,
               ],
             );
@@ -296,7 +297,7 @@ class _ReportBarChartState extends State<ReportBarChart>
   Widget build(BuildContext context) {
     if (widget.groups.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
+        padding: const EdgeInsets.symmetric(vertical: AppSizes.lg),
         child: Center(
           child: Text('No data available for chart', style: AppTextStyles.caption),
         ),
@@ -307,8 +308,8 @@ class _ReportBarChartState extends State<ReportBarChart>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(
-          spacing: 14,
-          runSpacing: 6,
+          spacing: AppSizes.borderRadiusXl,
+          runSpacing: AppSizes.xsSm,
           children: [
             _LegendDot(color: widget.primaryColor, label: widget.primaryLabel),
             if (widget.secondaryColor != null && widget.secondaryLabel != null)
@@ -318,7 +319,7 @@ class _ReportBarChartState extends State<ReportBarChart>
               ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSizes.smMd),
         RepaintBoundary(
           child: SizedBox(
             height: widget.height,
@@ -521,7 +522,7 @@ class ReportLineChart extends StatelessWidget {
   Widget build(BuildContext context) {
     if (labels.isEmpty || (seriesA.isEmpty && seriesB.isEmpty)) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
+        padding: const EdgeInsets.symmetric(vertical: AppSizes.lg),
         child: Center(
           child: Text(
             'No hourly trend data available',
@@ -540,14 +541,14 @@ class ReportLineChart extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Wrap(
-              spacing: 14,
-              runSpacing: 6,
+              spacing: AppSizes.borderRadiusXl,
+              runSpacing: AppSizes.xsSm,
               children: [
                 _LegendDot(color: colorA, label: labelA),
                 _LegendDot(color: colorB, label: labelB),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSizes.smMd),
             SizedBox(
               height: height,
               width: double.infinity,
@@ -721,7 +722,7 @@ class ReportHorizontalBars extends StatelessWidget {
   Widget build(BuildContext context) {
     if (items.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.symmetric(vertical: AppSizes.md),
         child: Center(
           child: Text('No records to display', style: AppTextStyles.caption),
         ),
@@ -739,7 +740,7 @@ class ReportHorizontalBars extends StatelessWidget {
           children: [
             for (final item in items)
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(bottom: AppSizes.cardRadiusSm),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -749,7 +750,7 @@ class ReportHorizontalBars extends StatelessWidget {
                           child: Text(
                             item.label,
                             style: const TextStyle(
-                              fontSize: 12.5,
+                              fontSize: AppSizes.fontSizeXs,
                               fontWeight: FontWeight.w600,
                             ),
                             overflow: TextOverflow.ellipsis,
@@ -758,19 +759,19 @@ class ReportHorizontalBars extends StatelessWidget {
                         Text(
                           '${(item.value * t).round()}$suffix',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppSizes.fontSizeXs,
                             fontWeight: FontWeight.w700,
                             color: item.color,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSizes.xs),
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(AppSizes.cardRadiusXs),
                       child: LinearProgressIndicator(
                         value: ((item.value / maxVal) * t).clamp(0.0, 1.0),
-                        minHeight: 8,
+                        minHeight: AppSizes.sm,
                         backgroundColor: AppColors.tint(item.color, 0.14),
                         color: item.color,
                       ),
@@ -797,18 +798,18 @@ class _LegendDot extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 10,
-          height: 10,
+          width: AppSizes.iconXxs,
+          height: AppSizes.iconXxs,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(AppSizes.xxs),
           ),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: AppSizes.xsSm),
         Text(
           label,
           style: const TextStyle(
-            fontSize: 11.5,
+            fontSize: AppSizes.fontSizeCaptionSm,
             fontWeight: FontWeight.w600,
             color: AppColors.textSecondary,
           ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 
 /// Horizontal scope selector for [AuditReportScreen] (`all`, `completed`, `draft`, `pending`).
 class ReportScopeFilterBar extends StatelessWidget {
@@ -23,16 +24,16 @@ class ReportScopeFilterBar extends StatelessWidget {
     return Container(
       width: double.infinity,
       color: Colors.white,
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: AppSizes.cardRadiusSm),
       child: SizedBox(
-        height: 38,
+        height: AppSizes.xxl - AppSizes.xxs,
         child: ListView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: AppSizes.md),
           children: [
             for (final s in scopes)
               Padding(
-                padding: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsets.only(right: AppSizes.sm),
                 child: ChoiceChip(
                   label: Text(scopeLabels[s] ?? s),
                   selected: selectedScope == s,

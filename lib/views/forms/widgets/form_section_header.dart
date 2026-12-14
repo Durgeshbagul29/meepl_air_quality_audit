@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 
@@ -18,10 +19,10 @@ class FormSectionHeader extends StatelessWidget {
     final palette = AppColors.of(context);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSizes.md),
       decoration: BoxDecoration(
         gradient: palette.linearGradient,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppSizes.cardRadiusLg),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(
@@ -29,10 +30,13 @@ class FormSectionHeader extends StatelessWidget {
           children: [
             Flexible(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSizes.cardRadiusSm,
+                  vertical: AppSizes.xs,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(AppSizes.borderRadiusPill),
                 ),
                 child: Text(
                   info.label,
@@ -40,17 +44,20 @@ class FormSectionHeader extends StatelessWidget {
                   style: TextStyle(
                     color: palette.primary,
                     fontWeight: FontWeight.w700,
-                    fontSize: 12,
+                    fontSize: AppSizes.fontSizeXs,
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSizes.smMd),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSizes.smMd,
+                vertical: AppSizes.xsSm,
+              ),
               decoration: BoxDecoration(
                 color: AppColors.tint(Colors.white, 0.18),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppSizes.borderRadiusPill),
                 border: Border.all(color: AppColors.tint(Colors.white, 0.35)),
               ),
               child: Row(
@@ -59,14 +66,14 @@ class FormSectionHeader extends StatelessWidget {
                   Icon(
                     complete ? Iconsax.tick_circle5 : Iconsax.clock,
                     color: Colors.white,
-                    size: 16,
+                    size: AppSizes.iconSm,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSizes.sm),
                   Text(
                     complete ? 'Complete' : 'Incomplete',
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 12,
+                      fontSize: AppSizes.fontSizeXs,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -75,13 +82,13 @@ class FormSectionHeader extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSizes.cardRadiusSm),
         Text(info.title, style: AppTextStyles.h2.copyWith(color: Colors.white)),
-        const SizedBox(height: 4),
-        Text(info.description, style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+        const SizedBox(height: AppSizes.xs),
+        Text(info.description, style: const TextStyle(color: Colors.white70, fontSize: AppSizes.fontSizeXs)),
         if (trailingNote != null) ...[
-          const SizedBox(height: 6),
-          Text(trailingNote!, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+          const SizedBox(height: AppSizes.xsSm),
+          Text(trailingNote!, style: const TextStyle(color: Colors.white, fontSize: AppSizes.fontSizeXs, fontWeight: FontWeight.w600)),
         ],
       ]),
     );
@@ -98,7 +105,7 @@ class FieldGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, c) {
       final cols = columns ?? (c.maxWidth >= 640 ? 2 : 1);
-      const gap = 12.0;
+      const gap = AppSizes.smMd;
       final w = (c.maxWidth - gap * (cols - 1)) / cols;
       return Wrap(
         spacing: gap,
@@ -114,7 +121,7 @@ class SubHeading extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 18, bottom: 8),
+        padding: const EdgeInsets.only(top: AppSizes.mdLg, bottom: AppSizes.sm),
         child: Text(text, style: AppTextStyles.h3),
       );
 }
@@ -129,17 +136,17 @@ class InfoBanner extends StatelessWidget {
     final effectiveColor = color ?? AppColors.of(context).primary;
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(top: AppSizes.smMd),
+      padding: const EdgeInsets.all(AppSizes.smMd),
       decoration: BoxDecoration(
         color: AppColors.tint(effectiveColor, 0.08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
         border: Border.all(color: AppColors.tint(effectiveColor, 0.3)),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, size: 18, color: effectiveColor),
-        const SizedBox(width: 8),
-        Expanded(child: Text(text, style: const TextStyle(fontSize: 12.5, height: 1.4))),
+        Icon(icon, size: AppSizes.iconSmMd, color: effectiveColor),
+        const SizedBox(width: AppSizes.sm),
+        Expanded(child: Text(text, style: const TextStyle(fontSize: AppSizes.fontSizeXs, height: 1.4))),
       ]),
     );
   }

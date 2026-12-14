@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
 import 'package:meepl_air_quality_audit/models/notification_model.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 
 class NotificationCard extends StatelessWidget {
@@ -30,10 +31,10 @@ class NotificationCard extends StatelessWidget {
       onDismissed: (_) => onDismissed(),
       background: Container(
         alignment: Alignment.centerRight,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.mdLg),
         decoration: BoxDecoration(
           color: AppColors.tint(AppColors.error, 0.12),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppSizes.cardRadiusLg),
         ),
         child: const Icon(Icons.delete_outline, color: AppColors.error),
       ),
@@ -42,24 +43,24 @@ class NotificationCard extends StatelessWidget {
         color: isUnread
             ? AppColors.tint(palette.primaryLight, 0.45)
             : AppColors.card,
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSizes.borderRadiusXl),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 40,
-              height: 40,
+              width: AppSizes.xxl,
+              height: AppSizes.xxl,
               decoration: BoxDecoration(
                 color: AppColors.tint(categoryColor, 0.12),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
               ),
               child: Icon(
                 notification.category.icon,
                 color: categoryColor,
-                size: 20,
+                size: AppSizes.iconMdSm,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSizes.smMd),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,10 +78,10 @@ class NotificationCard extends StatelessWidget {
                         ),
                       ),
                       if (isUnread) ...[
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSizes.sm),
                         Container(
-                          width: 8,
-                          height: 8,
+                          width: AppSizes.sm,
+                          height: AppSizes.sm,
                           decoration: BoxDecoration(
                             color: palette.primary,
                             shape: BoxShape.circle,
@@ -89,7 +90,7 @@ class NotificationCard extends StatelessWidget {
                       ],
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSizes.xs),
                   Text(
                     notification.message,
                     style: AppTextStyles.caption.copyWith(
@@ -99,30 +100,32 @@ class NotificationCard extends StatelessWidget {
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSizes.sm),
                   Row(
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
+                          horizontal: AppSizes.sm,
+                          vertical: AppSizes.xxs,
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.tint(categoryColor, 0.10),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(AppSizes.borderRadiusPill),
                         ),
                         child: Text(
                           notification.category.label,
                           style: AppTextStyles.captionBold.copyWith(
                             color: categoryColor,
-                            fontSize: 10,
+                            fontSize: AppSizes.fontSizeXxs,
                           ),
                         ),
                       ),
                       const Spacer(),
                       Text(
                         _formatTimestamp(notification.timestamp),
-                        style: AppTextStyles.caption.copyWith(fontSize: 11),
+                        style: AppTextStyles.caption.copyWith(
+                          fontSize: AppSizes.fontSizeCaptionSm,
+                        ),
                       ),
                     ],
                   ),

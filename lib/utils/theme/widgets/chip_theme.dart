@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 
 class AppChipTheme {
   AppChipTheme._();
@@ -13,7 +14,10 @@ class AppChipTheme {
           color: palette.textPrimary,
         ),
         selectedColor: palette.primaryLight,
-        padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSizes.smMd,
+          vertical: AppSizes.cardRadiusSm,
+        ),
         checkmarkColor: palette.primary,
       );
 }

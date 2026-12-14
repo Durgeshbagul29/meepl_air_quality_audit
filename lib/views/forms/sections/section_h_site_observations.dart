@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
 import 'package:meepl_air_quality_audit/models/sh_observation_model.dart';
@@ -30,7 +31,7 @@ class SectionHSiteObservations extends StatelessWidget {
         final o = c.audit.observation;
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           FormSectionHeader(index: 7, complete: c.isComplete(7)),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSizes.borderRadiusXl),
           FormTextField(
             label: 'Construction activities during monitoring',
             required: true,
@@ -52,7 +53,7 @@ class SectionHSiteObservations extends StatelessWidget {
                 c.changed();
               },
             ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSizes.cardRadiusSm),
           FormTextField(
             label: 'Interruptions (power, rain, access) with time',
             maxLines: 4,
@@ -63,7 +64,7 @@ class SectionHSiteObservations extends StatelessWidget {
               c.touch();
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSizes.smMd),
           FieldGrid(children: [
             FormTextField(
               label: 'Photographs taken (numbers)',
@@ -83,7 +84,7 @@ class SectionHSiteObservations extends StatelessWidget {
               },
             ),
           ]),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSizes.smMd),
           FormTextField(
             label: 'Any other observation',
             maxLines: 4,
@@ -102,9 +103,9 @@ class SectionHSiteObservations extends StatelessWidget {
               children: [
                 const Text(
                   'Attach supporting site observation photographs (e.g., site conditions, dust control measures, or equipment setup).',
-                  style: TextStyle(fontSize: 14, height: 1.35),
+                  style: TextStyle(fontSize: AppSizes.fontSizeSm, height: 1.35),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSizes.smMd),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: CommonButton(
@@ -120,9 +121,9 @@ class SectionHSiteObservations extends StatelessWidget {
                   ),
                 ),
                 if (o.attachments.isNotEmpty) ...[
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSizes.borderRadiusXl),
                   for (var idx = 0; idx < o.attachments.length; idx++) ...[
-                    if (idx > 0) const SizedBox(height: 12),
+                    if (idx > 0) const SizedBox(height: AppSizes.smMd),
                     _ObservationAttachmentItem(
                       attachment: o.attachments[idx],
                       isProcessing: c.isCompressingObservationPhoto,
@@ -141,7 +142,7 @@ class SectionHSiteObservations extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSizes.lg),
         ]);
       },
     );
@@ -166,10 +167,10 @@ class _ObservationAttachmentItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(AppSizes.cardRadiusSm),
       decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -179,21 +180,21 @@ class _ObservationAttachmentItem extends StatelessWidget {
             attachment.label,
             style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSizes.sm),
           ImagePreviewWidget(
             path: attachment.path,
-            height: 160,
+            height: AppSizes.imgXl,
             fit: BoxFit.contain,
             placeholderText:
                 attachment.isPlaceholder ? 'Placeholder' : 'No image',
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSizes.cardRadiusSm),
           SizedBox(
             width: double.infinity,
             child: Wrap(
               alignment: WrapAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
+              spacing: AppSizes.sm,
+              runSpacing: AppSizes.sm,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 CommonButton(

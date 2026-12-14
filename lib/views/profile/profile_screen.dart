@@ -6,6 +6,7 @@ import 'package:meepl_air_quality_audit/controllers/profile/profile_controller.d
 import 'package:meepl_air_quality_audit/routes/route_names.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/views/profile/widgets/profile_info_card.dart';
 import 'package:meepl_air_quality_audit/views/profile/widgets/profile_logout_tile.dart';
@@ -25,12 +26,15 @@ class ProfileScreen extends StatelessWidget {
         top: false,
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSizes.md),
           children: [
             ProfileInfoCard(user: controller.user),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSizes.mdLg),
             Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: 8),
+              padding: const EdgeInsets.only(
+                left: AppSizes.xs,
+                bottom: AppSizes.sm,
+              ),
               child: Text(
                 'Account & Preferences',
                 style: AppTextStyles.caption.copyWith(
@@ -42,11 +46,11 @@ class ProfileScreen extends StatelessWidget {
             ProfileSettingsTile(
               onTap: () => Get.toNamed(RouteNames.settings),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSizes.smMd),
             ProfileLogoutTile(
               onTap: controller.confirmAndLogout,
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSizes.mdLg),
             Center(
               child: Text(
                 AppConstants.production,

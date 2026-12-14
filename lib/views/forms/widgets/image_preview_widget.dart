@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/data/services/local_file_service.dart';
 
 /// Shows a local image file via Image.file, or a safe placeholder when the
@@ -13,7 +14,7 @@ class ImagePreviewWidget extends StatelessWidget {
   const ImagePreviewWidget({
     super.key,
     required this.path,
-    this.height = 90,
+    this.height = AppSizes.shimmerHeight,
     this.placeholderText = 'No image',
     this.whiteBackground = true,
     this.fit = BoxFit.contain,
@@ -32,7 +33,7 @@ class ImagePreviewWidget extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         color: whiteBackground ? Colors.white : AppColors.background,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
         border: Border.all(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
@@ -49,8 +50,8 @@ class ImagePreviewWidget extends StatelessWidget {
   Widget _placeholder(String text) => Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Iconsax.gallery, color: AppColors.textSecondary),
-          const SizedBox(height: 4),
-          Text(text, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          const SizedBox(height: AppSizes.xs),
+          Text(text, style: const TextStyle(fontSize: AppSizes.fontSizeXs, color: AppColors.textSecondary)),
         ]),
       );
 }

@@ -6,6 +6,7 @@ import 'package:meepl_air_quality_audit/common/widgets/appbar/common_app_bar.dar
 import 'package:meepl_air_quality_audit/common/widgets/dialogs/confirmation_dialog.dart';
 import 'package:meepl_air_quality_audit/common/widgets/states/empty_state_widget.dart';
 import 'package:meepl_air_quality_audit/controllers/notification_controller.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/views/notification/widgets/notification_card.dart';
 import 'package:meepl_air_quality_audit/views/notification/widgets/notification_filter_bar.dart';
 import 'package:meepl_air_quality_audit/views/notification/widgets/notification_summary_bar.dart';
@@ -92,10 +93,15 @@ class NotificationScreen extends StatelessWidget {
                           ],
                         )
                       : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSizes.md,
+                            AppSizes.xs,
+                            AppSizes.md,
+                            AppSizes.mdLg,
+                          ),
                           itemCount: filtered.length,
                           separatorBuilder: (_, __) =>
-                              const SizedBox(height: 10),
+                              const SizedBox(height: AppSizes.cardRadiusSm),
                           itemBuilder: (context, index) {
                             final item = filtered[index];
                             return NotificationCard(

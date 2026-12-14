@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
@@ -47,9 +48,9 @@ class SectionFStatisticalSummary extends StatelessWidget {
 
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           FormSectionHeader(index: 5, complete: c.isComplete(5)),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSizes.smMd),
           Text('Statistical Summary (paired hourly values)', style: AppTextStyles.h3),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSizes.cardRadiusSm),
           FormTable(
             headers: const ['Statistic', 'PM10', 'PM2.5', 'Criterion', 'Meets? (PM10 / PM2.5)'],
             widths: const [190, 110, 110, 150, 150],
@@ -86,25 +87,25 @@ class SectionFStatisticalSummary extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSizes.sm),
           Row(children: const [
-            Icon(Iconsax.tick_circle5, size: 16, color: AppColors.success), Text(' meets   '),
-            Icon(Iconsax.close_circle5, size: 16, color: AppColors.error), Text(' does not meet   '),
-            Icon(Iconsax.minus_cirlce, size: 16, color: AppColors.textSecondary), Text(' not entered'),
+            Icon(Iconsax.tick_circle5, size: AppSizes.iconSm, color: AppColors.success), Text(' meets   '),
+            Icon(Iconsax.close_circle5, size: AppSizes.iconSm, color: AppColors.error), Text(' does not meet   '),
+            Icon(Iconsax.minus_cirlce, size: AppSizes.iconSm, color: AppColors.textSecondary), Text(' not entered'),
           ]),
           const InfoBanner(AppConstants.rmseNote),
           InfoBanner(
             'All values above are entered manually; nothing is calculated for you. For reference, Section D currently has $calc10 valid PM10 pair(s) and $calc25 valid PM2.5 pair(s) of $total hours (entered data, not INV).',
             icon: Iconsax.note_2,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSizes.lg),
         ]);
       },
     );
   }
 
   static Widget _icon(bool? m) {
-    if (m == null) return const Icon(Iconsax.minus_cirlce, size: 20, color: AppColors.textSecondary);
-    return Icon(m ? Iconsax.tick_circle5 : Iconsax.close_circle5, size: 20, color: m ? AppColors.success : AppColors.error);
+    if (m == null) return const Icon(Iconsax.minus_cirlce, size: AppSizes.iconMdSm, color: AppColors.textSecondary);
+    return Icon(m ? Iconsax.tick_circle5 : Iconsax.close_circle5, size: AppSizes.iconMdSm, color: m ? AppColors.success : AppColors.error);
   }
 }

@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 
 class CommonCard extends StatelessWidget {
   const CommonCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(AppSizes.md),
     this.onTap,
     this.margin,
     this.color,
     this.borderColor,
-    this.borderWidth = 1.0,
+    this.borderWidth = AppSizes.borderWidth,
   });
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -23,14 +24,14 @@ class CommonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(16);
+    final radius = BorderRadius.circular(AppSizes.cardRadiusLg);
     return Container(
       margin: margin,
       decoration: BoxDecoration(
         color: color ?? AppColors.card,
         borderRadius: radius,
         border: Border.all(color: borderColor ?? AppColors.border, width: borderWidth),
-        boxShadow: [BoxShadow(color: AppColors.tint(AppColors.of(context).primaryDark, 0.06), blurRadius: 12, offset: const Offset(0, 4))],
+        boxShadow: [BoxShadow(color: AppColors.tint(AppColors.of(context).primaryDark, 0.06), blurRadius: AppSizes.smMd, offset: const Offset(0, AppSizes.xs))],
       ),
       child: Material(
         color: Colors.transparent,

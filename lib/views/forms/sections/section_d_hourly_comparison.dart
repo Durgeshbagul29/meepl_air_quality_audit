@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
 import 'package:meepl_air_quality_audit/models/sd_hourly_reading_model.dart';
@@ -42,7 +43,7 @@ class SectionDHourlyComparison extends StatelessWidget {
                 : '${a.site.auditType}: $n hourly rows',
           ),
           const InfoBanner(AppConstants.hourlyInstructions),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSizes.cardRadiusSm),
           Align(
             alignment: Alignment.centerLeft,
             child: CommonButton(
@@ -52,7 +53,7 @@ class SectionDHourlyComparison extends StatelessWidget {
               onPressed: c.fillTimeSlots,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSizes.smMd),
           for (final r in rows) _HourCard(row: r, version: c.formVersion),
           const SubHeading('Summary table (read-only, calculated)'),
           FormTable(
@@ -96,12 +97,12 @@ class SectionDHourlyComparison extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSizes.xsSm),
           const Text(
             'Average row = mean of valid (non-INV) entered values; average deviation = mean of the valid hourly deviations. "—" means not available (missing value or BAM = 0).',
-            style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: AppSizes.fontSizeCaptionSm, color: AppColors.textSecondary),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSizes.lg),
         ]);
       },
     );
@@ -140,23 +141,23 @@ class _HourCard extends StatelessWidget {
     }
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppSizes.smMd),
       child: CommonCard(
         color: row.invalid ? AppColors.background : Colors.white,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             CircleAvatar(
-              radius: 14,
+              radius: AppSizes.borderRadiusXl,
               backgroundColor: AppColors.of(context).primaryLight,
               child: Text('${row.hour}', style: TextStyle(color: AppColors.of(context).primary, fontWeight: FontWeight.w700)),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSizes.cardRadiusSm),
             Text('Hour ${row.hour}', style: AppTextStyles.h3),
             const Spacer(),
             if (row.invalid)
               const Text('INV', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w700)),
           ]),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSizes.cardRadiusSm),
           FormTextField(
             key: ValueKey(k('slot')),
             label: 'Time slot',
@@ -167,7 +168,7 @@ class _HourCard extends StatelessWidget {
               c.touch();
             },
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSizes.xs),
           FormCheckbox(
             label: 'Mark hour invalid (INV) – fewer than 75% valid readings',
             value: row.invalid,
@@ -181,20 +182,20 @@ class _HourCard extends StatelessWidget {
             field('bp10', 'BAM PM10', row.bamPm10, (x) => row.bamPm10 = x),
           ]),
           _dev('Deviation PM10 (%)', d10),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSizes.cardRadiusSm),
           FieldGrid(columns: 2, children: [
             field('sp25', 'Sensor PM2.5 hourly avg', row.sensorPm25, (x) => row.sensorPm25 = x),
             field('bp25', 'BAM PM2.5', row.bamPm25, (x) => row.bamPm25 = x),
           ]),
           _dev('Deviation PM2.5 (%)', d25),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSizes.cardRadiusSm),
           FieldGrid(columns: 2, children: [
             field('t', 'Temperature (°C)', row.temperature, (x) => row.temperature = x),
             field('rh', 'RH (%)', row.rh, (x) => row.rh = x),
             field('ws', 'WS (m/s)', row.ws, (x) => row.ws = x),
             field('wd', 'WD (from)', row.wd, (x) => row.wd = x, text: true),
           ]),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSizes.cardRadiusSm),
           FormTextField(
             key: ValueKey(k('rm')),
             label: 'Site activity / remarks',
@@ -212,7 +213,7 @@ class _HourCard extends StatelessWidget {
 
   Widget _dev(String label, String value) => Builder(
         builder: (context) => Padding(
-          padding: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsets.only(top: AppSizes.sm),
           child: Row(children: [
             Text('$label: ', style: AppTextStyles.caption),
             Text(

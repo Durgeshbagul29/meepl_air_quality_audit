@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
+
 /// Reusable iOS-style rounded back button for app bars and custom headers.
 ///
 /// Defaults to [Navigator.maybePop] so [PopScope] and [AppBackScope] handlers
@@ -10,7 +12,7 @@ class AppBackButton extends StatelessWidget {
     this.onPressed,
     this.iconColor,
     this.backgroundColor,
-    this.size = 22.0,
+    this.size = AppSizes.iconBack,
     this.tooltip,
   });
 
@@ -27,7 +29,7 @@ class AppBackButton extends StatelessWidget {
     VoidCallback? onPressed,
     Color? iconColor,
     Color? backgroundColor,
-    double size = 22.0,
+    double size = AppSizes.iconBack,
   }) {
     final canDismiss = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
     if (!canDismiss) return null;
@@ -53,19 +55,22 @@ class AppBackButton extends StatelessWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.only(left: 4),
+      padding: const EdgeInsets.only(left: AppSizes.xs),
       child: Center(
         child: IconButton(
           tooltip: effectiveTooltip,
           onPressed: onPressed ?? () => Navigator.maybePop(context),
           padding: EdgeInsets.zero,
           alignment: Alignment.center,
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          constraints: const BoxConstraints(
+            minWidth: AppSizes.minTouchTarget,
+            minHeight: AppSizes.minTouchTarget,
+          ),
           icon: backgroundColor == null
               ? effectiveIcon
               : Container(
-                  width: 36,
-                  height: 36,
+                  width: AppSizes.iconButtonBox,
+                  height: AppSizes.iconButtonBox,
                   decoration: BoxDecoration(
                     color: backgroundColor,
                     shape: BoxShape.circle,

@@ -12,6 +12,7 @@ import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/audit_sync_controller.dart';
 import 'package:meepl_air_quality_audit/models/audit_model.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 
@@ -44,10 +45,10 @@ class DraftAuditsScreen extends StatelessWidget {
                 onPressed: (!online || syncing) ? null : sync.syncPending,
                 icon: syncing
                     ? const SizedBox(
-                        width: 18,
-                        height: 18,
+                        width: AppSizes.iconSmMd,
+                        height: AppSizes.iconSmMd,
                         child: CircularProgressIndicator(
-                          strokeWidth: 2,
+                          strokeWidth: AppSizes.borderWidthBold,
                           color: Colors.white,
                         ),
                       )
@@ -74,8 +75,8 @@ class DraftAuditsScreen extends StatelessWidget {
                         ? AppColors.tint(AppColors.success, 0.08)
                         : AppColors.tint(AppColors.warning, 0.12),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
+                      horizontal: AppSizes.md,
+                      vertical: AppSizes.sm,
                     ),
                     child: Row(
                       children: [
@@ -83,12 +84,12 @@ class DraftAuditsScreen extends StatelessWidget {
                           sync.isOnline.value
                               ? Iconsax.wifi
                               : Iconsax.wifi_square,
-                          size: 16,
+                          size: AppSizes.iconSm,
                           color: sync.isOnline.value
                               ? AppColors.success
                               : AppColors.warning,
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSizes.sm),
                         Expanded(
                           child: Text(
                             sync.isOnline.value
@@ -120,7 +121,12 @@ class DraftAuditsScreen extends StatelessWidget {
                 }
 
                 return ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 90),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSizes.md,
+                    AppSizes.smMd,
+                    AppSizes.md,
+                    AppSizes.shimmerHeight,
+                  ),
                   itemCount: list.length + 1,
                   itemBuilder: (_, i) {
                     if (i == 0) {
@@ -184,7 +190,7 @@ class _DraftCard extends StatelessWidget {
             : 'Untitled Audit');
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: AppSizes.smMd),
       child: CommonCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,7 +207,7 @@ class _DraftCard extends StatelessWidget {
                 StatusBadge(audit.status),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSizes.xs),
             Row(
               children: [
                 Expanded(
@@ -214,10 +220,10 @@ class _DraftCard extends StatelessWidget {
                 SyncStatusBadge(audit.syncStatus, compact: true),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSizes.sm),
             Wrap(
-              spacing: 12,
-              runSpacing: 4,
+              spacing: AppSizes.smMd,
+              runSpacing: AppSizes.xs,
               children: [
                 _meta(
                   Iconsax.calendar_add,
@@ -229,21 +235,21 @@ class _DraftCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSizes.cardRadiusSm),
             Row(
               children: [
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppSizes.cardRadiusXs),
                     child: LinearProgressIndicator(
                       value: progress / 100,
-                      minHeight: 6,
+                      minHeight: AppSizes.xsSm,
                       backgroundColor: palette.primaryLight,
                       color: palette.primary,
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSizes.cardRadiusSm),
                 Text(
                   '$progress%',
                   style: TextStyle(
@@ -253,7 +259,7 @@ class _DraftCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSizes.smMd),
             Row(
               children: [
                 Expanded(
@@ -263,7 +269,7 @@ class _DraftCard extends StatelessWidget {
                     onPressed: onContinue,
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSizes.cardRadiusSm),
                 IconButton.outlined(
                   tooltip: 'Delete Draft',
                   onPressed: onDelete,
@@ -280,8 +286,8 @@ class _DraftCard extends StatelessWidget {
   Widget _meta(IconData icon, String text) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: AppColors.textSecondary),
-          const SizedBox(width: 4),
+          Icon(icon, size: AppSizes.iconXs, color: AppColors.textSecondary),
+          const SizedBox(width: AppSizes.xs),
           Text(text, style: AppTextStyles.caption),
         ],
       );
@@ -308,14 +314,14 @@ class _ContinueDraftQuickAction extends StatelessWidget {
             : 'Untitled Audit');
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: AppSizes.borderRadiusXl),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppSizes.cardRadiusLg),
           child: Ink(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(AppSizes.borderRadiusXl),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
@@ -325,21 +331,21 @@ class _ContinueDraftQuickAction extends StatelessWidget {
                   AppColors.tint(palette.primary, 0.08),
                 ],
               ),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppSizes.cardRadiusLg),
               border: Border.all(color: AppColors.tint(palette.primary, 0.35)),
             ),
             child: Row(
               children: [
                 CircleAvatar(
-                  radius: 22,
+                  radius: AppSizes.iconBack,
                   backgroundColor: palette.primary,
                   child: const Icon(
                     Iconsax.play_circle5,
                     color: Colors.white,
-                    size: 22,
+                    size: AppSizes.iconBack,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSizes.smMd),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -347,20 +353,20 @@ class _ContinueDraftQuickAction extends StatelessWidget {
                       Text(
                         'QUICK ACTION • CONTINUE DRAFT',
                         style: TextStyle(
-                          fontSize: 10.5,
+                          fontSize: AppSizes.fontSizeXxs,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.5,
                           color: palette.primaryDark,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSizes.xxs),
                       Text(
                         siteName,
                         style: AppTextStyles.h3,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSizes.xxs),
                       Text(
                         '${audit.id} • $progress% complete • Modified ${DateTimeUtils.formatDate(audit.updatedAt)}',
                         style: AppTextStyles.caption,
@@ -370,12 +376,15 @@ class _ContinueDraftQuickAction extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSizes.sm),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSizes.cardRadiusSm,
+                    vertical: AppSizes.xsSm,
+                  ),
                   decoration: BoxDecoration(
                     color: palette.primary,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppSizes.cardRadiusSm),
                   ),
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
@@ -384,12 +393,16 @@ class _ContinueDraftQuickAction extends StatelessWidget {
                         'Continue',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 12,
+                          fontSize: AppSizes.fontSizeXs,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      SizedBox(width: 4),
-                      Icon(Iconsax.arrow_right_3, color: Colors.white, size: 14),
+                      SizedBox(width: AppSizes.xs),
+                      Icon(
+                        Iconsax.arrow_right_3,
+                        color: Colors.white,
+                        size: AppSizes.fontSizeSm,
+                      ),
                     ],
                   ),
                 ),

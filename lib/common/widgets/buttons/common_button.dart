@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
+
 class CommonButton extends StatelessWidget {
   const CommonButton({
     super.key,
@@ -20,11 +22,18 @@ class CommonButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final child = loading
-        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+        ? const SizedBox(
+            width: AppSizes.iconMdSm,
+            height: AppSizes.iconMdSm,
+            child: CircularProgressIndicator(strokeWidth: AppSizes.borderWidthBold),
+          )
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[Icon(icon, size: 18), const SizedBox(width: 8)],
+              if (icon != null) ...[
+                Icon(icon, size: AppSizes.iconSmMd),
+                const SizedBox(width: AppSizes.sm),
+              ],
               Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
             ],
           );

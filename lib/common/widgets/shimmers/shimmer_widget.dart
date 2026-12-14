@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 
 /// Shimmer placeholder block(s) shown while content loads.
 class ShimmerWidget extends StatelessWidget {
-  const ShimmerWidget({super.key, this.height = 88, this.count = 3});
+  const ShimmerWidget({super.key, this.height = AppSizes.shimmerHeight, this.count = 3});
   final double height;
   final int count;
 
@@ -19,8 +20,11 @@ class ShimmerWidget extends StatelessWidget {
           count,
           (i) => Container(
             height: height,
-            margin: const EdgeInsets.only(bottom: 12),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+            margin: const EdgeInsets.only(bottom: AppSizes.smMd),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(AppSizes.cardRadiusLg),
+            ),
           ),
         ),
       ),

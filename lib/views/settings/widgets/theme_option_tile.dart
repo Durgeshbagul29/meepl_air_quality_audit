@@ -3,6 +3,7 @@ import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/constants/enums.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 
 class ThemeOptionTile extends StatelessWidget {
   const ThemeOptionTile({
@@ -22,35 +23,44 @@ class ThemeOptionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final optionPalette = AppColors.paletteFor(option);
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 58),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        constraints: const BoxConstraints(minHeight: AppSizes.appBarHeight + AppSizes.xxs),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSizes.smMd,
+          vertical: AppSizes.cardRadiusSm,
+        ),
         decoration: BoxDecoration(
           color: selected ? optionPalette.primaryLight : Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
           border: Border.all(
             color: selected ? optionPalette.primary : AppColors.border,
-            width: selected ? 1.8 : 1,
+            width: selected ? AppSizes.borderWidthBold : AppSizes.borderWidth,
           ),
         ),
         child: Row(
           children: [
             Container(
-              width: 22,
-              height: 22,
+              width: AppSizes.iconBack,
+              height: AppSizes.iconBack,
               decoration: BoxDecoration(
                 color: optionPalette.primary,
                 shape: BoxShape.circle,
-                border:
-                    Border.all(color: optionPalette.primaryDark, width: 1.5),
+                border: Border.all(
+                  color: optionPalette.primaryDark,
+                  width: AppSizes.borderWidthThick,
+                ),
               ),
               child: selected
-                  ? const Icon(Iconsax.check, size: 14, color: Colors.white)
+                  ? const Icon(
+                      Iconsax.check,
+                      size: AppSizes.fontSizeSm,
+                      color: Colors.white,
+                    )
                   : null,
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSizes.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,18 +69,18 @@ class ThemeOptionTile extends StatelessWidget {
                   Text(
                     option.label,
                     style: TextStyle(
-                      fontSize: 13.5,
+                      fontSize: AppSizes.fontSizeSm,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       color: optionPalette.textPrimary,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
                   if (isDefault) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSizes.xxs),
                     Text(
                       'Default',
                       style: TextStyle(
-                        fontSize: 10.5,
+                        fontSize: AppSizes.fontSizeXxs,
                         fontWeight: FontWeight.w600,
                         color: optionPalette.primaryDark,
                       ),

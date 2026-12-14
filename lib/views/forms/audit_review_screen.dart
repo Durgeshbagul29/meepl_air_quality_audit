@@ -4,6 +4,7 @@ import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/routes/route_names.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
@@ -37,30 +38,30 @@ class AuditReviewScreen extends StatelessWidget {
           body: SafeArea(
             top: false,
             bottom: false,
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: ListView(padding: const EdgeInsets.all(AppSizes.md), children: [
             CommonCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(a.site.projectName.isEmpty ? 'Untitled audit' : a.site.projectName, style: AppTextStyles.h2),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSizes.xs),
                 Text('${a.site.siteId.isEmpty ? 'Site ID pending' : a.site.siteId} • ${a.site.auditType.isEmpty ? 'Audit type pending' : a.site.auditType}',
                     style: AppTextStyles.caption),
-                const SizedBox(height: 12),
-                LinearProgressIndicator(value: c.percent / 100, minHeight: 8, backgroundColor: AppColors.of(context).primaryLight, color: AppColors.of(context).primary),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSizes.smMd),
+                LinearProgressIndicator(value: c.percent / 100, minHeight: AppSizes.sm, backgroundColor: AppColors.of(context).primaryLight, color: AppColors.of(context).primary),
+                const SizedBox(height: AppSizes.xsSm),
                 Text('${c.completedCount} of ${c.sectionCount} sections complete (${c.percent}%) • Deficiencies in Section C: ${a.deficiencyCount}',
                     style: AppTextStyles.caption),
               ]),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSizes.smMd),
             for (var i = 0; i < c.sectionCount; i++) _row(c, i),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSizes.sm),
             Text('All sections are saved locally in SQLite. Final submission requires internet connectivity and uploads all signatures.',
                 style: AppTextStyles.caption),
           ]),
           ),
           bottomNavigationBar: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(AppSizes.smMd),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -74,7 +75,7 @@ class AuditReviewScreen extends StatelessWidget {
                         onPressed: c.saveDraft,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSizes.sm),
                     Expanded(
                       child: CommonButton(
                         label: 'Preview',
@@ -88,7 +89,7 @@ class AuditReviewScreen extends StatelessWidget {
                       ),
                     ),
                   ]),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSizes.sm),
                   Obx(() => CommonButton(
                         label: audits.isSubmitting.value ? 'Submitting...' : 'Final Submit',
                         icon: Iconsax.send_2,
@@ -129,35 +130,35 @@ class AuditReviewScreen extends StatelessWidget {
     final done = c.isComplete(i);
     final missing = c.missing(i);
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: AppSizes.cardRadiusSm),
       child: CommonCard(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(AppSizes.smMd),
         onTap: () {
           c.goTo(i);
           Get.back();
         },
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           CircleAvatar(
-            radius: 16,
+            radius: AppSizes.iconSm,
             backgroundColor: done ? AppColors.success : AppColors.warning,
             child: done
-                ? const Icon(Iconsax.tick_circle, size: 18, color: Colors.white)
+                ? const Icon(Iconsax.tick_circle, size: AppSizes.iconSmMd, color: Colors.white)
                 : Text(info.letter, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSizes.smMd),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(info.full, style: AppTextStyles.bodyBold),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSizes.xxs),
               Text(done ? 'Complete' : '${missing.length} item(s) pending', style: AppTextStyles.caption),
               if (!done)
                 for (final m in missing.take(3))
                   Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text('• $m', style: const TextStyle(fontSize: 12, color: AppColors.error)),
+                    padding: const EdgeInsets.only(top: AppSizes.xxs),
+                    child: Text('• $m', style: const TextStyle(fontSize: AppSizes.fontSizeXs, color: AppColors.error)),
                   ),
               if (!done && missing.length > 3)
-                Text('• +${missing.length - 3} more', style: const TextStyle(fontSize: 12, color: AppColors.error)),
+                Text('• +${missing.length - 3} more', style: const TextStyle(fontSize: AppSizes.fontSizeXs, color: AppColors.error)),
             ]),
           ),
           const Icon(Iconsax.arrow_right_3, color: AppColors.textSecondary),

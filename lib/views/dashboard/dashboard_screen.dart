@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/audit_sync_controller.dart';
@@ -42,18 +43,18 @@ class DashboardScreen extends StatelessWidget {
                     top: false,
                     bottom: false,
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(AppSizes.md),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Text('Overview', style: AppTextStyles.h2),
                   const Spacer(),
                   TextButton.icon(
                     onPressed: () => Get.toNamed(RouteNames.auditReport, arguments: 'all'),
-                    icon: const Icon(Iconsax.chart_2, size: 16),
+                    icon: const Icon(Iconsax.chart_2, size: AppSizes.iconSm),
                     label: const Text('Report'),
                   ),
                 ]),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSizes.cardRadiusSm),
                 _DashboardCardGrid(
                   children: [
                     StatisticsCard(
@@ -86,9 +87,9 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: AppSizes.mdLg),
                 Text('Quick actions', style: AppTextStyles.h2),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSizes.cardRadiusSm),
                 _DashboardCardGrid(
                   children: [
                     QuickActionCard(
@@ -124,7 +125,7 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: AppSizes.mdLg),
                 Row(children: [
                   Text('Recent audits', style: AppTextStyles.h2),
                   const Spacer(),
@@ -135,10 +136,10 @@ class DashboardScreen extends StatelessWidget {
                 else
                   for (final a in recent)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.only(bottom: AppSizes.smMd),
                       child: RecentAuditCard(audit: a, progress: audits.progressOf(a), onTap: () => audits.openDetails(a)),
                     ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSizes.sm),
                 Obx(() {
                   final sync = Get.isRegistered<AuditSyncController>()
                       ? Get.find<AuditSyncController>()
@@ -152,7 +153,10 @@ class DashboardScreen extends StatelessWidget {
                           : 'Offline • Changes saved locally in SQLite');
                   return Text(
                     statusText,
-                    style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                    style: const TextStyle(
+                      fontSize: AppSizes.fontSizeCaptionSm,
+                      color: AppColors.textSecondary,
+                    ),
                   );
                 }),
                       ]),
@@ -179,7 +183,7 @@ class _DashboardCardGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final cols = constraints.maxWidth >= 700 ? 4 : 2;
-        const gap = 12.0;
+        const gap = AppSizes.smMd;
         final rows = <Widget>[];
 
         for (var i = 0; i < children.length; i += cols) {

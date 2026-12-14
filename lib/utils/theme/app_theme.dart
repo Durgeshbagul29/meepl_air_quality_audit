@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
 import 'package:meepl_air_quality_audit/utils/constants/enums.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/widgets/appbar_theme.dart';
 import 'package:meepl_air_quality_audit/utils/theme/widgets/bottom_sheet_theme.dart';
 import 'package:meepl_air_quality_audit/utils/theme/widgets/checkbox_theme.dart';
@@ -53,7 +54,7 @@ class AppTheme {
       actionIconTheme: ActionIconThemeData(
         backButtonIconBuilder: (BuildContext context) => const Icon(
           Icons.arrow_back_ios_new_rounded,
-          size: 22,
+          size: AppSizes.iconBack,
         ),
       ),
       chipTheme: AppChipTheme.build(palette, fontFamily),
@@ -67,22 +68,25 @@ class AppTheme {
         indicatorColor: palette.primaryLight,
         iconTheme: WidgetStateProperty.resolveWith<IconThemeData?>((states) {
           if (states.contains(WidgetState.selected)) {
-            return IconThemeData(color: palette.primary, size: 24);
+            return IconThemeData(color: palette.primary, size: AppSizes.iconMd);
           }
-          return const IconThemeData(color: AppColors.textSecondary, size: 24);
+          return const IconThemeData(
+            color: AppColors.textSecondary,
+            size: AppSizes.iconMd,
+          );
         }),
         labelTextStyle: WidgetStateProperty.resolveWith<TextStyle?>((states) {
           if (states.contains(WidgetState.selected)) {
             return TextStyle(
               fontFamily: fontFamily,
-              fontSize: 12,
+              fontSize: AppSizes.fontSizeXs,
               fontWeight: FontWeight.w700,
               color: palette.primary,
             );
           }
           return TextStyle(
             fontFamily: fontFamily,
-            fontSize: 12,
+            fontSize: AppSizes.fontSizeXs,
             fontWeight: FontWeight.w500,
             color: AppColors.textSecondary,
           );

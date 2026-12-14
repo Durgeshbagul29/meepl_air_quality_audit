@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 
 /// Compact KPI metric card displayed in the dashboard Overview grid.
 class StatisticsCard extends StatelessWidget {
@@ -25,21 +26,21 @@ class StatisticsCard extends StatelessWidget {
     final palette = AppColors.of(context);
     return CommonCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSizes.borderRadiusXl),
       borderColor: AppColors.tint(color, 0.22),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            width: 44,
-            height: 44,
+            width: AppSizes.imgSm - AppSizes.xs,
+            height: AppSizes.imgSm - AppSizes.xs,
             decoration: BoxDecoration(
               color: AppColors.tint(color, 0.12),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
             ),
-            child: Icon(icon, color: color, size: 22),
+            child: Icon(icon, color: color, size: AppSizes.iconBack),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSizes.smMd),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,20 +49,20 @@ class StatisticsCard extends StatelessWidget {
                 Text(
                   '$value',
                   style: TextStyle(
-                    fontSize: 22,
+                    fontSize: AppSizes.fontSizeXXl,
                     fontWeight: FontWeight.w700,
                     height: 1.1,
                     letterSpacing: -0.4,
                     color: palette.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: AppSizes.xxs),
                 Text(
                   label,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: AppSizes.fontSizeXs,
                     fontWeight: FontWeight.w500,
                     height: 1.2,
                     color: AppColors.textSecondary,

@@ -7,6 +7,7 @@ import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
 import 'package:meepl_air_quality_audit/models/audit_model.dart';
 import 'package:meepl_air_quality_audit/data/services/validation_service.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
 import 'package:meepl_air_quality_audit/common/widgets/navigation/app_back_button.dart';
 import 'package:meepl_air_quality_audit/common/widgets/states/empty_state_widget.dart';
@@ -70,9 +71,12 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
         Container(
           width: double.infinity,
           color: palette.primaryLight,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSizes.smMd,
+            vertical: AppSizes.xsSm,
+          ),
           child: Text('On-screen preview only – a PDF has not been generated. Page breaks are approximate.',
-              style: TextStyle(fontSize: 11.5, color: palette.primaryDark)),
+              style: TextStyle(fontSize: AppSizes.fontSizeCaptionSm, color: palette.primaryDark)),
         ),
         Expanded(
           child: PageView.builder(
@@ -80,16 +84,16 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
             itemCount: _pages,
             onPageChanged: (p) => setState(() => _page = p),
             itemBuilder: (_, i) => Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(AppSizes.smMd),
               child: Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppSizes.cardRadiusXs),
                   border: Border.all(color: AppColors.border),
-                  boxShadow: [BoxShadow(color: AppColors.tint(Colors.black, 0.08), blurRadius: 10)],
+                  boxShadow: [BoxShadow(color: AppColors.tint(Colors.black, 0.08), blurRadius: AppSizes.cardRadiusSm)],
                 ),
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(AppSizes.borderRadiusXl),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     _letterhead(a, i + 1),
                     builders[i](),
@@ -102,16 +106,21 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
         SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+            padding: const EdgeInsets.fromLTRB(
+              AppSizes.smMd,
+              AppSizes.xs,
+              AppSizes.smMd,
+              AppSizes.sm,
+            ),
             child: Row(children: [
               OutlinedButton.icon(onPressed: _page == 0 ? null : () => _go(_page - 1), icon: const Icon(Iconsax.arrow_left_2), label: const Text('Prev')),
               Expanded(
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   for (var i = 0; i < _pages; i++)
                     Container(
-                      width: 8,
-                      height: 8,
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      width: AppSizes.sm,
+                      height: AppSizes.sm,
+                      margin: const EdgeInsets.symmetric(horizontal: AppSizes.xxs),
                       decoration: BoxDecoration(shape: BoxShape.circle, color: i == _page ? AppColors.primary : AppColors.border),
                     ),
                 ]),
@@ -129,30 +138,40 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
 
   Widget _letterhead(AuditModel a, int page) => Container(
         width: double.infinity,
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.only(bottom: 8),
-        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.primary, width: 2))),
+        margin: const EdgeInsets.only(bottom: AppSizes.smMd),
+        padding: const EdgeInsets.only(bottom: AppSizes.sm),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: AppColors.primary,
+              width: AppSizes.borderWidthBold,
+            ),
+          ),
+        ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(AppConstants.company, style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primaryDark, fontSize: 13)),
-          const SizedBox(height: 2),
-          const Text(AppConstants.projectTitle, style: TextStyle(fontSize: 9.5, color: AppColors.textSecondary)),
-          const SizedBox(height: 6),
+          Text(AppConstants.company, style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primaryDark, fontSize: AppSizes.fontSizeXs)),
+          const SizedBox(height: AppSizes.xxs),
+          const Text(AppConstants.projectTitle, style: TextStyle(fontSize: AppSizes.fontSizeXxs, color: AppColors.textSecondary)),
+          const SizedBox(height: AppSizes.xsSm),
           Row(children: [
-            const Expanded(child: Text('${AppConstants.formTitle} – ${AppConstants.formId}', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5))),
-            Text('Page $page / 5', style: const TextStyle(fontSize: 10.5)),
+            const Expanded(child: Text('${AppConstants.formTitle} – ${AppConstants.formId}', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppSizes.fontSizeXs))),
+            Text('Page $page / 5', style: const TextStyle(fontSize: AppSizes.fontSizeXxs)),
           ]),
-          Text('Report No.: ${a.site.reportNo}${a.isSample ? '   (SAMPLE DATA)' : ''}', style: const TextStyle(fontSize: 10.5)),
+          Text('Report No.: ${a.site.reportNo}${a.isSample ? '   (SAMPLE DATA)' : ''}', style: const TextStyle(fontSize: AppSizes.fontSizeXxs)),
         ]),
       );
 
   Widget _h(int i) => Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 6),
+        padding: const EdgeInsets.only(top: AppSizes.smMd, bottom: AppSizes.xsSm),
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSizes.sm,
+            vertical: AppSizes.xs,
+          ),
           color: AppColors.primary,
           child: Text(AppConstants.sections[i].full.toUpperCase(),
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 11)),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: AppSizes.fontSizeCaptionSm)),
         ),
       );
 
@@ -162,8 +181,8 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
         children: [
           for (final p in pairs)
             TableRow(children: [
-              Padding(padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4), child: Text(p[0], style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary))),
-              Padding(padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4), child: Text(p[1].trim().isEmpty ? '—' : p[1], style: const TextStyle(fontSize: 11))),
+              Padding(padding: const EdgeInsets.symmetric(vertical: AppSizes.xs, horizontal: AppSizes.xs), child: Text(p[0], style: const TextStyle(fontSize: AppSizes.fontSizeXxs, color: AppColors.textSecondary))),
+              Padding(padding: const EdgeInsets.symmetric(vertical: AppSizes.xs, horizontal: AppSizes.xs), child: Text(p[1].trim().isEmpty ? '—' : p[1], style: const TextStyle(fontSize: AppSizes.fontSizeCaptionSm))),
             ]),
         ],
       );
@@ -223,8 +242,8 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
         ],
       ),
       _h(2),
-      Text(AppConstants.complianceTitle, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-      const SizedBox(height: 6),
+      Text(AppConstants.complianceTitle, style: const TextStyle(fontSize: AppSizes.fontSizeCaptionSm, fontWeight: FontWeight.w600)),
+      const SizedBox(height: AppSizes.xsSm),
       FormTable(
         headers: const ['#', 'Check', 'Clause', 'Yes / No', 'Photo No.', 'Remark'],
         widths: const [40, 230, 90, 70, 70, 140],
@@ -241,16 +260,16 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
             ],
         ],
       ),
-      const SizedBox(height: 6),
+      const SizedBox(height: AppSizes.xsSm),
       Text('Deficiencies: ${a.deficiencyCount}   |   Unanswered: ${a.unansweredChecks}',
-          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+          style: const TextStyle(fontSize: AppSizes.fontSizeCaptionSm, fontWeight: FontWeight.w700)),
       if (a.compliancePhoto?.path != null && a.compliancePhoto!.path!.isNotEmpty) ...[
-        const SizedBox(height: 10),
-        const Text('Supporting Photograph:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSizes.cardRadiusSm),
+        const Text('Supporting Photograph:', style: TextStyle(fontSize: AppSizes.fontSizeCaptionSm, fontWeight: FontWeight.w700)),
+        const SizedBox(height: AppSizes.xsSm),
         ImagePreviewWidget(
           path: a.compliancePhoto!.path,
-          height: 180,
+          height: AppSizes.imgXl + AppSizes.mdLg,
           fit: BoxFit.contain,
           placeholderText: 'No image',
         ),
@@ -301,8 +320,8 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
           ],
         ],
       ),
-      const SizedBox(height: 8),
-      const Text(AppConstants.hourlyInstructions, style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+      const SizedBox(height: AppSizes.sm),
+      const Text(AppConstants.hourlyInstructions, style: TextStyle(fontSize: AppSizes.fontSizeXxs, color: AppColors.textSecondary)),
     ]);
   }
 
@@ -312,7 +331,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _h(4),
       if (!a.site.is8h)
-        const Text('Not Applicable (4-h BAM only audit).', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600))
+        const Text('Not Applicable (4-h BAM only audit).', style: TextStyle(fontSize: AppSizes.fontSizeCaptionSm, fontWeight: FontWeight.w600))
       else ...[
         FormTable(
           headers: const ['Parameter', 'Sensor 8-h avg', 'BAM 8-h avg', 'Gravimetric 8-h', 'Sensor vs grav. (%)', 'BAM vs grav. (%)'],
@@ -322,7 +341,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
               [CellText(r.parameter, bold: true), CellText(_t(r.sensorAvg)), CellText(_t(r.bamAvg)), CellText(_t(r.gravimetric)), CellText(_t(r.sensorVsGravPct)), CellText(_t(r.bamVsGravPct))],
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSizes.xsSm),
         _kv([
           ['NABL report number', g.nablReportNo],
           ['Results entered', g.resultsEntered ? 'Yes' : 'No'],
@@ -341,8 +360,8 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
           [const CellText('RMSE (µg/m³)'), CellText(_t(f.rmsePm10)), CellText(_t(f.rmsePm25)), const CellText('Report')],
         ],
       ),
-      const SizedBox(height: 6),
-      const Text(AppConstants.rmseNote, style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+      const SizedBox(height: AppSizes.xsSm),
+      const Text(AppConstants.rmseNote, style: TextStyle(fontSize: AppSizes.fontSizeXxs, color: AppColors.textSecondary)),
       _h(6),
       FormTable(
         headers: const ['Parameter', 'Minimum', 'Maximum', 'Average', 'Remarks'],
@@ -370,38 +389,38 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
         ['Any other observation', o.other],
       ]),
       if (o.attachments.any((att) => !att.isPlaceholder && att.path != null && att.path!.isNotEmpty)) ...[
-        const SizedBox(height: 10),
-        const Text('Attached Photographs:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSizes.cardRadiusSm),
+        const Text('Attached Photographs:', style: TextStyle(fontSize: AppSizes.fontSizeCaptionSm, fontWeight: FontWeight.w700)),
+        const SizedBox(height: AppSizes.xsSm),
         for (final att in o.attachments)
           if (!att.isPlaceholder && att.path != null && att.path!.isNotEmpty) ...[
-            Text(att.label, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 4),
+            Text(att.label, style: const TextStyle(fontSize: AppSizes.fontSizeXxs, fontWeight: FontWeight.w600)),
+            const SizedBox(height: AppSizes.xs),
             ImagePreviewWidget(
               path: att.path,
-              height: 180,
+              height: AppSizes.imgXl + AppSizes.mdLg,
               fit: BoxFit.contain,
               placeholderText: 'No image',
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSizes.sm),
           ],
       ],
       _h(8),
       Text(sel == null ? 'Conclusion not selected.' : (sel == AppConstants.cProvisional ? AppConstants.provisionalText : sel),
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppSizes.fontSizeXs)),
       if (sel != null && sel != AppConstants.cProvisional)
         Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(SectionIConclusion.render(sel, con.values[sel] ?? {}), style: const TextStyle(fontSize: 11, height: 1.4)),
+          padding: const EdgeInsets.only(top: AppSizes.xs),
+          child: Text(SectionIConclusion.render(sel, con.values[sel] ?? {}), style: const TextStyle(fontSize: AppSizes.fontSizeCaptionSm, height: 1.4)),
         ),
-      const SizedBox(height: 8),
-      Text('Recheck recommended: ${_t(con.recheck)}', style: const TextStyle(fontSize: 11)),
-      const SizedBox(height: 4),
-      const Text('Corrective action required', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+      const SizedBox(height: AppSizes.sm),
+      Text('Recheck recommended: ${_t(con.recheck)}', style: const TextStyle(fontSize: AppSizes.fontSizeCaptionSm)),
+      const SizedBox(height: AppSizes.xs),
+      const Text('Corrective action required', style: TextStyle(fontSize: AppSizes.fontSizeCaptionSm, fontWeight: FontWeight.w700)),
       for (final i in [...AppConstants.correctiveA, ...AppConstants.correctiveB])
         if (con.corrective.contains(i[0]))
-          Text('☑ ${i[1]}${i[0] == 'b5' && con.otherCorrective.isNotEmpty ? ' ${con.otherCorrective}' : ''}', style: const TextStyle(fontSize: 10.5)),
-      if (con.corrective.isEmpty) const Text('None selected.', style: TextStyle(fontSize: 10.5)),
+          Text('☑ ${i[1]}${i[0] == 'b5' && con.otherCorrective.isNotEmpty ? ' ${con.otherCorrective}' : ''}', style: const TextStyle(fontSize: AppSizes.fontSizeXxs)),
+      if (con.corrective.isEmpty) const Text('None selected.', style: TextStyle(fontSize: AppSizes.fontSizeXxs)),
       _h(9),
       FormTable(
         headers: const ['Role', 'Name', 'Signature', 'Date / Time'],
@@ -412,17 +431,17 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
               CellText(s.role),
               CellText(_t(s.name)),
               SizedBox(
-                height: 48,
-                child: ImagePreviewWidget(path: s.signatureImagePath, height: 48, placeholderText: s.isSigned ? 'Sample' : 'Pending'),
+                height: AppSizes.imgSm,
+                child: ImagePreviewWidget(path: s.signatureImagePath, height: AppSizes.imgSm, placeholderText: s.isSigned ? 'Sample' : 'Pending'),
               ),
               CellText('${_d(s.signedDate)} ${s.signedTime.isEmpty ? '' : DateTimeUtils.displayTime(s.signedTime)}'),
             ],
         ],
       ),
-      const SizedBox(height: 6),
-      const Text(AppConstants.signoffNote, style: TextStyle(fontSize: 10.5, fontStyle: FontStyle.italic)),
-      const SizedBox(height: 6),
-      for (final r in AppConstants.classificationRules) Text('• $r', style: const TextStyle(fontSize: 10)),
+      const SizedBox(height: AppSizes.xsSm),
+      const Text(AppConstants.signoffNote, style: TextStyle(fontSize: AppSizes.fontSizeXxs, fontStyle: FontStyle.italic)),
+      const SizedBox(height: AppSizes.xsSm),
+      for (final r in AppConstants.classificationRules) Text('• $r', style: const TextStyle(fontSize: AppSizes.fontSizeXxs)),
     ]);
   }
 }

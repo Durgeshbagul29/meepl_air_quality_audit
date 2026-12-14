@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 
 /// Radio selection built from tappable tiles (no deprecated Radio API).
@@ -37,11 +38,11 @@ class FormRadioGroup extends StatelessWidget {
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(required ? '$label *' : label, style: AppTextStyles.captionBold),
-      const SizedBox(height: 6),
+      const SizedBox(height: AppSizes.xsSm),
       if (vertical)
         Column(children: tiles)
       else
-        Wrap(spacing: 8, runSpacing: 8, children: tiles),
+        Wrap(spacing: AppSizes.sm, runSpacing: AppSizes.sm, children: tiles),
     ]);
   }
 }
@@ -56,7 +57,7 @@ class _RadioTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppColors.of(context);
-    final radius = BorderRadius.circular(12);
+    final radius = BorderRadius.circular(AppSizes.borderRadiusLg);
     final tile = InkWell(
       borderRadius: radius,
       splashColor: Colors.transparent,
@@ -66,27 +67,30 @@ class _RadioTile extends StatelessWidget {
       splashFactory: NoSplash.splashFactory,
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        constraints: const BoxConstraints(minHeight: AppSizes.imgSm - AppSizes.xs),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSizes.smMd,
+          vertical: AppSizes.sm,
+        ),
         decoration: BoxDecoration(
           color: selected ? palette.primaryLight : Colors.white,
           borderRadius: radius,
           border: Border.all(
             color: selected ? palette.primary : AppColors.border,
-            width: selected ? 1.6 : 1,
+            width: selected ? AppSizes.borderWidthThick : AppSizes.borderWidth,
           ),
         ),
         child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, children: [
           Icon(selected ? Iconsax.record_circle5 : Iconsax.record,
-              size: 20, color: selected ? palette.primary : AppColors.textSecondary),
-          const SizedBox(width: 8),
-          Flexible(child: Text(text, style: const TextStyle(fontSize: 13.5))),
+              size: AppSizes.iconMdSm, color: selected ? palette.primary : AppColors.textSecondary),
+          const SizedBox(width: AppSizes.sm),
+          Flexible(child: Text(text, style: const TextStyle(fontSize: AppSizes.fontSizeSm))),
         ]),
       ),
     );
     if (!expand) return tile;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: AppSizes.sm),
       child: tile,
     );
   }

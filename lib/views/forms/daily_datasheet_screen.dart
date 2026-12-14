@@ -4,6 +4,7 @@ import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/routes/route_names.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/controllers/audit_sync_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
 import 'package:meepl_air_quality_audit/common/widgets/states/status_badge.dart';
@@ -77,9 +78,9 @@ class _DailyDatasheetScreenState extends State<DailyDatasheetScreen> {
       appBar: AppBar(
         leading: AppBackButton.maybeFor(context),
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Daily Site Monitoring Datasheet', style: TextStyle(fontSize: 16)),
+          const Text('Daily Site Monitoring Datasheet', style: TextStyle(fontSize: AppSizes.fontSizeMd)),
           Text('${AppConstants.formId} • ${c.audit.site.siteId.isEmpty ? 'New audit' : c.audit.site.siteId}',
-              style: const TextStyle(fontSize: 11, color: Colors.white70)),
+              style: const TextStyle(fontSize: AppSizes.fontSizeCaptionSm, color: Colors.white70)),
         ]),
         actions: [
           IconButton(tooltip: 'Save Draft', icon: const Icon(Iconsax.save_2), onPressed: c.saveDraft),
@@ -104,7 +105,12 @@ class _DailyDatasheetScreenState extends State<DailyDatasheetScreen> {
             return SingleChildScrollView(
               controller: c.scroll,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.md,
+                AppSizes.smMd,
+                AppSizes.md,
+                AppSizes.lg,
+              ),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 220),
                 child: KeyedSubtree(key: ValueKey('sec_$i'), child: _sections[i]),
@@ -173,12 +179,17 @@ class _ProgressHeader extends StatelessWidget {
     final palette = AppColors.of(context);
     return Container(
       color: Colors.white,
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+      padding: const EdgeInsets.fromLTRB(
+        AppSizes.md,
+        AppSizes.cardRadiusSm,
+        AppSizes.md,
+        AppSizes.sm,
+      ),
       child: Column(children: [
         Row(children: [
           Expanded(
             child: Text('${info.label} of ${AppConstants.sections.last.letter}  •  ${c.completedCount}/${c.sectionCount} sections complete',
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                style: const TextStyle(fontSize: AppSizes.fontSizeXs, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
           ),
           Obx(() {
             final saving = c.isSaving.value;
@@ -188,7 +199,7 @@ class _ProgressHeader extends StatelessWidget {
             if (saving) {
               return Text(
                 'Saving...',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: palette.primary),
+                style: TextStyle(fontSize: AppSizes.fontSizeCaptionSm, fontWeight: FontWeight.w600, color: palette.primary),
               );
             }
             return Row(
@@ -196,50 +207,54 @@ class _ProgressHeader extends StatelessWidget {
               children: [
                 if (!online)
                   const Padding(
-                    padding: EdgeInsets.only(right: 6),
-                    child: Icon(Iconsax.wifi_square, size: 13, color: AppColors.warning),
+                    padding: EdgeInsets.only(right: AppSizes.xsSm),
+                    child: Icon(Iconsax.wifi_square, size: AppSizes.iconXs, color: AppColors.warning),
                   ),
                 SyncStatusBadge(c.syncStatus.value, compact: true),
               ],
             );
           }),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSizes.sm),
           Text('${c.percent}%', style: TextStyle(fontWeight: FontWeight.w700, color: palette.primary)),
         ]),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSizes.xsSm),
         ClipRRect(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppSizes.borderRadiusMd),
           child: LinearProgressIndicator(
             value: c.percent / 100,
-            minHeight: 6,
+            minHeight: AppSizes.xsSm,
             backgroundColor: palette.primaryLight,
             color: palette.primary,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSizes.sm),
         SizedBox(
-          height: 40,
+          height: AppSizes.xxl,
           child: ListView.separated(
             controller: c.tabScroll,
             scrollDirection: Axis.horizontal,
             itemCount: c.sectionCount,
-            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            separatorBuilder: (_, __) => const SizedBox(width: AppSizes.sm),
             itemBuilder: (_, i) {
               final sel = i == cur;
               final done = c.isComplete(i);
               return InkWell(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppSizes.borderRadiusPill),
                 onTap: () => c.goTo(i),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSizes.smMd),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: sel ? palette.primary : (done ? palette.primaryLight : Colors.white),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppSizes.borderRadiusPill),
                     border: Border.all(color: sel || done ? palette.primary : AppColors.border),
                   ),
                   child: Row(children: [
-                    if (done && !sel) Padding(padding: const EdgeInsets.only(right: 6), child: Icon(Iconsax.tick_circle, size: 14, color: palette.primary)),
+                    if (done && !sel)
+                      Padding(
+                        padding: const EdgeInsets.only(right: AppSizes.xsSm),
+                        child: Icon(Iconsax.tick_circle, size: AppSizes.fontSizeSm, color: palette.primary),
+                      ),
                     Text(AppConstants.sections[i].letter,
                         style: TextStyle(fontWeight: FontWeight.w700, color: sel ? Colors.white : palette.primaryDark)),
                   ]),

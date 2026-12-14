@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
 
 /// Stores times as 'HH:mm' strings.
@@ -14,7 +15,7 @@ class FormTimePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppSizes.inputFieldRadius),
       onTap: () async {
         final picked = await showTimePicker(
           context: context,
@@ -26,7 +27,7 @@ class FormTimePicker extends StatelessWidget {
         decoration: InputDecoration(
           labelText: required ? '$label *' : label,
           floatingLabelBehavior: FloatingLabelBehavior.always,
-          suffixIcon: const Icon(Iconsax.clock, size: 18),
+          suffixIcon: const Icon(Iconsax.clock, size: AppSizes.iconSmMd),
         ),
         child: Text(value.isEmpty ? 'Select time' : DateTimeUtils.displayTime(value),
             style: TextStyle(color: value.isEmpty ? Colors.grey : null)),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 
 class NotificationSummaryBar extends StatelessWidget {
@@ -20,7 +21,12 @@ class NotificationSummaryBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppColors.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+      padding: const EdgeInsets.fromLTRB(
+        AppSizes.md,
+        AppSizes.xs,
+        AppSizes.md,
+        AppSizes.xsSm,
+      ),
       child: Row(
         children: [
           Text(
@@ -34,13 +40,16 @@ class NotificationSummaryBar extends StatelessWidget {
             TextButton.icon(
               onPressed: onMarkAllRead,
               style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSizes.cardRadiusSm,
+                  vertical: AppSizes.xs,
+                ),
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               icon: Icon(
                 Iconsax.tick_circle,
-                size: 16,
+                size: AppSizes.iconSm,
                 color: palette.primary,
               ),
               label: Text(

@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/validators/validators.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_date_picker.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_dropdown.dart';
@@ -87,7 +88,7 @@ class SectionASiteDetails extends StatelessWidget {
               },
             ),
           ]),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSizes.smMd),
           FormTextField(
             label: 'Site address',
             required: true,
@@ -99,7 +100,7 @@ class SectionASiteDetails extends StatelessWidget {
               c.touch();
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSizes.smMd),
           FieldGrid(children: [
             FormTextField(
               label: 'Site contact name',
@@ -123,7 +124,7 @@ class SectionASiteDetails extends StatelessWidget {
               },
             ),
           ]),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSizes.borderRadiusXl),
           FormRadioGroup(
             label: 'Project cost category',
             required: true,
@@ -233,7 +234,7 @@ class SectionASiteDetails extends StatelessWidget {
               c.changed();
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSizes.smMd),
           FormRadioGroup(
             label: 'Construction site status',
             required: true,
@@ -244,7 +245,7 @@ class SectionASiteDetails extends StatelessWidget {
               c.changed();
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSizes.smMd),
           FormRadioGroup(
             label: 'Sensor-based Equipment',
             required: true,
@@ -255,7 +256,7 @@ class SectionASiteDetails extends StatelessWidget {
               c.changed();
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSizes.smMd),
           FormRadioGroup(
             label: 'Beta Attenuated Monitor',
             required: true,
@@ -281,7 +282,7 @@ class SectionASiteDetails extends StatelessWidget {
                 : s.isRecheck
                     ? 'Recheck: 8-h recheck layout – eight hourly rows in Section D and Section E enabled.'
                     : '8-h audit: Section D shows eight hourly rows and Section E is enabled.'),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSizes.smMd),
           FieldGrid(children: [
             FormTimePicker(
               label: 'Monitoring window – From',
@@ -351,7 +352,7 @@ class SectionASiteDetails extends StatelessWidget {
               },
             ),
           ]),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSizes.borderRadiusXl),
           FormRadioGroup(
             label: 'Height of the inlet of sensor-based equipment from ground',
             required: true,
@@ -362,7 +363,7 @@ class SectionASiteDetails extends StatelessWidget {
               c.changed();
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSizes.smMd),
           FormRadioGroup(
             label: 'Height of the inlet of BAM equipment from ground',
             required: true,
@@ -373,7 +374,7 @@ class SectionASiteDetails extends StatelessWidget {
               c.changed();
             },
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSizes.lg),
         ]);
       },
     );

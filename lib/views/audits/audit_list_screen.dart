@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/audit_sync_controller.dart';
@@ -61,18 +62,23 @@ class AuditListScreen extends StatelessWidget {
         bottom: false,
         child: Column(children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          padding: const EdgeInsets.fromLTRB(
+            AppSizes.md,
+            AppSizes.smMd,
+            AppSizes.md,
+            AppSizes.sm,
+          ),
           child: CommonTextField(hint: 'Search by Site ID or Project Name', onChanged: (v) => ctrl.query.value = v),
         ),
         SizedBox(
-          height: 44,
+          height: AppSizes.imgSm - AppSizes.xs,
           child: Obx(() => ListView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: AppSizes.md),
                 children: [
                   for (final s in ['', ...AppConstants.statuses])
                     Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.only(right: AppSizes.sm),
                       child: ChoiceChip(
                         label: Text(s.isEmpty ? 'All' : s),
                         selected: ctrl.filterStatus.value == s,
@@ -99,12 +105,17 @@ class AuditListScreen extends StatelessWidget {
               );
             }
             return ListView.builder(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.md,
+                AppSizes.sm,
+                AppSizes.md,
+                AppSizes.shimmerHeight,
+              ),
               itemCount: list.length,
               itemBuilder: (_, i) {
                 final a = list[i];
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.only(bottom: AppSizes.smMd),
                   child: RecentAuditCard(
                     audit: a,
                     progress: ctrl.progressOf(a),
@@ -157,37 +168,46 @@ class AuditListScreen extends StatelessWidget {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppSizes.borderRadiusPill),
+        ),
+      ),
       builder: (ctx) => SafeArea(
         top: false,
         child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
+          padding: EdgeInsets.fromLTRB(
+            AppSizes.md,
+            AppSizes.md,
+            AppSizes.md,
+            MediaQuery.of(ctx).viewInsets.bottom + AppSizes.md,
+          ),
           child: Obx(() => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('Filter audits', style: AppTextStyles.h2),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSizes.borderRadiusXl),
               FormDropdown(
                 label: 'Ward / Zone',
                 items: AppConstants.wards,
                 value: ctrl.filterWard.value,
                 onChanged: (v) => ctrl.filterWard.value = v,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSizes.smMd),
               FormDropdown(
                 label: 'Audit type',
                 items: AppConstants.auditTypes,
                 value: ctrl.filterType.value,
                 onChanged: (v) => ctrl.filterType.value = v,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSizes.smMd),
               FormDropdown(
                 label: 'Status',
                 items: AppConstants.statuses,
                 value: ctrl.filterStatus.value,
                 onChanged: (v) => ctrl.filterStatus.value = v,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSizes.smMd),
               InkWell(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppSizes.inputFieldRadius),
                 onTap: () async {
                   final d = await showDatePicker(
                     context: ctx,
@@ -201,15 +221,15 @@ class AuditListScreen extends StatelessWidget {
                   decoration: const InputDecoration(
                     labelText: 'Monitoring date',
                     floatingLabelBehavior: FloatingLabelBehavior.always,
-                    suffixIcon: Icon(Iconsax.calendar, size: 18),
+                    suffixIcon: Icon(Iconsax.calendar, size: AppSizes.iconSmMd),
                   ),
                   child: Text(ctrl.filterDate.value == null ? 'Any date' : DateTimeUtils.formatDate(ctrl.filterDate.value)),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSizes.md),
               Row(children: [
                 Expanded(child: CommonButton(label: 'Clear', secondary: true, onPressed: ctrl.clearFilters)),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSizes.cardRadiusSm),
                 Expanded(child: CommonButton(label: 'Apply', onPressed: () => Navigator.of(ctx).pop())),
               ]),
             ])),

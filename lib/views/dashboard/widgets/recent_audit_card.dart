@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/models/audit_model.dart';
 import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
@@ -30,41 +31,55 @@ class RecentAuditCard extends StatelessWidget {
           StatusBadge(audit.status),
           if (trailing != null) trailing!,
         ]),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSizes.xs),
         Row(children: [
           Expanded(
             child: Text(s.projectName.isEmpty ? 'Project name pending' : s.projectName, style: AppTextStyles.body, overflow: TextOverflow.ellipsis),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSizes.sm),
           SyncStatusBadge(audit.syncStatus, compact: true),
         ]),
-        const SizedBox(height: 8),
-        Wrap(spacing: 14, runSpacing: 4, children: [
+        const SizedBox(height: AppSizes.sm),
+        Wrap(spacing: AppSizes.borderRadiusXl, runSpacing: AppSizes.xs, children: [
           _meta(Iconsax.document_code, audit.id),
           _meta(Iconsax.calendar_1, DateTimeUtils.formatDate(s.monitoringDate)),
           _meta(Iconsax.location, s.ward.isEmpty ? 'Ward —' : 'Ward ${s.ward}'),
           _meta(Iconsax.wind_2, s.auditType.isEmpty ? 'Type —' : s.auditType),
         ]),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSizes.cardRadiusSm),
         Row(children: [
           Expanded(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(value: progress / 100, minHeight: 6, backgroundColor: palette.primaryLight, color: palette.primary),
+              borderRadius: BorderRadius.circular(AppSizes.cardRadiusXs),
+              child: LinearProgressIndicator(
+                value: progress / 100,
+                minHeight: AppSizes.xsSm,
+                backgroundColor: palette.primaryLight,
+                color: palette.primary,
+              ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSizes.cardRadiusSm),
           Text('$progress%', style: TextStyle(fontWeight: FontWeight.w700, color: palette.primary)),
         ]),
         if (audit.isSample)
-          const Padding(padding: EdgeInsets.only(top: 6), child: Text('Sample data', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary))),
+          const Padding(
+            padding: EdgeInsets.only(top: AppSizes.xsSm),
+            child: Text(
+              'Sample data',
+              style: TextStyle(
+                fontSize: AppSizes.fontSizeXxs,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
       ]),
     );
   }
 
   Widget _meta(IconData i, String t) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(i, size: 14, color: AppColors.textSecondary),
-        const SizedBox(width: 4),
+        Icon(i, size: AppSizes.fontSizeSm, color: AppColors.textSecondary),
+        const SizedBox(width: AppSizes.xs),
         Text(t, style: AppTextStyles.caption),
       ]);
 }

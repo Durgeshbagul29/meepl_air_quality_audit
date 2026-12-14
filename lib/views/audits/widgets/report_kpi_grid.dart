@@ -6,6 +6,7 @@ import 'package:meepl_air_quality_audit/controllers/audit_controller.dart';
 import 'package:meepl_air_quality_audit/models/audit_model.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 
 /// Responsive 2x2 / 4x1 KPI summary cards that animate from 0 to their values.
 class ReportKpiGrid extends StatelessWidget {
@@ -41,7 +42,7 @@ class ReportKpiGrid extends StatelessWidget {
         return LayoutBuilder(
           builder: (context, c) {
             final cols = c.maxWidth >= 600 ? 4 : 2;
-            const gap = 10.0;
+            const gap = AppSizes.cardRadiusSm;
             final w = (c.maxWidth - gap * (cols - 1)) / cols;
 
             Widget tile(
@@ -53,18 +54,18 @@ class ReportKpiGrid extends StatelessWidget {
                 SizedBox(
                   width: w,
                   child: CommonCard(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(AppSizes.smMd),
                     child: Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(8),
+                          padding: const EdgeInsets.all(AppSizes.sm),
                           decoration: BoxDecoration(
                             color: AppColors.tint(color, 0.12),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(AppSizes.cardRadiusSm),
                           ),
-                          child: Icon(icon, size: 18, color: color),
+                          child: Icon(icon, size: AppSizes.iconSmMd, color: color),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: AppSizes.cardRadiusSm),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,14 +73,14 @@ class ReportKpiGrid extends StatelessWidget {
                               Text(
                                 value,
                                 style: const TextStyle(
-                                  fontSize: 18,
+                                  fontSize: AppSizes.fontSizeLg,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
                               Text(
                                 label,
                                 style: const TextStyle(
-                                  fontSize: 11,
+                                  fontSize: AppSizes.fontSizeCaptionSm,
                                   color: AppColors.textSecondary,
                                 ),
                                 overflow: TextOverflow.ellipsis,

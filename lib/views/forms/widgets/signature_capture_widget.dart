@@ -4,6 +4,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:signature/signature.dart' as sig;
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
 import 'package:meepl_air_quality_audit/controllers/signature_controller.dart';
@@ -29,19 +30,19 @@ class SignatureCaptureWidget extends StatelessWidget {
     final signed = signoff.isSigned;
     final palette = AppColors.of(context);
     return CommonCard(
-      margin: const EdgeInsets.only(bottom: 14),
+      margin: const EdgeInsets.only(bottom: AppSizes.borderRadiusXl),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           CircleAvatar(
-            radius: 14,
+            radius: AppSizes.borderRadiusXl,
             backgroundColor: palette.primaryLight,
             child: Text('${index + 1}', style: TextStyle(color: palette.primary, fontWeight: FontWeight.w700)),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSizes.cardRadiusSm),
           Expanded(child: Text(signoff.role, style: AppTextStyles.h3)),
           StatusBadge(signed ? 'Signed' : 'Pending'),
         ]),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSizes.smMd),
         FormTextField(
           label: 'Name',
           initialValue: signoff.name,
@@ -50,14 +51,14 @@ class SignatureCaptureWidget extends StatelessWidget {
             c.touch();
           },
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSizes.smMd),
         ImagePreviewWidget(
           path: signoff.signatureImagePath,
-          height: 100,
+          height: AppSizes.imgLg - AppSizes.mdLg,
           placeholderText: signed ? 'Sample record – no signature file' : 'Signature pending',
         ),
-        const SizedBox(height: 10),
-        Wrap(spacing: 8, runSpacing: 8, children: [
+        const SizedBox(height: AppSizes.cardRadiusSm),
+        Wrap(spacing: AppSizes.sm, runSpacing: AppSizes.sm, children: [
           CommonButton(
             label: signed ? 'Replace Signature' : 'Capture Signature',
             icon: Iconsax.pen_tool_2,
@@ -85,7 +86,7 @@ class SignatureCaptureWidget extends StatelessWidget {
               },
             ),
         ]),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSizes.smMd),
         FieldGrid2(children: [
           FormDatePicker(
             label: 'Date',
@@ -118,7 +119,7 @@ class FieldGrid2 extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const SizedBox(width: 10),
+            if (i > 0) const SizedBox(width: AppSizes.cardRadiusSm),
             Expanded(child: children[i]),
           ],
         ],
@@ -149,36 +150,36 @@ class _SignatureDialogState extends State<SignatureDialog> {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: Colors.white,
-      insetPadding: const EdgeInsets.all(16),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      insetPadding: const EdgeInsets.all(AppSizes.md),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.cardRadiusLg)),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSizes.md),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Sign here', style: AppTextStyles.h2),
           Text(widget.roleTitle, style: AppTextStyles.caption),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSizes.smMd),
           Container(
             decoration: BoxDecoration(
-              border: Border.all(color: AppColors.border, width: 1.5),
-              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.border, width: AppSizes.borderWidthThick),
+              borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
             ),
             clipBehavior: Clip.antiAlias,
-            child: sig.Signature(controller: _ctrl.pad, height: 200, backgroundColor: Colors.white),
+            child: sig.Signature(controller: _ctrl.pad, height: AppSizes.imgXXl, backgroundColor: Colors.white),
           ),
           Obx(() => _ctrl.error.value == null
-              ? const SizedBox(height: 8)
+              ? const SizedBox(height: AppSizes.sm)
               : Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(_ctrl.error.value!, style: const TextStyle(color: AppColors.error, fontSize: 12.5)),
+                  padding: const EdgeInsets.only(top: AppSizes.sm),
+                  child: Text(_ctrl.error.value!, style: const TextStyle(color: AppColors.error, fontSize: AppSizes.fontSizeXs)),
                 )),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSizes.xs),
           Row(children: [
             TextButton.icon(onPressed: _ctrl.clearPad, icon: const Icon(Iconsax.refresh), label: const Text('Clear')),
             const Spacer(),
             TextButton(onPressed: () => Get.back<String>(), child: const Text('Cancel')),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSizes.xsSm),
             Obx(() => ElevatedButton(
-                  style: ElevatedButton.styleFrom(minimumSize: const Size(110, 44)),
+                  style: ElevatedButton.styleFrom(minimumSize: const Size(AppSizes.imgLg - AppSizes.cardRadiusSm, AppSizes.imgSm - AppSizes.xs)),
                   onPressed: _ctrl.isSaving.value
                       ? null
                       : () async {
@@ -186,7 +187,7 @@ class _SignatureDialogState extends State<SignatureDialog> {
                           if (path != null) Get.back<String>(result: path);
                         },
                   child: _ctrl.isSaving.value
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      ? const SizedBox(width: AppSizes.iconSmMd, height: AppSizes.iconSmMd, child: CircularProgressIndicator(strokeWidth: AppSizes.borderWidthBold))
                       : const Text('Save Signature'),
                 )),
           ]),

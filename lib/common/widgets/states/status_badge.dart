@@ -4,6 +4,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:meepl_air_quality_audit/utils/constants/app_constants.dart';
 import 'package:meepl_air_quality_audit/utils/constants/audit_status.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 
 class StatusBadge extends StatelessWidget {
   const StatusBadge(this.status, {super.key, this.color});
@@ -40,15 +41,22 @@ class StatusBadge extends StatelessWidget {
             ? AppColors.of(context).primary
             : colorFor(status));
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSizes.cardRadiusSm,
+        vertical: AppSizes.xs,
+      ),
       decoration: BoxDecoration(
         color: AppColors.tint(c, 0.12),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppSizes.borderRadiusPill),
         border: Border.all(color: AppColors.tint(c, 0.35)),
       ),
       child: Text(
         status,
-        style: TextStyle(color: c, fontSize: 12, fontWeight: FontWeight.w600),
+        style: TextStyle(
+          color: c,
+          fontSize: AppSizes.fontSizeXs,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -86,24 +94,30 @@ class SyncStatusBadge extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: compact ? 7 : 9,
-        vertical: compact ? 2 : 3,
+        horizontal: compact ? AppSizes.sm : AppSizes.cardRadiusSm,
+        vertical: compact ? AppSizes.xxs : AppSizes.xs,
       ),
       decoration: BoxDecoration(
         color: AppColors.tint(color, 0.10),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppSizes.borderRadiusXXl),
         border: Border.all(color: AppColors.tint(color, 0.30)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: compact ? 11 : 13, color: color),
-          const SizedBox(width: 4),
+          Icon(
+            icon,
+            size: compact ? AppSizes.iconXs : AppSizes.iconSm,
+            color: color,
+          ),
+          const SizedBox(width: AppSizes.xs),
           Text(
             parsed.displayLabel,
             style: TextStyle(
               color: color,
-              fontSize: compact ? 10.5 : 11.5,
+              fontSize: compact
+                  ? AppSizes.fontSizeXxs
+                  : AppSizes.fontSizeCaptionSm,
               fontWeight: FontWeight.w600,
             ),
           ),

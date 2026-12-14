@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/controllers/daily_datasheet_controller.dart';
 import 'package:meepl_air_quality_audit/utils/formatters/date_time_utils.dart';
 import 'package:meepl_air_quality_audit/views/forms/widgets/form_section_header.dart';
@@ -25,10 +26,10 @@ class SectionBReferenceInstruments extends StatelessWidget {
         final a = c.audit;
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           FormSectionHeader(index: 1, complete: c.isComplete(1)),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSizes.borderRadiusXl),
           if (!a.site.is8h && a.site.auditType.isNotEmpty)
             const InfoBanner('4-h BAM-only audit: RDS (PM10) and FPS (PM2.5) rows are optional; BAM analyser and Weather station are required.'),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSizes.smMd),
           FormTable(
             headers: const ['Instrument', 'Make / Model', 'Serial No.', 'Last Calibration Date'],
             widths: const [150, 200, 170, 180],
@@ -68,16 +69,16 @@ class SectionBReferenceInstruments extends StatelessWidget {
                       }
                     },
                     child: Container(
-                      height: 48,
+                      height: AppSizes.minTouchTarget,
                       alignment: Alignment.centerLeft,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSizes.cardRadiusSm),
                       decoration: BoxDecoration(
                         border: Border.all(color: AppColors.border),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppSizes.inputFieldRadius),
                       ),
                       child: Row(children: [
-                        const Icon(Iconsax.calendar, size: 16),
-                        const SizedBox(width: 8),
+                        const Icon(Iconsax.calendar, size: AppSizes.iconSm),
+                        const SizedBox(width: AppSizes.sm),
                         Text(i.lastCalibration == null ? 'Select date' : DateTimeUtils.formatDate(i.lastCalibration)),
                       ]),
                     ),
@@ -85,9 +86,9 @@ class SectionBReferenceInstruments extends StatelessWidget {
                 ],
             ],
           ),
-          const SizedBox(height: 8),
-          const Text('Scroll the table sideways on small screens.', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSizes.sm),
+          const Text('Scroll the table sideways on small screens.', style: TextStyle(fontSize: AppSizes.fontSizeCaptionSm, color: AppColors.textSecondary)),
+          const SizedBox(height: AppSizes.lg),
         ]);
       },
     );

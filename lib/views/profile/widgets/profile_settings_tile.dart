@@ -3,6 +3,7 @@ import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/common/widgets/cards/common_card.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
+import 'package:meepl_air_quality_audit/utils/constants/sizes.dart';
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
 
 class ProfileSettingsTile extends StatelessWidget {
@@ -21,20 +22,24 @@ class ProfileSettingsTile extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(9),
+            padding: const EdgeInsets.all(AppSizes.sm),
             decoration: BoxDecoration(
               color: AppColors.tint(palette.primary, 0.1),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppSizes.cardRadiusSm),
             ),
-            child: Icon(Iconsax.setting_2, size: 20, color: palette.primary),
+            child: Icon(
+              Iconsax.setting_2,
+              size: AppSizes.iconMdSm,
+              color: palette.primary,
+            ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSizes.smMd),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Settings & About', style: AppTextStyles.bodyBold),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSizes.xxs),
                 Text(
                   'Theme, font family & app info',
                   style: AppTextStyles.caption,
@@ -42,9 +47,9 @@ class ProfileSettingsTile extends StatelessWidget {
               ],
             ),
           ),
-          Icon(
+          const Icon(
             Iconsax.arrow_right_3,
-            size: 18,
+            size: AppSizes.iconSmMd,
             color: AppColors.textSecondary,
           ),
         ],
