@@ -13,6 +13,8 @@ class CommonCard extends StatelessWidget {
     this.color,
     this.borderColor,
     this.borderWidth = AppSizes.borderWidth,
+    this.showBorder = true,
+    this.boxShadow,
   });
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -21,6 +23,8 @@ class CommonCard extends StatelessWidget {
   final Color? color;
   final Color? borderColor;
   final double borderWidth;
+  final bool showBorder;
+  final List<BoxShadow>? boxShadow;
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +34,9 @@ class CommonCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color ?? AppColors.card,
         borderRadius: radius,
-        border: Border.all(color: borderColor ?? AppColors.border, width: borderWidth),
-        boxShadow: [BoxShadow(color: AppColors.tint(AppColors.of(context).primaryDark, 0.06), blurRadius: AppSizes.smMd, offset: const Offset(0, AppSizes.xs))],
+        border: showBorder ? Border.all(color: borderColor ?? AppColors.border, width: borderWidth) : null,
+        boxShadow: boxShadow ??
+            [BoxShadow(color: AppColors.tint(AppColors.of(context).primaryDark, 0.06), blurRadius: AppSizes.smMd, offset: const Offset(0, AppSizes.xs))],
       ),
       child: Material(
         color: Colors.transparent,

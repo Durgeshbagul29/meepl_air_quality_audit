@@ -27,7 +27,14 @@ class StatisticsCard extends StatelessWidget {
     return CommonCard(
       onTap: onTap,
       padding: const EdgeInsets.all(AppSizes.borderRadiusXl),
-      borderColor: AppColors.tint(color, 0.22),
+      showBorder: false,
+      boxShadow: [
+        BoxShadow(
+          color: AppColors.tint(palette.primaryDark, 0.08),
+          blurRadius: AppSizes.sm,
+          offset: const Offset(0, AppSizes.xxs),
+        ),
+      ],
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
