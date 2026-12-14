@@ -55,6 +55,7 @@ class ReportKpiGrid extends StatelessWidget {
                   width: w,
                   child: CommonCard(
                     padding: const EdgeInsets.all(AppSizes.smMd),
+                    showBorder: false,
                     child: Row(
                       children: [
                         Container(

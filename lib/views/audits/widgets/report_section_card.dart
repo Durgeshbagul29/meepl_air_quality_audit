@@ -26,6 +26,7 @@ class ReportSectionCard extends StatelessWidget {
     return RepaintBoundary(
       child: CommonCard(
         padding: const EdgeInsets.all(AppSizes.md),
+        showBorder: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
