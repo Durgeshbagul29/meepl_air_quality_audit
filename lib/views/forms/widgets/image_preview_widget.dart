@@ -28,9 +28,17 @@ class ImagePreviewWidget extends StatelessWidget {
   final BoxFit fit;
   final bool enableFullScreenPreview;
 
+  static bool _isNetworkUrl(String? path) {
+    if (path == null) return false;
+    final p = path.trim().toLowerCase();
+    return p.startsWith('http://') || p.startsWith('https://');
+  }
+
   @override
   Widget build(BuildContext context) {
-    final exists = Get.find<LocalFileService>().existsSync(path);
+    final trimmed = path?.trim();
+    final isNetwork = _isNetworkUrl(trimmed);
+    final exists = isNetwork || Get.find<LocalFileService>().existsSync(trimmed);
     final preview = Container(
       height: height,
       width: double.infinity,
@@ -44,11 +52,21 @@ class ImagePreviewWidget extends StatelessWidget {
           ? Stack(
               fit: StackFit.expand,
               children: [
-                Image.file(
-                  File(path!),
-                  fit: fit,
-                  errorBuilder: (_, __, ___) => _placeholder('File unreadable'),
-                ),
+                if (isNetwork)
+                  Image.network(
+                    trimmed!,
+                    fit: fit,
+                    loadingBuilder: (_, child, progress) => progress == null
+                        ? child
+                        : const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                    errorBuilder: (_, __, ___) => _placeholder('Image unavailable'),
+                  )
+                else
+                  Image.file(
+                    File(trimmed!),
+                    fit: fit,
+                    errorBuilder: (_, __, ___) => _placeholder('File unreadable'),
+                  ),
                 if (enableFullScreenPreview)
                   Positioned(
                     right: AppSizes.xsSm,
@@ -69,14 +87,14 @@ class ImagePreviewWidget extends StatelessWidget {
               ],
             )
           : _placeholder(
-              path != null && path!.isNotEmpty ? 'File unavailable' : placeholderText,
+              trimmed != null && trimmed.isNotEmpty ? 'File unavailable' : placeholderText,
             ),
     );
 
     if (!exists || !enableFullScreenPreview) return preview;
 
     return GestureDetector(
-      onTap: () => _openFullScreenPreview(context, path!),
+      onTap: () => _openFullScreenPreview(context, trimmed!),
       child: preview,
     );
   }
@@ -122,18 +140,36 @@ class _FullScreenImageViewer extends StatelessWidget {
             InteractiveViewer(
               minScale: 0.8,
               maxScale: 5.0,
-              child: Image.file(
-                File(imagePath),
-                width: double.infinity,
-                height: double.infinity,
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => const Center(
-                  child: Text(
-                    'Unable to display image',
-                    style: TextStyle(color: Colors.white70),
-                  ),
-                ),
-              ),
+              child: ImagePreviewWidget._isNetworkUrl(imagePath)
+                  ? Image.network(
+                      imagePath,
+                      width: double.infinity,
+                      height: double.infinity,
+                      fit: BoxFit.contain,
+                      loadingBuilder: (_, child, progress) => progress == null
+                          ? child
+                          : const Center(
+                              child: CircularProgressIndicator(color: Colors.white),
+                            ),
+                      errorBuilder: (_, __, ___) => const Center(
+                        child: Text(
+                          'Unable to display image',
+                          style: TextStyle(color: Colors.white70),
+                        ),
+                      ),
+                    )
+                  : Image.file(
+                      File(imagePath),
+                      width: double.infinity,
+                      height: double.infinity,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => const Center(
+                        child: Text(
+                          'Unable to display image',
+                          style: TextStyle(color: Colors.white70),
+                        ),
+                      ),
+                    ),
             ),
             SafeArea(
               child: Align(
