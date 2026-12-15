@@ -66,10 +66,6 @@ class MockData {
       r.bamPm10 = (88 + i * 3).toString();
       r.sensorPm25 = (44 + i).toString();
       r.bamPm25 = (42 + i).toString();
-      r.temperature = (30 + i * 0.5).toStringAsFixed(1);
-      r.rh = (62 - i).toString();
-      r.ws = '1.${i % 10}';
-      r.wd = 'SW';
       r.remarks = 'Sample activity';
     }
   }

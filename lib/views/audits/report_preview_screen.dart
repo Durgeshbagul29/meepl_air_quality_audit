@@ -272,8 +272,8 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _h(2),
       FormTable(
-        headers: const ['Hour', 'Time slot', 'Sensor PM10', 'BAM PM10', 'Dev. PM10 (%)', 'Sensor PM2.5', 'BAM PM2.5', 'Dev. PM2.5 (%)', 'Temp (°C)', 'RH (%)', 'WS (m/s)', 'WD (from)', 'Site activity / remarks'],
-        widths: const [44, 96, 74, 70, 80, 80, 74, 86, 66, 56, 62, 66, 150],
+        headers: const ['Hour', 'Time slot', 'Sensor PM10', 'BAM PM10', 'Dev. PM10 (%)', 'Sensor PM2.5', 'BAM PM2.5', 'Dev. PM2.5 (%)', 'Site activity / remarks'],
+        widths: const [44, 96, 74, 70, 80, 80, 74, 86, 150],
         highlightLast: true,
         rows: [
           for (final r in rows)
@@ -286,10 +286,6 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
               CellText(r.invalid ? 'INV' : _t(r.sensorPm25)),
               CellText(r.invalid ? 'INV' : _t(r.bamPm25)),
               CellText(r.invalid ? 'INV' : f(v.deviation(r.sensorPm25, r.bamPm25))),
-              CellText(_t(r.temperature)),
-              CellText(_t(r.rh)),
-              CellText(_t(r.ws)),
-              CellText(_t(r.wd)),
               CellText(_t(r.remarks)),
             ],
           [
@@ -301,10 +297,6 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
             CellText(f(v.average(a, (r) => r.sensorPm25))),
             CellText(f(v.average(a, (r) => r.bamPm25))),
             CellText(f(v.averageDeviation(a, pm10: false))),
-            CellText(f(v.average(a, (r) => r.temperature))),
-            CellText(f(v.average(a, (r) => r.rh))),
-            CellText(f(v.average(a, (r) => r.ws))),
-            const CellText('—'),
             const CellText('—'),
           ],
         ],

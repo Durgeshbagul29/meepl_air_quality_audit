@@ -1,4 +1,4 @@
-/// SECTION C – HOURLY COMPARISON – MICRO CAAQMS VS BAM, WITH METEOROLOGY
+/// SECTION C – HOURLY COMPARISON – MICRO CAAQMS VS BAM
 /// Digital implementation of Format D-01, Section C.
 library;
 
@@ -59,9 +59,9 @@ class SectionCHourlyComparison extends StatelessWidget {
           FormTable(
             headers: const [
               'Hour', 'Time slot', 'Sensor PM10', 'BAM PM10', 'Dev. PM10 (%)', 'Sensor PM2.5', 'BAM PM2.5',
-              'Dev. PM2.5 (%)', 'Temp (°C)', 'RH (%)', 'WS (m/s)', 'WD (from)', 'Site activity / remarks',
+              'Dev. PM2.5 (%)', 'Site activity / remarks',
             ],
-            widths: const [52, 100, 84, 84, 90, 90, 84, 96, 76, 64, 72, 76, 170],
+            widths: const [52, 100, 84, 84, 90, 90, 84, 96, 170],
             highlightLast: true,
             rows: [
               for (final r in rows)
@@ -74,10 +74,6 @@ class SectionCHourlyComparison extends StatelessWidget {
                   CellText(r.invalid ? 'INV' : _t(r.sensorPm25)),
                   CellText(r.invalid ? 'INV' : _t(r.bamPm25)),
                   CellText(r.invalid ? 'INV' : f(v.deviation(r.sensorPm25, r.bamPm25)), bold: true),
-                  CellText(_t(r.temperature)),
-                  CellText(_t(r.rh)),
-                  CellText(_t(r.ws)),
-                  CellText(_t(r.wd)),
                   CellText(_t(r.remarks)),
                 ],
               [
@@ -89,10 +85,6 @@ class SectionCHourlyComparison extends StatelessWidget {
                 CellText(avg((r) => r.sensorPm25)),
                 CellText(avg((r) => r.bamPm25)),
                 CellText(f(v.averageDeviation(a, pm10: false)), bold: true),
-                CellText(avg((r) => r.temperature)),
-                CellText(avg((r) => r.rh)),
-                CellText(avg((r) => r.ws)),
-                const CellText('—'),
                 const CellText('—'),
               ],
             ],
@@ -188,13 +180,6 @@ class _HourCard extends StatelessWidget {
             field('bp25', 'BAM PM2.5', row.bamPm25, (x) => row.bamPm25 = x),
           ]),
           _dev('Deviation PM2.5 (%)', d25),
-          const SizedBox(height: AppSizes.cardRadiusSm),
-          FieldGrid(columns: 2, children: [
-            field('t', 'Temperature (°C)', row.temperature, (x) => row.temperature = x),
-            field('rh', 'RH (%)', row.rh, (x) => row.rh = x),
-            field('ws', 'WS (m/s)', row.ws, (x) => row.ws = x),
-            field('wd', 'WD (from)', row.wd, (x) => row.wd = x, text: true),
-          ]),
           const SizedBox(height: AppSizes.cardRadiusSm),
           FormTextField(
             key: ValueKey(k('rm')),
