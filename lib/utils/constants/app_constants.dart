@@ -79,13 +79,13 @@ class AppConstants {
   static const String cInsufficient = 'INSUFFICIENT DATA';
   static const String cProvisional = 'PROVISIONAL';
   static const List<String> conclusionOptions = [
-    cCompliant, cNonCompliant, cNonFunctional, cInsufficient, cProvisional
+    cCompliant, cNonCompliant, cNonFunctional, cInsufficient
   ];
   static const String provisionalText = 'PROVISIONAL – gravimetric results awaited from NABL lab';
 
   static const Map<String, ConclusionTemplate> conclusionTemplates = {
     cCompliant: ConclusionTemplate([
-      'The micro CAAQMS at Site ', '{site}',
+      'The sensor based equipment at Site ', '{site}',
       ' was functional and transmitting to the BMC Central Server. Over ', '{hours}',
       ' valid hours, its readings agreed with the BAM (R² = ', '{r2_10}', ' PM10 / ', '{r2_25}',
       ' PM2.5; mean deviation ', '{dev_10}', '% / ', '{dev_25}',
@@ -96,7 +96,7 @@ class AppConstants {
       'dev_10': 'Mean dev. PM10 %', 'dev_25': 'Mean dev. PM2.5 %', 'grav': 'Within % (RDS/FPS)',
     }),
     cNonCompliant: ConclusionTemplate([
-      'The micro CAAQMS at Site ', '{site}', ' did not meet the criteria: R² for ', '{param}',
+      'The sensor based equipment at Site ', '{site}', ' did not meet the criteria: R² for ', '{param}',
       ' was ', '{r2}', ' (below 0.70) and/or deficiency ', '{deficiency}', ' under clause ', '{clause}',
       ' of the circular was observed. The sensor over/under-read the BAM by ', '{dev}',
       '% on average. The monitor is classified NON-COMPLIANT; vendor corrective action and recheck are recommended.',
@@ -105,7 +105,7 @@ class AppConstants {
       'clause': 'Clause', 'dev': 'Avg. over/under-read %',
     }),
     cNonFunctional: ConclusionTemplate([
-      'The micro CAAQMS at Site ', '{site}',
+      'The sensor based equipment at Site ', '{site}',
       ' was not functional during the audit (no display / no data on Central Server / monitor absent). Parallel comparison could not be carried out. The monitor is classified NON-FUNCTIONAL; immediate rectification by the vendor is recommended.',
     ], {'site': 'Site'}),
     cInsufficient: ConclusionTemplate([

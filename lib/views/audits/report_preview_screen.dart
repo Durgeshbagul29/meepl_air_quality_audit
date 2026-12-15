@@ -386,9 +386,17 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
           ],
       ],
       _h(6),
-      Text(sel == null ? 'Conclusion not selected.' : (sel == AppConstants.cProvisional ? AppConstants.provisionalText : sel),
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppSizes.fontSizeXs)),
-      if (sel != null && sel != AppConstants.cProvisional)
+      Text(
+        sel ?? 'Conclusion not selected.',
+        style: TextStyle(
+          fontWeight: FontWeight.w700,
+          fontSize: AppSizes.fontSizeXs,
+          color: sel == null
+              ? AppColors.textPrimary
+              : SectionGConclusion.colorForOption(sel),
+        ),
+      ),
+      if (sel != null && AppConstants.conclusionTemplates.containsKey(sel))
         Padding(
           padding: const EdgeInsets.only(top: AppSizes.xs),
           child: Text(SectionGConclusion.render(sel, con.values[sel] ?? {}), style: const TextStyle(fontSize: AppSizes.fontSizeCaptionSm, height: 1.4)),

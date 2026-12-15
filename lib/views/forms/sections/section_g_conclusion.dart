@@ -20,10 +20,26 @@ import 'package:meepl_air_quality_audit/views/forms/widgets/form_text_field.dart
 class SectionGConclusion extends StatelessWidget {
   const SectionGConclusion({super.key});
 
+  /// Color associated with each conclusion classification title.
+  static Color colorForOption(String? option) {
+    switch (option) {
+      case AppConstants.cCompliant:
+        return AppColors.success;
+      case AppConstants.cNonCompliant:
+        return AppColors.error;
+      case AppConstants.cNonFunctional:
+        return AppColors.info;
+      case AppConstants.cInsufficient:
+        return AppColors.purple;
+      default:
+        return AppColors.textPrimary;
+    }
+  }
+
   /// Fills the template with entered values; blanks stay as ______.
   static String render(String option, Map<String, String> values) {
     final t = AppConstants.conclusionTemplates[option];
-    if (t == null) return AppConstants.provisionalText;
+    if (t == null) return option;
     final b = StringBuffer();
     for (final s in t.segments) {
       if (s.startsWith('{') && s.endsWith('}')) {
@@ -115,26 +131,28 @@ class _OptionCard extends StatelessWidget {
     final c = Get.find<DailyDatasheetController>();
     final con = c.audit.conclusion;
     final tpl = AppConstants.conclusionTemplates[option];
-    final isProv = option == AppConstants.cProvisional;
+    final color = SectionGConclusion.colorForOption(option);
     return CommonCard(
       margin: const EdgeInsets.only(bottom: AppSizes.smMd),
       color: Colors.white,
-      borderColor: AppColors.border,
+      borderColor: AppColors.tint(color, 0.35),
       borderWidth: AppSizes.borderWidth,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(
-          isProv ? AppConstants.provisionalText : option,
-          style: AppTextStyles.h3.copyWith(color: Colors.black),
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSizes.sm,
+            vertical: AppSizes.xxs,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.tint(color, 0.12),
+            borderRadius: BorderRadius.circular(AppSizes.borderRadiusSm),
+          ),
+          child: Text(
+            option,
+            style: AppTextStyles.h3.copyWith(color: color),
+          ),
         ),
-        if (isProv)
-          const Padding(
-            padding: EdgeInsets.only(top: AppSizes.sm),
-            child: Text(
-              'Source classification only – no additional paragraph is defined for this option.',
-              style: TextStyle(fontSize: AppSizes.fontSizeXs, color: Colors.black87),
-            ),
-          )
-        else if (tpl != null) ...[
+        if (tpl != null) ...[
           const SizedBox(height: AppSizes.cardRadiusSm),
           Text.rich(
             TextSpan(

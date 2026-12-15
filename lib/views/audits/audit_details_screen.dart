@@ -298,14 +298,34 @@ class AuditDetailsScreen extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _kv(
-                      'Classification',
-                      con.selected == AppConstants.cProvisional
-                          ? AppConstants.provisionalText
-                          : (con.selected ?? 'Not selected'),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: AppSizes.xxs),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 4,
+                            child: Text('Classification', style: AppTextStyles.caption),
+                          ),
+                          Expanded(
+                            flex: 5,
+                            child: Text(
+                              con.selected ?? 'Not selected',
+                              style: AppTextStyles.body.copyWith(
+                                color: con.selected == null
+                                    ? AppColors.textPrimary
+                                    : SectionGConclusion.colorForOption(con.selected),
+                                fontWeight: con.selected == null
+                                    ? FontWeight.w400
+                                    : FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     if (con.selected != null &&
-                        con.selected != AppConstants.cProvisional) ...[
+                        AppConstants.conclusionTemplates.containsKey(con.selected)) ...[
                       const SizedBox(height: AppSizes.xsSm),
                       Container(
                         width: double.infinity,

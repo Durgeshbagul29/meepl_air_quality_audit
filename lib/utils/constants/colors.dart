@@ -142,6 +142,7 @@ class AppColors {
   static const Color warning = Color(0xFFF59E0B);
   static const Color error = Color(0xFFDC2626);
   static const Color info = Color(0xFF1976D2);
+  static const Color purple = Color(0xFF7C3AED);
 
   // Neutral Shades
   static const Color black = Color(0xFF000000);
