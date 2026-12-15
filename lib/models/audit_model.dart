@@ -23,7 +23,7 @@ class AuditModel {
 
   SiteModel site;
   List<ComplianceModel> compliance;
-  AttachmentModel? compliancePhoto;
+  List<AttachmentModel> compliancePhotos;
   List<HourlyReadingModel> hourly;
   GravimetricModel gravimetric;
   StatisticalModel statistical;
@@ -52,6 +52,7 @@ class AuditModel {
                   clause: c.length > 2 ? c[2] : '',
                 ))
             .toList(),
+        compliancePhotos = [],
         hourly = List.generate(8, (i) => HourlyReadingModel(hour: i + 1)),
         gravimetric = GravimetricModel(),
         statistical = StatisticalModel(),
@@ -70,7 +71,7 @@ class AuditModel {
       case AuditSectionKeys.sb:
         return {
           'compliance': compliance.map((e) => e.toJson()).toList(),
-          'compliancePhoto': compliancePhoto?.toJson(),
+          'compliancePhotos': compliancePhotos.map((e) => e.toJson()).toList(),
         };
       case AuditSectionKeys.sc:
         return {'hourly': hourly.map((e) => e.toJson()).toList()};
@@ -99,10 +100,18 @@ class AuditModel {
             .map(ComplianceModel.fromJson)
             .toList();
         if (list.isNotEmpty) compliance = list;
-        final photoJson = json['compliancePhoto'];
-        compliancePhoto = photoJson is Map<String, dynamic>
-            ? AttachmentModel.fromJson(photoJson)
-            : null;
+        final photosList = (json['compliancePhotos'] as List<dynamic>? ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(AttachmentModel.fromJson)
+            .toList();
+        if (photosList.isNotEmpty) {
+          compliancePhotos = photosList;
+        } else {
+          final photoJson = json['compliancePhoto'];
+          compliancePhotos = photoJson is Map<String, dynamic>
+              ? [AttachmentModel.fromJson(photoJson)]
+              : [];
+        }
         break;
       case AuditSectionKeys.sc:
         final list = (json['hourly'] as List<dynamic>? ?? const [])

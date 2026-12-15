@@ -190,7 +190,16 @@ class AuditDetailsScreen extends StatelessWidget {
                     _kv('Unanswered checks', '${a.unansweredChecks}'),
                     const SizedBox(height: AppSizes.sm),
                     for (final c in a.compliance) _complianceTile(c),
-                    _photoBlock('Supporting photograph', a.compliancePhoto),
+                    if (a.compliancePhotos.isEmpty)
+                      _photoBlock('Supporting photographs', null)
+                    else
+                      for (var i = 0; i < a.compliancePhotos.length; i++)
+                        _photoBlock(
+                          a.compliancePhotos.length == 1
+                              ? 'Supporting photograph'
+                              : 'Supporting photograph ${i + 1}',
+                          a.compliancePhotos[i],
+                        ),
                   ],
                 ),
               ),

@@ -39,9 +39,12 @@ class DailyDatasheetController extends GetxController {
   final sectionCompletion = <String, bool>{}.obs;
   final sectionSyncStatus = <String, String>{}.obs;
 
+  static const int maxCompliancePhotos = 2;
+
   bool isProcessingSensorInletPhoto = false;
   bool isProcessingBamInletPhoto = false;
-  bool isCompressingCompliancePhoto = false;
+  bool isProcessingCompliancePhoto = false;
+  String? replacingCompliancePhotoId;
   bool isCompressingObservationPhoto = false;
   String? replacingObservationAttachmentId;
 
@@ -73,7 +76,8 @@ class DailyDatasheetController extends GetxController {
   void _resetCompressionState() {
     isProcessingSensorInletPhoto = false;
     isProcessingBamInletPhoto = false;
-    isCompressingCompliancePhoto = false;
+    isProcessingCompliancePhoto = false;
+    replacingCompliancePhotoId = null;
     isCompressingObservationPhoto = false;
     replacingObservationAttachmentId = null;
   }
@@ -379,9 +383,16 @@ class DailyDatasheetController extends GetxController {
 
   // ---- Section B -----------------------------------------------------------
 
-  Future<void> pickCompliancePhoto(BuildContext context) async {
-    if (isCompressingCompliancePhoto || !hasAudit) return;
+  Future<void> pickCompliancePhoto(
+    BuildContext context, {
+    String? replaceAttachmentId,
+  }) async {
+    if (isProcessingCompliancePhoto || !hasAudit) return;
     final targetAudit = audit;
+    if (replaceAttachmentId == null &&
+        targetAudit.compliancePhotos.length >= maxCompliancePhotos) {
+      return;
+    }
     final locationReady = await _geoTagger.ensureLocationReady(context);
     if (!locationReady ||
         !context.mounted ||
@@ -393,54 +404,93 @@ class DailyDatasheetController extends GetxController {
     final rawPath = await ImagePickerHelper.pickImagePath(context);
     if (rawPath == null || !hasAudit || !identical(_audit, targetAudit)) return;
 
-    isCompressingCompliancePhoto = true;
+    isProcessingCompliancePhoto = true;
+    replacingCompliancePhotoId = replaceAttachmentId;
     update(['section']);
     try {
-      await _compressAndAttach(
-        targetAudit: targetAudit,
-        rawPath: rawPath,
+      final result = await _geoTagger.geoTagCompressAndSaveFile(
+        rawPath,
         prefix: 'sec_b',
-        onSaved: (savedPath) async {
-          final old = targetAudit.compliancePhoto?.path;
-          targetAudit.compliancePhoto = AttachmentModel(
-            id: 'sc-att-${DateTime.now().microsecondsSinceEpoch}',
-            label: 'Compliance Supporting Photo',
-            path: savedPath,
+      );
+      if (!hasAudit || !identical(_audit, targetAudit)) {
+        await _files.deleteIfExists(result.savedPath);
+        return;
+      }
+
+      if (result.locationWarning != null) {
+        AppHelpers.warning(result.locationWarning!);
+      }
+
+      final photos = targetAudit.compliancePhotos;
+      if (replaceAttachmentId != null) {
+        final idx = photos.indexWhere((a) => a.id == replaceAttachmentId);
+        if (idx != -1) {
+          final existing = photos[idx];
+          final old = existing.isPlaceholder ? null : existing.path;
+          photos[idx] = AttachmentModel(
+            id: existing.id,
+            label: existing.label,
+            path: result.savedPath,
             isPlaceholder: false,
           );
           _changedForSection(1);
-          if (old != null && old != savedPath) {
+          if (old != null && old != result.savedPath) {
             await _files.deleteIfExists(old);
           }
-        },
+          return;
+        }
+      }
+
+      if (photos.length >= maxCompliancePhotos) {
+        await _files.deleteIfExists(result.savedPath);
+        return;
+      }
+
+      final n = photos.length + 1;
+      photos.add(
+        AttachmentModel(
+          id: 'sb-att-${DateTime.now().microsecondsSinceEpoch}',
+          label: 'Compliance Photo $n',
+          path: result.savedPath,
+          isPlaceholder: false,
+        ),
+      );
+      _changedForSection(1);
+    } catch (e) {
+      Get.snackbar(
+        'Image Error',
+        'Could not process the selected image: $e',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
       );
     } finally {
       if (identical(_audit, targetAudit)) {
-        isCompressingCompliancePhoto = false;
+        isProcessingCompliancePhoto = false;
+        replacingCompliancePhotoId = null;
         update(['section']);
       }
     }
   }
 
-  Future<void> setCompliancePhoto(String filePath) async {
-    final old = audit.compliancePhoto?.path;
-    audit.compliancePhoto = AttachmentModel(
-      id: 'sc-att-${DateTime.now().microsecondsSinceEpoch}',
-      label: 'Compliance Supporting Photo',
-      path: filePath,
-      isPlaceholder: false,
-    );
-    _changedForSection(1);
-    if (old != null && old != filePath) {
-      await _files.deleteIfExists(old);
+  Future<void> removeCompliancePhoto(String id) async {
+    if (!hasAudit) return;
+    final idx = audit.compliancePhotos.indexWhere((a) => a.id == id);
+    if (idx == -1) return;
+    final removed = audit.compliancePhotos.removeAt(idx);
+    for (var i = 0; i < audit.compliancePhotos.length; i++) {
+      final item = audit.compliancePhotos[i];
+      audit.compliancePhotos[i] = AttachmentModel(
+        id: item.id,
+        label: 'Compliance Photo ${i + 1}',
+        path: item.path,
+        isPlaceholder: item.isPlaceholder,
+      );
     }
-  }
-
-  Future<void> removeCompliancePhoto() async {
-    final old = audit.compliancePhoto?.path;
-    audit.compliancePhoto = null;
     _changedForSection(1);
-    await _files.deleteIfExists(old);
+    if (!removed.isPlaceholder) {
+      await _files.deleteIfExists(removed.path);
+    }
   }
 
   // ---- Section F -----------------------------------------------------------
@@ -577,7 +627,11 @@ class DailyDatasheetController extends GetxController {
     _resetCompressionState();
     await _files.deleteIfExists(old.site.sensorInletPhoto?.path);
     await _files.deleteIfExists(old.site.bamInletPhoto?.path);
-    await _files.deleteIfExists(old.compliancePhoto?.path);
+    for (final att in old.compliancePhotos) {
+      if (!att.isPlaceholder) {
+        await _files.deleteIfExists(att.path);
+      }
+    }
     for (final att in old.observation.attachments) {
       if (!att.isPlaceholder) {
         await _files.deleteIfExists(att.path);
@@ -611,7 +665,11 @@ class DailyDatasheetController extends GetxController {
     } else {
       await _files.deleteIfExists(a.site.sensorInletPhoto?.path);
       await _files.deleteIfExists(a.site.bamInletPhoto?.path);
-      await _files.deleteIfExists(a.compliancePhoto?.path);
+      for (final att in a.compliancePhotos) {
+        if (!att.isPlaceholder) {
+          await _files.deleteIfExists(att.path);
+        }
+      }
       for (final att in a.observation.attachments) {
         if (!att.isPlaceholder) {
           await _files.deleteIfExists(att.path);

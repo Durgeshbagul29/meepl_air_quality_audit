@@ -37,14 +37,17 @@ class SectionBComplianceChecks extends StatelessWidget {
           Text(AppConstants.complianceTitle, style: AppTextStyles.h3),
           const SizedBox(height: AppSizes.cardRadiusSm),
           _Counter(label: 'Unanswered', value: '$un', color: un > 0 ? AppColors.warning : AppColors.success),
-          const InfoBanner('Counting rule: "No" in C1–C7 is one deficiency each; "Yes" in C8 is one deficiency. Unanswered checks are not counted as deficiencies.'),
+          const InfoBanner('Counting rule: "No" in B1–B6 is one deficiency each; "Yes" in B7 is one deficiency. Unanswered checks are not counted as deficiencies.'),
           const SizedBox(height: AppSizes.smMd),
           for (final k in a.compliance) _CheckCard(check: k, version: c.formVersion),
-          const SubHeading('Compliance Supporting Photograph'),
+          const SubHeading('Compliance Supporting Photographs'),
           _CompliancePhotoCard(
-            photo: a.compliancePhoto,
-            processing: c.isCompressingCompliancePhoto,
+            photos: a.compliancePhotos,
+            maxPhotos: DailyDatasheetController.maxCompliancePhotos,
+            processing: c.isProcessingCompliancePhoto,
+            replacingId: c.replacingCompliancePhotoId,
             onPick: () => c.pickCompliancePhoto(context),
+            onReplace: (id) => c.pickCompliancePhoto(context, replaceAttachmentId: id),
             onRemove: c.removeCompliancePhoto,
           ),
           const SizedBox(height: AppSizes.smMd),
@@ -158,75 +161,139 @@ class _CheckCard extends StatelessWidget {
 
 class _CompliancePhotoCard extends StatelessWidget {
   const _CompliancePhotoCard({
-    required this.photo,
+    required this.photos,
+    required this.maxPhotos,
     required this.processing,
+    required this.replacingId,
     required this.onPick,
+    required this.onReplace,
     required this.onRemove,
   });
 
-  final AttachmentModel? photo;
+  final List<AttachmentModel> photos;
+  final int maxPhotos;
   final bool processing;
+  final String? replacingId;
   final VoidCallback onPick;
-  final Future<void> Function() onRemove;
+  final void Function(String id) onReplace;
+  final Future<void> Function(String id) onRemove;
 
   @override
   Widget build(BuildContext context) {
+    final canAddMore = photos.length < maxPhotos;
     return CommonCard(
       color: Colors.white,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Attach a supporting photograph for Section C compliance checks (e.g., LED display, SIM/internet setup, or monitor location)?',
+            'Attach up to 2 supporting photographs for Section B compliance checks (e.g., LED display or monitor location).',
             style: TextStyle(fontSize: AppSizes.fontSizeSm, height: 1.35),
           ),
+          const SizedBox(height: AppSizes.xs),
+          const Text(
+            'Photos will be geo-tagged with current location & date/time and compressed without quality loss.',
+            style: TextStyle(fontSize: AppSizes.fontSizeXs, height: 1.3),
+          ),
           const SizedBox(height: AppSizes.smMd),
-          if (photo == null)
+          if (canAddMore)
             Align(
               alignment: Alignment.centerLeft,
               child: CommonButton(
-                label: processing ? 'Compressing...' : 'Add image',
+                label: processing && replacingId == null
+                    ? 'Geo-tagging & compressing...'
+                    : 'Add image (${photos.length}/$maxPhotos)',
                 icon: Iconsax.gallery_add,
                 secondary: true,
                 onPressed: processing ? null : onPick,
               ),
-            )
-          else
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            ),
+          if (photos.isNotEmpty) ...[
+            if (canAddMore) const SizedBox(height: AppSizes.borderRadiusXl),
+            for (var idx = 0; idx < photos.length; idx++) ...[
+              if (idx > 0) const SizedBox(height: AppSizes.smMd),
+              _CompliancePhotoItem(
+                photo: photos[idx],
+                isProcessing: processing,
+                isReplacingThis: processing && replacingId == photos[idx].id,
+                onReplace: () => onReplace(photos[idx].id),
+                onRemove: () => onRemove(photos[idx].id),
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CompliancePhotoItem extends StatelessWidget {
+  const _CompliancePhotoItem({
+    required this.photo,
+    required this.isProcessing,
+    required this.isReplacingThis,
+    required this.onReplace,
+    required this.onRemove,
+  });
+
+  final AttachmentModel photo;
+  final bool isProcessing;
+  final bool isReplacingThis;
+  final VoidCallback onReplace;
+  final Future<void> Function() onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSizes.cardRadiusSm),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            photo.label,
+            style: const TextStyle(
+              fontSize: AppSizes.fontSizeSm,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: AppSizes.sm),
+          ImagePreviewWidget(
+            path: photo.path,
+            height: AppSizes.imgXl,
+            fit: BoxFit.contain,
+            placeholderText: 'No image',
+          ),
+          const SizedBox(height: AppSizes.cardRadiusSm),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppSizes.sm,
+              runSpacing: AppSizes.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                ImagePreviewWidget(
-                  path: photo!.path,
-                  height: AppSizes.imgXl,
-                  fit: BoxFit.contain,
-                  placeholderText: 'No image',
+                CommonButton(
+                  label: isReplacingThis
+                      ? 'Geo-tagging & compressing...'
+                      : 'Replace image',
+                  icon: Iconsax.gallery_edit,
+                  secondary: true,
+                  onPressed: isProcessing ? null : onReplace,
                 ),
-                const SizedBox(height: AppSizes.cardRadiusSm),
-                SizedBox(
-                  width: double.infinity,
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: AppSizes.sm,
-                    runSpacing: AppSizes.sm,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      CommonButton(
-                        label: processing ? 'Compressing...' : 'Replace image',
-                        icon: Iconsax.gallery_edit,
-                        secondary: true,
-                        onPressed: processing ? null : onPick,
-                      ),
-                      CommonButton(
-                        label: 'Remove',
-                        icon: Iconsax.trash,
-                        secondary: true,
-                        onPressed: processing ? null : onRemove,
-                      ),
-                    ],
-                  ),
+                CommonButton(
+                  label: 'Remove',
+                  icon: Iconsax.trash,
+                  secondary: true,
+                  onPressed: isProcessing ? null : onRemove,
                 ),
               ],
             ),
+          ),
         ],
       ),
     );

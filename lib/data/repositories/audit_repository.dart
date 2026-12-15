@@ -392,7 +392,11 @@ class AuditRepository {
   Future<void> deleteDraft(AuditModel audit) async {
     await _files.deleteIfExists(audit.site.sensorInletPhoto?.path);
     await _files.deleteIfExists(audit.site.bamInletPhoto?.path);
-    await _files.deleteIfExists(audit.compliancePhoto?.path);
+    for (final att in audit.compliancePhotos) {
+      if (!att.isPlaceholder) {
+        await _files.deleteIfExists(att.path);
+      }
+    }
     for (final att in audit.observation.attachments) {
       if (!att.isPlaceholder) {
         await _files.deleteIfExists(att.path);

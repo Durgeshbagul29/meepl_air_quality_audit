@@ -16,10 +16,10 @@ class ComplianceModel {
     this.remark = '',
   });
 
-  bool get isTamperCheck => code == 'C8';
+  bool get isTamperCheck => code == 'B7' || code == 'C8';
   bool get isAnswered => answerYes != null;
 
-  /// Source rule: 'No' in C1–C7 is a deficiency; 'Yes' in C8 is a deficiency.
+  /// Source rule: 'No' in B1–B6 (or legacy C1–C7) is a deficiency; 'Yes' in B7 (or legacy C8) is a deficiency.
   /// Unanswered is never a deficiency.
   bool get isDeficiency {
     if (answerYes == null) return false;

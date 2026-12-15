@@ -252,16 +252,24 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
       const SizedBox(height: AppSizes.xsSm),
       Text('Deficiencies: ${a.deficiencyCount}   |   Unanswered: ${a.unansweredChecks}',
           style: const TextStyle(fontSize: AppSizes.fontSizeCaptionSm, fontWeight: FontWeight.w700)),
-      if (a.compliancePhoto?.path != null && a.compliancePhoto!.path!.isNotEmpty) ...[
+      if (a.compliancePhotos.any((p) => p.path != null && p.path!.isNotEmpty)) ...[
         const SizedBox(height: AppSizes.cardRadiusSm),
-        const Text('Supporting Photograph:', style: TextStyle(fontSize: AppSizes.fontSizeCaptionSm, fontWeight: FontWeight.w700)),
-        const SizedBox(height: AppSizes.xsSm),
-        ImagePreviewWidget(
-          path: a.compliancePhoto!.path,
-          height: AppSizes.imgXl + AppSizes.mdLg,
-          fit: BoxFit.contain,
-          placeholderText: 'No image',
+        Text(
+          a.compliancePhotos.where((p) => p.path != null && p.path!.isNotEmpty).length == 1
+              ? 'Supporting Photograph:'
+              : 'Supporting Photographs:',
+          style: const TextStyle(fontSize: AppSizes.fontSizeCaptionSm, fontWeight: FontWeight.w700),
         ),
+        const SizedBox(height: AppSizes.xsSm),
+        for (final p in a.compliancePhotos.where((p) => p.path != null && p.path!.isNotEmpty)) ...[
+          ImagePreviewWidget(
+            path: p.path,
+            height: AppSizes.imgXl + AppSizes.mdLg,
+            fit: BoxFit.contain,
+            placeholderText: 'No image',
+          ),
+          const SizedBox(height: AppSizes.sm),
+        ],
       ],
     ]);
   }
