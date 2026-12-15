@@ -46,7 +46,11 @@ class AuditModel {
         updatedAt = updatedAt ?? DateTime.now(),
         site = site ?? SiteModel(),
         compliance = AppConstants.complianceChecks
-            .map((c) => ComplianceModel(code: c[0], text: c[1], clause: c[2]))
+            .map((c) => ComplianceModel(
+                  code: c[0],
+                  text: c[1],
+                  clause: c.length > 2 ? c[2] : '',
+                ))
             .toList(),
         hourly = List.generate(8, (i) => HourlyReadingModel(hour: i + 1)),
         gravimetric = GravimetricModel(),

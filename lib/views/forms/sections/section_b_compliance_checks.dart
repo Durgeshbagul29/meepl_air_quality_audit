@@ -102,7 +102,10 @@ class _CheckCard extends StatelessWidget {
             ),
             const SizedBox(width: AppSizes.cardRadiusSm),
             Expanded(
-              child: Text('${check.text} – ${check.clause}', style: const TextStyle(fontSize: AppSizes.fontSizeSm, height: 1.35)),
+              child: Text(
+                check.clause.isNotEmpty ? '${check.text} – ${check.clause}' : check.text,
+                style: const TextStyle(fontSize: AppSizes.fontSizeSm, height: 1.35),
+              ),
             ),
           ]),
           const SizedBox(height: AppSizes.cardRadiusSm),

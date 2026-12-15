@@ -54,14 +54,13 @@ class AppConstants {
   static const String complianceTitle =
       'Compliance Checks – BMC Circular DMC/Env. & CC/1184 dt. 30.12.2025';
   static const List<List<String>> complianceChecks = [
-    ['C1', 'LED display installed and working', 'cl. 4(d)'],
-    ['C2', 'LED display pixel pitch P6 or better', 'cl. 4(d)'],
-    ['C3', 'LED display value matches BMC Central Server value', 'cl. 4(c), 4(d)'],
-    ['C4', 'Data relayed continuously in real time to BMC Central Server', 'cl. 4(c)'],
-    ['C5', 'Post-paid SIM / stable internet connection', 'cl. 4(c)'],
-    ['C6', 'Monitor and LED display at prescribed location', 'cl. 4(e)'],
-    ['C7', 'Monitor type matches project cost category', 'cl. 4(a), 4(b)'],
-    ['C8', 'Any sign of tampering or manipulation (expected: No)', 'cl. 5'],
+    ['B1', 'LED display installed and working'],
+    ['B2', 'LED display pixel pitch P6 or better'],
+    ['B3', 'LED display value matches BMC Central Server value'],
+    ['B4', 'Data relayed continuously in real time to BMC Central Server'],
+    ['B5', 'Monitor and LED display at prescribed location'],
+    ['B6', 'Monitor type matches project cost category'],
+    ['B7', 'Any sign of tampering or manipulation'],
   ];
 
   static const String hourlyInstructions =
