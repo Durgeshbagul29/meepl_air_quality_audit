@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
@@ -63,7 +62,7 @@ class DashboardHeader extends StatelessWidget {
                 height: AppSizes.xxl,
                 padding: const EdgeInsets.all(AppSizes.xs),
                 decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                child: SvgPicture.asset(AppImages.meeplLogo),
+                child: Image.asset(AppImages.meeplLogo, fit: BoxFit.contain),
               ),
               const SizedBox(width: AppSizes.cardRadiusSm),
               const Text('MEEPL', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 2)),

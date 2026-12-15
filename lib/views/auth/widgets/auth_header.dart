@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:meepl_air_quality_audit/utils/constants/app_text.dart';
 import 'package:meepl_air_quality_audit/utils/constants/colors.dart';
@@ -37,7 +36,7 @@ class AuthHeader extends StatelessWidget {
             //   ),
             // ],
           ),
-          child: SvgPicture.asset(
+          child: Image.asset(
             AppImages.meeplLogo,
             fit: BoxFit.contain,
           ),

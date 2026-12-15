@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'package:meepl_air_quality_audit/utils/theme/app_text_styles.dart';
@@ -55,7 +54,7 @@ class OnboardingPageView extends StatelessWidget {
                       if (useLogo)
                         Padding(
                           padding: const EdgeInsets.all(28),
-                          child: SvgPicture.asset(AppImages.meeplLogo),
+                          child: Image.asset(AppImages.meeplLogo, fit: BoxFit.contain),
                         )
                       else
                         Icon(
